@@ -30,10 +30,14 @@ jobs:
             php -l "$f" > /dev/null || { echo "::error file=$f::syntax error on PHP ${{ matrix.php }}"; status=1; }
           done < <(git ls-files -z '*.php')
           exit $status
-      - name: Tests without the kernel (safe values, slider settings)
+      - name: Tests without the kernel (safe values, slider settings, layout groups, mail blocks, resolver, views)
         run: |
           php tests/explayoutssafevaluetest.php
           php tests/explayoutsslidersettingstest.php
+          php tests/explayoutslayouttypegrouptest.php
+          php tests/explayoutsmailblockstest.php
+          php tests/explayoutsresolvertest.php
+          php tests/explayoutsviewstest.php
 
   package:
     name: extension.xml and version parity

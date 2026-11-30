@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+- Added: A third layout group, `mail`, for layouts an extension renders into mails: a layout type with `Group=mail`
+  (`expLayoutsLayoutType::GROUP_MAIL`, `isMailType()`, `getAvailableTypes( 'mail' )`). explayouts ships no mail type
+  and no mail block; the extension that renders mails declares them.
+- Added: The blocks of mail layouts are declared in `[MailBlockSettings] AvailableBlocks[]` with their mail rendering
+  in `[MailBlock_<identifier>]` (`HtmlTemplate`, `TextTemplate`, optional `ViewTypes[]`); a block with `Group=mail` in
+  its definition is for mail layouts only. `expLayoutsBlockHandlerFactory::getMailBlocks()`, `mailTemplates()`,
+  `mailViewTypes()`, `blockGroup()`, `blocksForGroup()` and `allowedInGroup()` read them. Described in
+  doc/mail-layouts.md, with a commented example in settings/explayouts.ini.append.php.
+- Updated: The resolver draws only site layouts for a page (`expLayoutsResolver::isSiteLayout()`): a rule naming a
+  mail layout is passed over, a default layout that is one is not used. The rule list of the administration marks
+  such a rule as not applied.
+- Updated: The layout edit view of the administration offers the layout types and blocks of the layout's own group
+  and refuses a block not offered there (a mail-only block in a site layout, a block without mail rendering in a mail
+  layout). Before, an admin layout was offered the site types.
+- Updated: `getAvailableTypes()` reads a `Group=` value it does not know as `site`, as `getGroup()` always did; such a
+  type is listed with the site types now.
+- Added: Tests without the kernel for the groups and the mail blocks (`tests/explayoutslayouttypegrouptest.php`,
+  `tests/explayoutsmailblockstest.php`, eZINI stand-in `tests/fixtures/inistandin.php`); CI runs them, the resolver
+  test and the views test on PHP 7.4 and 8.0 to 8.5.
+
 ## 1.4.53 (2026-11-25)
 
 - Added: A slider that follows the block's settings in the Design tab, for the slider of any design: the part
