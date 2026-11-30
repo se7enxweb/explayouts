@@ -346,6 +346,10 @@
         <translation>Nepoznat tip bloka.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Ova vrsta bloka nije ponuđena u ovom rasporedu.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Objavljeno.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Pravila rasporeda</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Raspored poruke: ne primjenjuje se na stranice</translation>
     </message>
     <message>
         <source>Priority</source>

@@ -346,6 +346,10 @@
         <translation>Lloj i panjohur blloku.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Ky lloj blloku nuk ofrohet në këtë faqosje.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>U publikua.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Rregullat e faqosjes</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Faqosje mesazhi: nuk zbatohet te faqet</translation>
     </message>
     <message>
         <source>Priority</source>

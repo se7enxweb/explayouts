@@ -346,6 +346,10 @@
         <translation>अज्ञात ब्लक प्रकार।</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>यो ब्लक प्रकार यो लेआउटमा उपलब्ध छैन।</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>प्रकाशित गरियो।</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>लेआउट नियमहरू</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>मेल लेआउट: पृष्ठहरूमा लागू हुँदैन</translation>
     </message>
     <message>
         <source>Priority</source>

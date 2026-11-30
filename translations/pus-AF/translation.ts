@@ -346,6 +346,10 @@
         <translation>نامعلوم د بلاک ډول.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>دا ډول بلاک په دې ترتیب کې نه وړاندې کېږي.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>خپور شو.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>د ترتیب قاعدې</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>د برېښنالیک ترتیب: پر پاڼو نه پلي کېږي</translation>
     </message>
     <message>
         <source>Priority</source>

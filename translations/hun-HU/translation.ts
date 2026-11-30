@@ -346,6 +346,10 @@
         <translation>Ismeretlen blokktípus.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Ez a blokktípus nem érhető el ebben az elrendezésben.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Közzétéve.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Elrendezési szabályok</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Levélelrendezés: oldalakra nem vonatkozik</translation>
     </message>
     <message>
         <source>Priority</source>

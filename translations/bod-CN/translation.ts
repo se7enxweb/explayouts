@@ -346,6 +346,10 @@
         <translation>ཚན་ཁག་གི་རིགས་མི་ཤེས།</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>ཚན་ཁག་གི་རིགས་འདི་བཀོད་སྒྲིག་འདིའི་ནང་མི་མཁོ།</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>འགྲེམས་སྤེལ་བྱས་ཟིན།</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>བཀོད་སྒྲིག་གི་སྒྲིག་སྲོལ།</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>སྦྲག་ཡིག་བཀོད་སྒྲིག ཤོག་ངོས་ལ་མི་སྤྱོད།</translation>
     </message>
     <message>
         <source>Priority</source>

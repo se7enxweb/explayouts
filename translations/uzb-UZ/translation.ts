@@ -346,6 +346,10 @@
         <translation>Nomaʼlum blok turi.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Bu blok turi ushbu maketda taklif qilinmaydi.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Nashr qilindi.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Maket qoidalari</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Xat maketi: sahifalarga qoʻllanilmaydi</translation>
     </message>
     <message>
         <source>Priority</source>

@@ -346,6 +346,10 @@
         <translation>ܓܢܣܐ ܕܒܠܘܟ ܠܐ ܝܕܝܥ.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>ܗܢܐ ܓܢܣܐ ܕܒܠܘܟ ܠܐ ܡܬܝܗܒ ܒܗܕܐ ܣܕܝܪܘܬܐ.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>ܐܬܦܪܣ.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>ܦܘܩ̈ܕܢܐ ܕܣܕܝܪܘܬܐ</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>ܣܕܝܪܘܬܐ ܕܐܓܪܬܐ: ܠܐ ܡܬܬܣܡܐ ܥܠ ܦܐܬܐ</translation>
     </message>
     <message>
         <source>Priority</source>

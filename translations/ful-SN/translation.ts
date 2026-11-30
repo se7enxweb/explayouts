@@ -346,6 +346,10 @@
         <translation>Fannu bloc anndaaka.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Fannu bloc oo hokketaake e tolno ngo.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Yaltinaama.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Doosgol tolno</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Tolno bataake: huutortaake e hello</translation>
     </message>
     <message>
         <source>Priority</source>

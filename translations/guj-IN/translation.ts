@@ -343,6 +343,10 @@
     </message><message>
         <source>Unknown block type.</source>
         <translation>અજ્ઞાત બ્લૉક પ્રકાર.</translation>
+    </message>
+    <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>આ બ્લૉક પ્રકાર આ લેઆઉટમાં ઉપલબ્ધ નથી.</translation>
     </message><message>
         <source>Published.</source>
         <translation>પ્રકાશિત.</translation>
@@ -558,6 +562,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>લેઆઉટ નિયમો</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>મેલ લેઆઉટ: પૃષ્ઠો પર લાગુ નથી</translation>
     </message>
     <message>
         <source>Priority</source>

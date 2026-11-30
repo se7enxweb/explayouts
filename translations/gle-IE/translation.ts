@@ -346,6 +346,10 @@
         <translation>Cineál bloic anaithnid.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Ní thairgtear an cineál bloic seo sa leagan amach seo.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Foilsithe.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Rialacha leagain amach</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Leagan amach ríomhphoist: ní chuirtear i bhfeidhm é ar leathanaigh</translation>
     </message>
     <message>
         <source>Priority</source>

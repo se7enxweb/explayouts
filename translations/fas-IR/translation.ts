@@ -346,6 +346,10 @@
         <translation>نوع بلوک ناشناخته.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>این نوع بلوک در این چیدمان ارائه نمی‌شود.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>منتشر شد.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>قواعد چیدمان</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>چیدمان ایمیل: روی صفحه‌ها اعمال نمی‌شود</translation>
     </message>
     <message>
         <source>Priority</source>

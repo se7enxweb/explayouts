@@ -346,6 +346,10 @@
         <translation>Блоктун түрү белгисиз.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Бул блок түрү бул макетте сунушталбайт.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Жарыяланды.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Макет эрежелери</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Кат макети: барактарга колдонулбайт</translation>
     </message>
     <message>
         <source>Priority</source>

@@ -348,6 +348,10 @@
         <translation>סוג בלוק לא מוכר.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>סוג בלוק זה אינו מוצע בפריסה זו.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>פורסם.</translation>
     </message>
@@ -547,6 +551,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>כללי פריסה</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>פריסת דואר: אינה מוחלת על דפים</translation>
     </message>
     <message>
         <source>Priority</source>

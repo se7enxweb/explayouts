@@ -346,6 +346,10 @@
         <translation>Gosti bilookii hin beekamu.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Gosti bilookii kun caasaa fuulaa kana keessatti hin dhiyaatu.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Maxxanfameera.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Seerota caasaa fuulaa</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Caasaa ergaa: fuulota irratti hin hojiirra oolu</translation>
     </message>
     <message>
         <source>Priority</source>

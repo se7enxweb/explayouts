@@ -346,6 +346,10 @@
         <translation>Hindi kilalang uri ng block.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Hindi iniaalok ang uri ng block na ito sa layout na ito.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Na-publish.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Mga rule ng layout</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Mail layout: hindi inilalapat sa mga pahina</translation>
     </message>
     <message>
         <source>Priority</source>

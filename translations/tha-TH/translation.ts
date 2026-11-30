@@ -346,6 +346,10 @@
         <translation>ไม่รู้จักชนิดบล็อก</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>ชนิดบล็อกนี้ไม่มีในเลย์เอาต์นี้</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>เผยแพร่แล้ว</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>กฎเลย์เอาต์</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>เลย์เอาต์อีเมล: ไม่ใช้กับหน้าเว็บ</translation>
     </message>
     <message>
         <source>Priority</source>

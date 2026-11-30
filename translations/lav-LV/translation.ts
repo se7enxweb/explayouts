@@ -346,6 +346,10 @@
         <translation>Nezināms bloka tips.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Šis bloka tips šajā izkārtojumā netiek piedāvāts.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Publicēts.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Izkārtojumu kārtulas</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>E-pasta izkārtojums: netiek lietots lapām</translation>
     </message>
     <message>
         <source>Priority</source>

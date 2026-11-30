@@ -343,6 +343,10 @@
     </message><message>
         <source>Unknown block type.</source>
         <translation>தெரியாத தொகுதி வகை.</translation>
+    </message>
+    <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>இந்தத் தொகுதி வகை இந்தத் தளவமைப்பில் வழங்கப்படவில்லை.</translation>
     </message><message>
         <source>Published.</source>
         <translation>வெளியிடப்பட்டது.</translation>
@@ -558,6 +562,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>தளவமைப்பு விதிகள்</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>மின்னஞ்சல் தளவமைப்பு: பக்கங்களுக்குப் பொருந்தாது</translation>
     </message>
     <message>
         <source>Priority</source>

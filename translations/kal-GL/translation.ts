@@ -346,6 +346,10 @@
         <translation>Blokkip suussusaa ilisimaneqanngitsoq.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Blokkip suussusaa una inissiinermi matumani neqeroorutigineqanngilaq.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Saqqummiunneqarpoq.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Inissiinermut malittarisassat</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>E-mailip inissiinera: quppernernut atorneqanngilaq</translation>
     </message>
     <message>
         <source>Priority</source>

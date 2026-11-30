@@ -346,6 +346,10 @@
         <translation>جۆری بلۆکی نەناسراو.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>ئەم جۆرە بلۆکە لەم داڕشتنەدا پێشکەش ناکرێت.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>بڵاو کرایەوە.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>یاساکانی داڕشتن</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>داڕشتنی نامە: لەسەر پەڕەکان جێبەجێ ناکرێت</translation>
     </message>
     <message>
         <source>Priority</source>

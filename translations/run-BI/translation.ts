@@ -346,6 +346,10 @@
         <translation>Ubwoko bw&apos;ibloki butazwi.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Ubu bwoko bw'ibloki ntibutangwa muri iri tunganywa.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Vyasohowe.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Amategeko y&apos;ingene urupapuro rutondetse</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Itunganywa rya imeyili: ntirikoreshwa ku mpapuro</translation>
     </message>
     <message>
         <source>Priority</source>

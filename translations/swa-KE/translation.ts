@@ -346,6 +346,10 @@
         <translation>Aina ya bloku isiyojulikana.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Aina hii ya bloku haitolewi katika mpangilio huu wa ukurasa.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Imechapishwa.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Kanuni za mipangilio ya kurasa</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Mpangilio wa barua: hautumiki kwa kurasa</translation>
     </message>
     <message>
         <source>Priority</source>

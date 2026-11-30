@@ -343,6 +343,10 @@
     </message><message>
         <source>Unknown block type.</source>
         <translation>తెలియని బ్లాక్ రకం.</translation>
+    </message>
+    <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>ఈ బ్లాక్ రకం ఈ లేఅవుట్‌లో అందించబడదు.</translation>
     </message><message>
         <source>Published.</source>
         <translation>ప్రచురించబడింది.</translation>
@@ -558,6 +562,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>లేఅవుట్ నియమాలు</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>మెయిల్ లేఅవుట్: పేజీలకు వర్తించదు</translation>
     </message>
     <message>
         <source>Priority</source>

@@ -349,6 +349,10 @@
         <translation>Genus partis ignotum.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Hoc genus segmenti in hac dispositione non praebetur.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Editum est.</translation>
     </message>
@@ -548,6 +552,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Normae dispositionum</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Dispositio epistulae: paginis non adhibetur</translation>
     </message>
     <message>
         <source>Priority</source>

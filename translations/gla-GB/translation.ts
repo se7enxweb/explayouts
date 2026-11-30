@@ -346,6 +346,10 @@
         <translation>Seòrsa bloca neo-aithnichte.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Chan eil an seòrsa bloca seo ri fhaighinn sa cho-dhealbhachd seo.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Air fhoillseachadh.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Riaghailtean co-dhealbhachd</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Co-dhealbhachd puist: cha tèid a cur an sàs air duilleagan</translation>
     </message>
     <message>
         <source>Priority</source>

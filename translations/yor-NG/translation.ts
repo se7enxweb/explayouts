@@ -343,6 +343,10 @@
     </message><message>
         <source>Unknown block type.</source>
         <translation>Irú báláàkì àìmọ̀.</translation>
+    </message>
+    <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>A kò pèsè irú báláàkì yìí nínú ìṣètò ojú ìwé yìí.</translation>
     </message><message>
         <source>Published.</source>
         <translation>A ti tẹ̀jáde.</translation>
@@ -558,6 +562,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Àwọn Òfin Ìṣètò Ojú Ìwé</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Ìṣètò lẹ́tà: a kò lò ó fún àwọn ojú ìwé</translation>
     </message>
     <message>
         <source>Priority</source>

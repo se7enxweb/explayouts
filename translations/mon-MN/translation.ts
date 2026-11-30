@@ -346,6 +346,10 @@
         <translation>Үл мэдэгдэх блокийн төрөл.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Энэ төрлийн блокийг энэ зохион байгуулалтад санал болгодоггүй.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Нийтлэгдлээ.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Зохион байгуулалтын дүрмүүд</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Захидлын зохион байгуулалт: хуудсанд хэрэглэгдэхгүй</translation>
     </message>
     <message>
         <source>Priority</source>

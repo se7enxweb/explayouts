@@ -346,6 +346,10 @@
         <translation>Ekika kya bbulooka ekitamanyiddwa.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Ekika kya bbulooka kino tekiweebwa mu nteekateeka eno.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Kifulumiziddwa.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Amateeka g&apos;enteekateeka</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Enteekateeka y'ebbaluwa: tekozesebwa ku mpapula</translation>
     </message>
     <message>
         <source>Priority</source>

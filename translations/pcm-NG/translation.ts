@@ -346,6 +346,10 @@
         <translation>Block type wey dem no sabi.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Dis block type no dey for dis layout.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>E don publish.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Layout Rules</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Mail layout: dem no dey use am for pages</translation>
     </message>
     <message>
         <source>Priority</source>

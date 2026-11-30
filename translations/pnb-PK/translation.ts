@@ -346,6 +346,10 @@
         <translation>نامعلوم بلاک قسم۔</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>ایہہ بلاک دی قسم ایس لے آؤٹ وچ پیش نئیں کیتی جاندی۔</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>شائع ہو گیا۔</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>لے آؤٹ قاعدے</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>میل لے آؤٹ: صفحیاں اتے لاگو نئیں</translation>
     </message>
     <message>
         <source>Priority</source>

@@ -346,6 +346,10 @@
         <translation>Karazan&apos;ny bloka tsy fantatra.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Tsy atolotra amin'ity firafitry ny pejy ity io karazana bloka io.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Navoaka.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Fitsipik&apos;ny firafitry ny pejy</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Firafitry ny mailaka: tsy ampiharina amin'ny pejy</translation>
     </message>
     <message>
         <source>Priority</source>

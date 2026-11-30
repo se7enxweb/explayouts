@@ -346,6 +346,10 @@
         <translation>Óþekkt gerð bálks.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Þessi bálkgerð er ekki í boði í þessu útliti.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Birt.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Útlitsreglur</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Póstútlit: ekki notað á síður</translation>
     </message>
     <message>
         <source>Priority</source>

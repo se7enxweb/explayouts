@@ -346,6 +346,10 @@
         <translation>Tipe blok teu dikenal.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Tipe blok ieu teu ditawarkeun dina tata perenah ieu.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Parantos diterbitkeun.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Aturan Tata Perenah</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Tata perenah surélék: henteu diterapkeun kana kaca</translation>
     </message>
     <message>
         <source>Priority</source>

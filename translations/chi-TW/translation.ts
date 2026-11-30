@@ -343,6 +343,10 @@
     </message><message>
         <source>Unknown block type.</source>
         <translation>未知的區塊類型。</translation>
+    </message>
+    <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>此版面配置不提供這種區塊類型。</translation>
     </message><message>
         <source>Published.</source>
         <translation>已發佈。</translation>
@@ -558,6 +562,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>版面配置規則</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>郵件版面配置：不套用於頁面</translation>
     </message>
     <message>
         <source>Priority</source>

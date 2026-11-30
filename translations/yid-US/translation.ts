@@ -346,6 +346,10 @@
         <translation>אומבאַקאַנטער בלאָק־טיפּ.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>דער בלאָק־טיפּ ווערט ניט אָנגעבאָטן אין דעם אויסלייג.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>פֿאַרעפֿנטלעכט.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>אויסלייג־כּללים</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>בריוו־אויסלייג: ניט אָנגעווענדט אויף זײַטלעך</translation>
     </message>
     <message>
         <source>Priority</source>

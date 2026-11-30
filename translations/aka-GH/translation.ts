@@ -346,6 +346,10 @@
         <translation>Block su a wonnim.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Wɔmfa block su yi mma wɔ krataafa nhyehyɛeɛ yi mu.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Wɔatintim.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Krataa nhyehyɛeɛ mmara</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Krataa nhyehyɛeɛ: wɔmfa nni dwuma wɔ krataafa so</translation>
     </message>
     <message>
         <source>Priority</source>

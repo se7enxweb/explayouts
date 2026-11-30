@@ -346,6 +346,10 @@
         <translation>Math o floc anhysbys.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Ni chynigir y math hwn o floc yn y cynllun hwn.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Cyhoeddwyd.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Rheolau cynlluniau</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Cynllun e-bost: nid yw'n cael ei gymhwyso i dudalennau</translation>
     </message>
     <message>
         <source>Priority</source>

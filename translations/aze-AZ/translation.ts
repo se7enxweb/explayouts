@@ -346,6 +346,10 @@
         <translation>Naməlum blok tipi.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Bu blok tipi bu səhifə düzümündə təklif olunmur.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Dərc edildi.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Səhifə düzümü qaydaları</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Məktub düzümü: səhifələrə tətbiq olunmur</translation>
     </message>
     <message>
         <source>Priority</source>

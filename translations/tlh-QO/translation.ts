@@ -349,6 +349,10 @@
         <translation>ngogh Segh Sovbe&apos;lu&apos;.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>mIch mIwvamDaq ngogh Seghvam nobbe'lu'.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>lalu&apos;ta&apos;.</translation>
     </message>
@@ -548,6 +552,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>mIch mIw chutmey</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>QIn mIch mIw: ghItlh nav pa'Daq lo'be'lu'</translation>
     </message>
     <message>
         <source>Priority</source>

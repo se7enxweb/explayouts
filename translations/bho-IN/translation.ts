@@ -346,6 +346,10 @@
         <translation>अनजान ब्लॉक प्रकार।</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>ई ब्लॉक प्रकार एह लेआउट में उपलब्ध नइखे।</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>प्रकाशित हो गइल।</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>लेआउट नियम</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>मेल लेआउट: पन्ना पर लागू ना होला</translation>
     </message>
     <message>
         <source>Priority</source>

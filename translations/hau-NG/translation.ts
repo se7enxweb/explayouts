@@ -343,6 +343,10 @@
     </message><message>
         <source>Unknown block type.</source>
         <translation>Nau&apos;in toshe da ba a sani ba.</translation>
+    </message>
+    <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Ba a bayar da wannan nau'in toshe a wannan shimfiɗa ba.</translation>
     </message><message>
         <source>Published.</source>
         <translation>An wallafa.</translation>
@@ -558,6 +562,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Ƙa&apos;idojin Shimfiɗa</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Shimfiɗar wasiƙa: ba a amfani da ita a shafuka</translation>
     </message>
     <message>
         <source>Priority</source>

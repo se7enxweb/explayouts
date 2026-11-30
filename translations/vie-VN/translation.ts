@@ -346,6 +346,10 @@
         <translation>Loại khối không xác định.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Loại khối này không được cung cấp trong bố cục này.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Đã xuất bản.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Quy tắc bố cục</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Bố cục thư: không áp dụng cho trang</translation>
     </message>
     <message>
         <source>Priority</source>

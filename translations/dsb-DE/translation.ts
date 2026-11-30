@@ -346,6 +346,10 @@
         <translation>Njeznaty typ bloka.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Toś ten typ bloka se w toś tom wugótowanju njepórucujo.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Wózjawjone.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Pšawidła wugótowanja</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Mejlowe wugótowanje: njenałožujo se na boki</translation>
     </message>
     <message>
         <source>Priority</source>

@@ -346,6 +346,10 @@
         <translation>Onbekannte Blocktyp.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Dësen Blocktyp gëtt an dëser Mise en page net ugebueden.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Publizéiert.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Regele vun der Mise en page</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Mail-Mise-en-page: gëtt op keng Säit ugewannt</translation>
     </message>
     <message>
         <source>Priority</source>

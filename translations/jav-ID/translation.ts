@@ -346,6 +346,10 @@
         <translation>Jinis blok ora dikenal.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Jinis blok iki ora ditawakake ing tata letak iki.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Wis diterbitake.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Aturan tata letak</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Tata letak email: ora ditrapake ing kaca</translation>
     </message>
     <message>
         <source>Priority</source>
