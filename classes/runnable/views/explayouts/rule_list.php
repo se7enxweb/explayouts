@@ -81,9 +81,18 @@ class RuleList extends \Exponential\Runnable\ModuleView
         // all rules: the template marks the disabled ones (a disabled rule was not listed, so it could not be
         // found again to switch it back on)
         $rules = \expLayoutsRule::fetchAll();
+        // the rules whose layout is a mail layout: never applied to a page, the template says so
+        $mailRuleIds = array();
+        foreach ( $rules as $rule )
+        {
+            $layout = \expLayoutsLayout::fetch( (int)$rule->attribute( 'layout_id' ) );
+            if ( $layout && \expLayoutsLayoutType::getGroup( $layout->attribute( 'layout_type' ) ) === 'mail' )
+                $mailRuleIds[] = (int)$rule->attribute( 'id' );
+        }
 
         $tpl = \eZTemplate::factory();
         $tpl->setVariable( 'rules', $rules );
+        $tpl->setVariable( 'mail_rule_ids', $mailRuleIds );
         $tpl->setVariable( 'message', $message );
         $tpl->setVariable( 'error', $error );
 

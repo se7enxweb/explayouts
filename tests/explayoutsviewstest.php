@@ -18,6 +18,8 @@
  *          block_edit keeps the view type unless the posted one is one of the block's
  *  VW-05 - the Layouts tab of the node view is drawn and filled only for users with explayouts/read
  *  VW-06 - the scripts under bin/php read their argument when run through bin/php/ezexec.php
+ *  VW-08 - layout_edit offers and accepts the blocks and layout types of the layout's group (a mail layout only mail
+ *          blocks, a site layout no mail-only block); rule_list names the rules whose layout is a mail layout
  *  VW-07 - every block of the site (BlockDefinition_*, not admin_*) has a template in the standard design, also the
  *          content components exp_component_* (a layout with one failed on the missing template)
  */
@@ -164,20 +166,26 @@ class expLayoutsCollection
 class expLayoutsBlockHandlerFactory
 {
     public static function getAvailableBlocks() { return array( 'title' ); }
+    // mail layouts offer only mailtext, a block for mail only
+    public static function blocksForGroup( $group ) { return $group === 'mail' ? array( 'mailtext' ) : array( 'title' ); }
+    public static function allowedInGroup( $identifier, $group ) { return $group === 'mail' ? $identifier === 'mailtext' : $identifier !== 'mailtext'; }
     public static function get( $identifier )
     {
         return $identifier === 'title' ? new class { public function getParameters() { return array( 'title' => array( 'type' => 'string' ) ); } } : false;
     }
     public static function getBlockInfo( $identifier )
     {
+        if ( $identifier === 'mailtext' )
+            return array( 'identifier' => 'mailtext', 'name' => 'Mail text', 'view_types' => array( 'default' ), 'has_collection' => false );
         return $identifier === 'title' ? array( 'identifier' => 'title', 'name' => 'Title', 'view_types' => array( 'title', 'title_big' ), 'has_collection' => false ) : false;
     }
 }
 class expLayoutsLayoutType
 {
-    public static function getTypeInfo( $identifier ) { return in_array( $identifier, array( 'layout_1', 'layout_2' ), true ) ? array( 'zones' => array() ) : false; }
+    public static function getTypeInfo( $identifier ) { return in_array( $identifier, array( 'layout_1', 'layout_2', 'mail_1' ), true ) ? array( 'zones' => array() ) : false; }
     public static function getZones( $identifier ) { return array(); }
-    public static function getAvailableTypes() { return array(); }
+    public static function getAvailableTypes( $group = 'site' ) { return array( array( 'identifier' => $group === 'mail' ? 'mail_1' : 'layout_1' ) ); }
+    public static function getGroup( $identifier ) { return $identifier === 'mail_1' ? 'mail' : 'site'; }
     public static function isAdminType( $identifier ) { return false; }
 }
 class expLayoutsCoreLayoutService
@@ -270,6 +278,23 @@ try
              && (string)eZTemplate::$last['message'] === '', 'VW-04 layout_edit saves no draft with an unknown layout type' );
     $run( $ns . 'LayoutEdit', array( 'LayoutID' => 3 ), array( 'SaveDraft' => 1, 'Identifier' => 'l3', 'Name' => 'L', 'LayoutType' => 'layout_2' ) );
     vwCheck( expLayoutsLayout::$layouts[3]->attribute( 'layout_type' ) === 'layout_2', 'VW-04 layout_edit takes a known layout type' );
+    // VW-08
+    expLayoutsBlock::$created = array();
+    $run( $ns . 'LayoutEdit', array( 'LayoutID' => 3 ), array( 'AddBlock' => 1, 'ZoneID' => 31, 'DefinitionIdentifier' => 'mailtext' ) );
+    vwCheck( expLayoutsBlock::$created === array() && (string)eZTemplate::$last['error'] !== '', 'VW-08 a site layout takes no mail-only block' );
+    vwCheck( array_column( eZTemplate::$last['available_blocks'], 'identifier' ) === array( 'title' )
+             && array_column( eZTemplate::$last['available_types'], 'identifier' ) === array( 'layout_1' ), 'VW-08 a site layout offers the site blocks and types' );
+    expLayoutsLayout::$layouts[4] = new expLayoutsLayout( array( 'id' => 4, 'identifier' => 'm4', 'status' => 1, 'layout_type' => 'mail_1' ) );
+    expLayoutsZone::$zones[] = new expLayoutsZone( array( 'id' => 41, 'layout_id' => 4, 'identifier' => 'main' ) );
+    $run( $ns . 'LayoutEdit', array( 'LayoutID' => 4 ), array( 'AddBlock' => 1, 'ZoneID' => 41, 'DefinitionIdentifier' => 'title' ) );
+    vwCheck( expLayoutsBlock::$created === array(), 'VW-08 a mail layout takes no block without a mail rendering' );
+    $run( $ns . 'LayoutEdit', array( 'LayoutID' => 4 ), array( 'AddBlock' => 1, 'ZoneID' => 41, 'DefinitionIdentifier' => 'mailtext' ) );
+    vwCheck( expLayoutsBlock::$created === array( 'mailtext' ), 'VW-08 a mail layout takes a mail block' );
+    vwCheck( array_column( eZTemplate::$last['available_blocks'], 'identifier' ) === array( 'mailtext' )
+             && array_column( eZTemplate::$last['available_types'], 'identifier' ) === array( 'mail_1' ), 'VW-08 a mail layout offers the mail blocks and types' );
+    expLayoutsRule::$all = array( new expLayoutsRule( array( 'id' => 9, 'enabled' => 1, 'layout_id' => 4 ) ), new expLayoutsRule( array( 'id' => 10, 'enabled' => 1, 'layout_id' => 3 ) ) );
+    $run( $ns . 'RuleList', array(), array() );
+    vwCheck( eZTemplate::$last['mail_rule_ids'] === array( 9 ), 'VW-08 rule_list names the rules of mail layouts' );
 
     // VW-04: block_edit
     expLayoutsBlock::$blocks = array( 5 => new expLayoutsBlock( array( 'id' => 5, 'definition_identifier' => 'title', 'view_type' => 'title' ) ) );

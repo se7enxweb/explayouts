@@ -179,6 +179,13 @@ class LayoutEdit extends \Exponential\Runnable\ModuleView
                 $error = \ezpI18n::tr( 'design/admin/explayouts/layout_edit', 'Unknown block type.' );
                 $definition = '';
             }
+            // a mail layout takes only blocks with a mail rendering, other layouts no mail-only block
+            if ( $definition !== '' && !\expLayoutsBlockHandlerFactory::allowedInGroup( $definition,
+                     \expLayoutsLayoutType::getGroup( $layout->attribute( 'layout_type' ) ) ) )
+            {
+                $error = \ezpI18n::tr( 'design/admin/explayouts/layout_edit', 'This block type is not offered in this layout.' );
+                $definition = '';
+            }
             if ( $zoneId > 0 && $definition !== '' )
             {
                 $zone = \expLayoutsZone::fetch( $zoneId );
@@ -291,7 +298,9 @@ class LayoutEdit extends \Exponential\Runnable\ModuleView
             );
         }
 
-        $availableBlocks = \expLayoutsBlockHandlerFactory::getAvailableBlocks();
+        // the blocks and types of the layout's own group (site, admin or mail)
+        $layoutGroup = \expLayoutsLayoutType::getGroup( $layout->attribute( 'layout_type' ) );
+        $availableBlocks = \expLayoutsBlockHandlerFactory::blocksForGroup( $layoutGroup );
         $blockInfos = array();
         foreach ( $availableBlocks as $identifier )
         {
@@ -304,7 +313,7 @@ class LayoutEdit extends \Exponential\Runnable\ModuleView
         $tpl->setVariable( 'layout', $layout );
         $tpl->setVariable( 'zones', $zonesWithBlocks );
         $tpl->setVariable( 'available_blocks', $blockInfos );
-        $tpl->setVariable( 'available_types', \expLayoutsLayoutType::getAvailableTypes() );
+        $tpl->setVariable( 'available_types', \expLayoutsLayoutType::getAvailableTypes( $layoutGroup ) );
         $tpl->setVariable( 'message', $message );
         $tpl->setVariable( 'error', $error );
 

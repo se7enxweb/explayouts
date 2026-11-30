@@ -621,6 +621,35 @@ Handler=expLayoutsExponentialContentSearchQueryHandler
 Name=Topics
 Handler=expLayoutsContentByTopicQueryHandler
 
+# Mail layouts: a layout type with Group=mail is a layout of mails. It is never resolved
+# for a page, the editor lists it only for the group mail, and its block list holds only
+# the blocks of [MailBlockSettings] AvailableBlocks[] that name a mail rendering in
+# [MailBlock_<identifier>]: HtmlTemplate (mail-safe HTML: tables, inline styles) and
+# TextTemplate (the plain text part), design URIs. ViewTypes[] there limits the view types
+# offered in mail layouts (default: all of the block's). A block for mail layouts only has
+# Group=mail in its [BlockDefinition_*] and is never offered in other layouts. explayouts
+# itself ships no mail block: the extension that renders mails lists them in its own
+# explayouts.ini.append.php, without a reset line, as below (see doc/mail-layouts.md).
+#
+#[LayoutType_mail_1_column]
+#Name=Mail, one column
+#Group=mail
+#Zones[]=main
+#
+#[MailBlockSettings]
+#AvailableBlocks[]=text
+#AvailableBlocks[]=list
+#
+#[MailBlock_text]
+#HtmlTemplate=design:myextension/mail/block/text.tpl
+#TextTemplate=design:myextension/mail/block_text/text.tpl
+#
+#[MailBlock_list]
+#HtmlTemplate=design:myextension/mail/block/list.tpl
+#TextTemplate=design:myextension/mail/block_text/list.tpl
+#ViewTypes[]=list
+#ViewTypes[]=grid
+
 # The admin blocks (design admin4l): each renders one part of the admin4 page with
 # admin4's own template, so the markup is the one of admin4. Group=admin keeps them
 # out of the site layouts' block list; AdminBlockSettings lists them for the admin
