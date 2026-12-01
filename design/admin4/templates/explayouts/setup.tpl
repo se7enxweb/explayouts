@@ -20,7 +20,7 @@
     {/if}
     <form method="post" action={'explayouts/setup'|ezurl} class="explayouts-a4-inline-form" data-explayouts-confirm="{'Install base data? This adds a default homepage layout and catch-all rule.'|i18n( 'design/admin/explayouts/setup' )|wash}"><button class="a4-btn" type="submit" name="InstallBaseData" value="1">{'Install base data'|i18n( 'design/admin/explayouts/setup' )}</button></form>
     <form method="post" action={'explayouts/setup'|ezurl} class="explayouts-a4-inline-form" data-explayouts-confirm="{'Install test data? This adds demo layouts and resolver rules.'|i18n( 'design/admin/explayouts/setup' )|wash}"><button class="a4-btn" type="submit" name="InstallTestData" value="1">{'Install test data'|i18n( 'design/admin/explayouts/setup' )}</button></form>
-    <a class="a4-btn a4-btn-ghost" href={'explayouts/layout_list'|ezurl}>{'Back to layouts'|i18n( 'design/admin/explayouts/setup' )}</a>
+    <a class="a4-btn a4-btn-ghost" href={'explayouts/layout_list'|ezurl}><span class="a4-icon a4-bi-arrow-left" aria-hidden="true"></span>{'Back to layouts'|i18n( 'design/admin/explayouts/setup' )}</a>
 </div>
 {if not( $schema_file )}<div class="a4-notice is-warn">{'Could not determine a supported schema file for this database.'|i18n( 'design/admin/explayouts/setup' )}</div>{/if}
 </div></div></div>

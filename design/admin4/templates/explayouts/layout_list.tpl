@@ -11,7 +11,7 @@
 {if $error}<div class="a4-notice is-bad" role="alert">{$error|wash}</div>{/if}
 <div class="a4-toolbar">
     <div class="a4-actions">
-        <a class="a4-btn a4-btn-primary" href={'explayouts/layout_edit/'|ezurl}>{'New layout'|i18n( 'design/admin/explayouts/layout_list' )}</a>
+        <a class="a4-btn a4-btn-primary" href={'explayouts/layout_edit/'|ezurl}><span class="a4-icon a4-bi-plus-lg" aria-hidden="true"></span>{'New layout'|i18n( 'design/admin/explayouts/layout_list' )}</a>
         <a class="a4-btn" href={'explayouts/rule_list'|ezurl}>{'Rules'|i18n( 'design/admin/explayouts/layout_list' )}</a>
         <a class="a4-btn" href={'explayouts/template_editor/'|ezurl}>{'Template editor'|i18n( 'design/admin/explayouts/layout_list' )}</a>
         <a class="a4-btn" href={'explayouts/setup'|ezurl}>{'Setup DB'|i18n( 'design/admin/explayouts/layout_list' )}</a>
@@ -29,12 +29,12 @@
         <td><span class="a4-tag">{$layout.layout_type|wash}</span></td>
         <td>{if eq( $layout.status, 2 )}<span class="a4-badge is-ok">{'Published'|i18n( 'design/admin/explayouts/layout_list' )}</span>{else}<span class="a4-badge is-warn">{'Draft'|i18n( 'design/admin/explayouts/layout_list' )}</span>{/if}</td>
         <td class="a4-end"><div class="a4-actions">
-            <a class="a4-btn a4-btn-small" href={concat( 'explayouts/layout_edit/', $layout.id )|ezurl}>{'Edit'|i18n( 'design/admin/explayouts/layout_list' )}</a>
-            <a class="a4-btn a4-btn-small a4-btn-ghost" href={concat( 'explayouts/layout_preview/', $layout.id, '/', $layout.status )|ezurl} target="_blank">{'Preview'|i18n( 'design/admin/explayouts/layout_list' )}</a>
-            {if eq( $layout.status, 2 )}<a class="a4-btn a4-btn-small a4-btn-ghost" href={concat( 'explayouts_ui_api/app#layout/', $layout.id, '/create_new_draft' )|ezurl}>{'New draft'|i18n( 'design/admin/explayouts/layout_list' )}</a>{else}<a class="a4-btn a4-btn-small a4-btn-ghost" href={concat( 'explayouts_ui_api/app#layout/', $layout.id, '/edit' )|ezurl}>{'Edit in UI'|i18n( 'design/admin/explayouts/layout_list' )}</a>{/if}
-            <form method="post" action={'explayouts/layout_list'|ezurl} class="explayouts-a4-inline-form"><input type="hidden" name="ExportLayoutID" value="{$layout.id|wash}" /><button type="submit" name="ExportLayout" class="a4-btn a4-btn-small">{'Export'|i18n( 'design/admin/explayouts/layout_list' )}</button></form>
-            <form method="post" action={'explayouts/layout_list'|ezurl} class="explayouts-a4-inline-form"><input type="hidden" name="CopyLayoutID" value="{$layout.id|wash}" /><button type="submit" name="CopyLayout" class="a4-btn a4-btn-small">{'Copy'|i18n( 'design/admin/explayouts/layout_list' )}</button></form>
-            <form method="post" action={'explayouts/layout_list'|ezurl} class="explayouts-a4-inline-form" data-explayouts-confirm="{'Delete this layout and all its zones/blocks?'|i18n( 'design/admin/explayouts/layout_list' )|wash}"><input type="hidden" name="DeleteLayoutID" value="{$layout.id|wash}" /><button type="submit" name="DeleteLayout" class="a4-btn a4-btn-small a4-btn-outline-danger">{'Delete'|i18n( 'design/admin/explayouts/layout_list' )}</button></form>
+            <a class="a4-btn a4-btn-small" href={concat( 'explayouts/layout_edit/', $layout.id )|ezurl}><span class="a4-icon a4-bi-pencil" aria-hidden="true"></span>{'Edit'|i18n( 'design/admin/explayouts/layout_list' )}</a>
+            <a class="a4-btn a4-btn-small a4-btn-ghost" href={concat( 'explayouts/layout_preview/', $layout.id, '/', $layout.status )|ezurl} target="_blank"><span class="a4-icon a4-bi-eye" aria-hidden="true"></span>{'Preview'|i18n( 'design/admin/explayouts/layout_list' )}</a>
+            {if eq( $layout.status, 2 )}<a class="a4-btn a4-btn-small a4-btn-ghost" href={concat( 'explayouts_ui_api/app#layout/', $layout.id, '/create_new_draft' )|ezurl}><span class="a4-icon a4-bi-plus-lg" aria-hidden="true"></span>{'New draft'|i18n( 'design/admin/explayouts/layout_list' )}</a>{else}<a class="a4-btn a4-btn-small a4-btn-ghost" href={concat( 'explayouts_ui_api/app#layout/', $layout.id, '/edit' )|ezurl}><span class="a4-icon a4-bi-pencil" aria-hidden="true"></span>{'Edit in UI'|i18n( 'design/admin/explayouts/layout_list' )}</a>{/if}
+            <form method="post" action={'explayouts/layout_list'|ezurl} class="explayouts-a4-inline-form"><input type="hidden" name="ExportLayoutID" value="{$layout.id|wash}" /><button type="submit" name="ExportLayout" class="a4-btn a4-btn-small"><span class="a4-icon a4-bi-download" aria-hidden="true"></span>{'Export'|i18n( 'design/admin/explayouts/layout_list' )}</button></form>
+            <form method="post" action={'explayouts/layout_list'|ezurl} class="explayouts-a4-inline-form"><input type="hidden" name="CopyLayoutID" value="{$layout.id|wash}" /><button type="submit" name="CopyLayout" class="a4-btn a4-btn-small"><span class="a4-icon a4-bi-files" aria-hidden="true"></span>{'Copy'|i18n( 'design/admin/explayouts/layout_list' )}</button></form>
+            <form method="post" action={'explayouts/layout_list'|ezurl} class="explayouts-a4-inline-form" data-explayouts-confirm="{'Delete this layout and all its zones/blocks?'|i18n( 'design/admin/explayouts/layout_list' )|wash}"><input type="hidden" name="DeleteLayoutID" value="{$layout.id|wash}" /><button type="submit" name="DeleteLayout" class="a4-btn a4-btn-small a4-btn-outline-danger"><span class="a4-icon a4-bi-trash" aria-hidden="true"></span>{'Delete'|i18n( 'design/admin/explayouts/layout_list' )}</button></form>
         </div></td>
     </tr>
     {/foreach}
@@ -48,7 +48,7 @@
         <label class="a4-label" for="import-json">{'Import layout from JSON:'|i18n( 'design/admin/explayouts/layout_list' )}</label>
         <textarea class="a4-input" id="import-json" name="ImportJson" rows="6" placeholder="{'Paste exported layout JSON here'|i18n( 'design/admin/explayouts/layout_list' )}"></textarea>
     </div>
-    <div class="a4-actions"><button type="submit" name="ImportLayout" class="a4-btn">{'Import layout'|i18n( 'design/admin/explayouts/layout_list' )}</button></div>
+    <div class="a4-actions"><button type="submit" name="ImportLayout" class="a4-btn"><span class="a4-icon a4-bi-upload" aria-hidden="true"></span>{'Import layout'|i18n( 'design/admin/explayouts/layout_list' )}</button></div>
 </form>
 </div></div></div>
 </div>

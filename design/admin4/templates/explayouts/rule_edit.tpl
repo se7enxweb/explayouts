@@ -60,8 +60,8 @@
     </section>
 
     <div class="a4-actions">
-        <button class="a4-btn a4-btn-primary" type="submit" name="SaveRule">{'Save rule'|i18n( 'design/admin/explayouts/rule_edit' )}</button>
-        <a class="a4-btn" href={'explayouts/rule_list'|ezurl}>{'Back'|i18n( 'design/admin/explayouts/rule_edit' )}</a>
+        <button class="a4-btn a4-btn-primary" type="submit" name="SaveRule"><span class="a4-icon a4-bi-floppy" aria-hidden="true"></span>{'Save rule'|i18n( 'design/admin/explayouts/rule_edit' )}</button>
+        <a class="a4-btn" href={'explayouts/rule_list'|ezurl}><span class="a4-icon a4-bi-arrow-left" aria-hidden="true"></span>{'Back'|i18n( 'design/admin/explayouts/rule_edit' )}</a>
     </div>
 </form>
 
