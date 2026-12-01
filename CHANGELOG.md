@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.54 (2026-12-01)
 
 - Added: A third layout group, `mail`, for layouts an extension renders into mails: a layout type with `Group=mail`
   (`expLayoutsLayoutType::GROUP_MAIL`, `isMailType()`, `getAvailableTypes( 'mail' )`). explayouts ships no mail type
