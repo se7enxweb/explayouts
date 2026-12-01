@@ -53,6 +53,8 @@ class expLayoutsResolver
     /** The request $resolutions belong to ($_SERVER['REQUEST_TIME_FLOAT']), null before the first one */
     private static $resolutionsRequest = null;
 
+    private static $siteAccessOverride = null;
+
     /**
      * Forgets the resolutions of an earlier request. A persistent worker (Exponential Velocity with
      * ForkPerRequest=disabled) serves many requests with the same class statics, and the debug bar must not show
@@ -154,8 +156,7 @@ class expLayoutsResolver
     {
         $path = self::normalizedPath( $path );
 
-        $current = eZSiteAccess::current();
-        $siteAccessName = ( is_array( $current ) && isset( $current['name'] ) ) ? $current['name'] : 'default';
+        $siteAccessName = self::siteAccessName();
 
         $cached = self::readCache( $path, $siteAccessName );
         if ( $cached !== false )
@@ -1160,6 +1161,28 @@ class expLayoutsResolver
         return isset( $node['url_alias'] ) && $node['url_alias'] === $value;
     }
 
+    private static function siteAccessName()
+    {
+        if ( self::$siteAccessOverride !== null )
+            return self::$siteAccessOverride;
+        $current = eZSiteAccess::current();
+        return ( is_array( $current ) && isset( $current['name'] ) ) ? $current['name'] : 'default';
+    }
+
+    static function resolveForSiteAccess( $path, $siteAccessName )
+    {
+        $previous = self::$siteAccessOverride;
+        self::$siteAccessOverride = (string)$siteAccessName;
+        try
+        {
+            return self::resolve( $path );
+        }
+        finally
+        {
+            self::$siteAccessOverride = $previous;
+        }
+    }
+
     static function conditionMatches( $condition, $path = '' )
     {
         $type = $condition->attribute( 'condition_type' );
@@ -1172,6 +1195,9 @@ class expLayoutsResolver
                 $siteAccesses = json_decode( $value, true );
                 if ( !is_array( $siteAccesses ) )
                     $siteAccesses = array( (string)$value );
+
+                if ( self::$siteAccessOverride !== null )
+                    return in_array( self::$siteAccessOverride, $siteAccesses );
 
                 $current = eZSiteAccess::current();
                 if ( !is_array( $current ) || !isset( $current['name'] ) )

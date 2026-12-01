@@ -279,6 +279,13 @@ try
     unset( eZINI::$values['ResolverSettings']['DefaultLayout'] );
     expLayoutsResolver::clearCache();
 
+    expLayoutsRule::$rules = array( new expLayoutsRule( 1, 12, array( array( 'path', 'starter-page' ) ), array( array( 'siteaccess', '["starter","starter_ger"]' ) ) ) );
+    rsCheck( expLayoutsResolver::resolve( 'starter-page' ) === false, 'RS-12 a rule limited to other siteaccesses does not match in the current one' );
+    rsCheck( $layoutId( expLayoutsResolver::resolveForSiteAccess( 'starter-page', 'starter_ger' ) ) === 12, 'RS-12 resolveForSiteAccess() answers as the siteaccess it names' );
+    rsCheck( expLayoutsResolver::resolve( 'starter-page' ) === false, 'RS-12 the current siteaccess answers as before afterwards, also from the cache' );
+    rsCheck( expLayoutsResolver::resolveForSiteAccess( 'starter-page', 'other' ) === false, 'RS-12 a siteaccess the rule does not name gets no layout' );
+    expLayoutsResolver::clearCache();
+
     // RS-07
     foreach ( array( 'path', 'path_prefix', 'path_info_prefix', 'path_regex', 'node', 'subtree', 'route', 'module', 'module_view' ) as $type )
         rsCheck( in_array( $type, expLayoutsResolver::TARGET_TYPES, true ), "RS-07 target type $type listed" );
