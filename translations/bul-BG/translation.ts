@@ -343,6 +343,10 @@
     </message><message>
         <source>Unknown block type.</source>
         <translation>Неизвестен тип блок.</translation>
+    </message>
+    <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Този тип блок не се предлага в това оформление.</translation>
     </message><message>
         <source>Published.</source>
         <translation>Публикувано.</translation>
@@ -558,6 +562,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Правила за оформление</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Оформление на писмо: не се прилага към страници</translation>
     </message>
     <message>
         <source>Priority</source>

@@ -343,6 +343,10 @@
     </message><message>
         <source>Unknown block type.</source>
         <translation>Onbekende bloktipe.</translation>
+    </message>
+    <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Hierdie bloktipe word nie in hierdie uitleg aangebied nie.</translation>
     </message><message>
         <source>Published.</source>
         <translation>Gepubliseer.</translation>
@@ -558,6 +562,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Uitlegreëls</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>E-posuitleg: nie op bladsye toegepas nie</translation>
     </message>
     <message>
         <source>Priority</source>

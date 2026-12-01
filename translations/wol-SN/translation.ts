@@ -346,6 +346,10 @@
         <translation>Xeetu blokk bu ñu xamul.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Xeetu blokk bii jotul ci tëralin bii.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Siiwal nañu ko.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Sàrt yu tëralin</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Tëralinu bataaxal: jëfandikoowuñu ko ci xët yi</translation>
     </message>
     <message>
         <source>Priority</source>

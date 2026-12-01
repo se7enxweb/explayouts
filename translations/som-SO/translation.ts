@@ -343,6 +343,10 @@
     </message><message>
         <source>Unknown block type.</source>
         <translation>Nooca Block-ka lama aqoono.</translation>
+    </message>
+    <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Nooca block-gan laguma bixiyo qaab-dhiggan.</translation>
     </message><message>
         <source>Published.</source>
         <translation>La daabacay.</translation>
@@ -558,6 +562,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Xeerarka qaab-dhigga</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Qaab-dhigga fariinta: laguma dabaqo boggaga</translation>
     </message>
     <message>
         <source>Priority</source>

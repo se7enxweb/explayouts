@@ -346,6 +346,10 @@
         <translation>Bloke mota ezezaguna.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Bloke mota hau ez da eskaintzen orri-diseinu honetan.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Argitaratu da.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Orri-diseinuen arauak</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Mezu-diseinua: ez zaie orriei aplikatzen</translation>
     </message>
     <message>
         <source>Priority</source>

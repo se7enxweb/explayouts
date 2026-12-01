@@ -138,6 +138,18 @@ class expLayoutsResolver
         return $path;
     }
 
+    /**
+     * Whether a layout may be drawn for a page of the site: a layout of the group site, never an admin or a mail
+     * layout, whatever rule names it.
+     *
+     * @param expLayoutsLayout $layout
+     * @return bool
+     */
+    static function isSiteLayout( $layout )
+    {
+        return expLayoutsLayoutType::getGroup( $layout->attribute( 'layout_type' ) ) === expLayoutsLayoutType::GROUP_SITE;
+    }
+
     static function resolve( $path = false )
     {
         $path = self::normalizedPath( $path );
@@ -154,7 +166,7 @@ class expLayoutsResolver
             if ( (int)$cached['layout_id'] > 0 )
             {
                 $layout = expLayoutsLayout::fetch( $cached['layout_id'] );
-                if ( $layout && (int)$layout->attribute( 'status' ) === 2 && !expLayoutsLayoutType::isAdminType( $layout->attribute( 'layout_type' ) ) )
+                if ( $layout && (int)$layout->attribute( 'status' ) === 2 && self::isSiteLayout( $layout ) )
                 {
                     eZDebug::writeDebug( "Cache hit for path '$path', layout=" . $layout->attribute( 'identifier' ), 'expLayoutsResolver' );
                     self::remember( $path, $siteAccessName, 'cache', isset( $cached['rule_id'] ) ? $cached['rule_id'] : 0, $layout->attribute( 'id' ) );
@@ -191,8 +203,8 @@ class expLayoutsResolver
             if ( self::ruleMatches( $rule, $path ) )
             {
                 $layout = expLayoutsLayout::fetch( $rule->attribute( 'layout_id' ) );
-                // Admin layouts never reach the public site.
-                if ( $layout && (int)$layout->attribute( 'status' ) === 2 && !expLayoutsLayoutType::isAdminType( $layout->attribute( 'layout_type' ) ) )
+                // Admin and mail layouts never reach the public site.
+                if ( $layout && (int)$layout->attribute( 'status' ) === 2 && self::isSiteLayout( $layout ) )
                 {
                     if ( $changes !== null )
                         self::keepPageUntil( $changes );
@@ -213,7 +225,7 @@ class expLayoutsResolver
         if ( $default )
         {
             $layout = expLayoutsLayout::fetchByIdentifier( $default, 2 );
-            if ( $layout && !expLayoutsLayoutType::isAdminType( $layout->attribute( 'layout_type' ) ) )
+            if ( $layout && self::isSiteLayout( $layout ) )
             {
                 if ( !$requestDependent )
                     self::writeCache( $path, $siteAccessName, 0, (int)$layout->attribute( 'id' ), $changes );

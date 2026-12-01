@@ -346,6 +346,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -544,6 +548,10 @@
     <name>design/admin/explayouts/rule_list</name>
     <message>
         <source>Layout Rules</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

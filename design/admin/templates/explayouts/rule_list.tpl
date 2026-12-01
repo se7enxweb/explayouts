@@ -16,7 +16,7 @@
                     <td>{$rule.id|wash}</td>
                     <td>{$rule.priority|wash}</td>
                     <td>{if $rule.enabled}{'Yes'|i18n( 'design/admin/explayouts/rule_list' )}{else}{'No'|i18n( 'design/admin/explayouts/rule_list' )}{/if}</td>
-                    <td>{$rule.layout_id|wash}</td>
+                    <td>{$rule.layout_id|wash}{if $mail_rule_ids|contains( $rule.id )} ({'Mail layout: not applied to pages'|i18n( 'design/admin/explayouts/rule_list' )}){/if}</td>
                     <td>
                         <a href={concat('explayouts/rule_edit/',$rule.id)|ezurl} title="{'Edit'|i18n( 'design/admin/explayouts/rule_list' )}"><img src={'edit.gif'|ezimage} width="16" height="16" alt="{'Edit'|i18n( 'design/admin/explayouts/rule_list' )}" class="expl-icon" /></a>
                         <form method="post" action={'explayouts/rule_list'|ezurl} class="expl-inline-form">

@@ -346,6 +346,10 @@
         <translation>Навъи блоки номаълум.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Ин навъи блок дар ин тарҳбандӣ пешниҳод намешавад.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Нашр шуд.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Қоидаҳои тарҳбандӣ</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Тарҳбандии мактуб: ба саҳифаҳо татбиқ намешавад</translation>
     </message>
     <message>
         <source>Priority</source>

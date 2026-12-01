@@ -19,7 +19,7 @@
         <td class="a4-num">{$rule.id|wash}</td>
         <td class="a4-num">{$rule.priority|wash}</td>
         <td>{if $rule.enabled}<span class="a4-badge is-ok">{'Yes'|i18n( 'design/admin/explayouts/rule_list' )}</span>{else}<span class="a4-badge is-warn">{'No'|i18n( 'design/admin/explayouts/rule_list' )}</span>{/if}</td>
-        <td class="a4-num">{$rule.layout_id|wash}</td>
+        <td class="a4-num">{$rule.layout_id|wash}{if $mail_rule_ids|contains( $rule.id )} <span class="a4-badge is-warn">{'Mail layout: not applied to pages'|i18n( 'design/admin/explayouts/rule_list' )}</span>{/if}</td>
         <td class="a4-end"><div class="a4-actions">
             <a class="a4-btn a4-btn-small" href={concat( 'explayouts/rule_edit/', $rule.id )|ezurl}>{'Edit'|i18n( 'design/admin/explayouts/rule_list' )}</a>
             <form method="post" action={'explayouts/rule_list'|ezurl} class="explayouts-a4-inline-form"><input type="hidden" name="CopyRuleID" value="{$rule.id|wash}" /><button type="submit" name="CopyRule" class="a4-btn a4-btn-small">{'Copy'|i18n( 'design/admin/explayouts/rule_list' )}</button></form>

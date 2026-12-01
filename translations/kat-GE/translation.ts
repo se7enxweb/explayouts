@@ -346,6 +346,10 @@
         <translation>ბლოკის ტიპი უცნობია.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>ბლოკის ეს ტიპი ამ განლაგებაში არ არის შეთავაზებული.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>გამოქვეყნდა.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>განლაგების წესები</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>წერილის განლაგება: გვერდებზე არ გამოიყენება</translation>
     </message>
     <message>
         <source>Priority</source>

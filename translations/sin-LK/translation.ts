@@ -346,6 +346,10 @@
         <translation>නොදන්නා කොටස් කුට්ටි වර්ගයකි.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>මෙම කොටස් වර්ගය මෙම පිරිසැලසුමේ ලබා නොදේ.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>ප්‍රකාශනය කරන ලදී.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>පිරිසැලසුම් රීති</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>තැපැල් පිරිසැලසුම: පිටුවලට අදාළ නොවේ</translation>
     </message>
     <message>
         <source>Priority</source>

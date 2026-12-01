@@ -158,6 +158,28 @@ Resolving a layout in templates via the registered fetch functions:
                      hash( 'node_id', $module_result.content_info.node_id ) )}
 ```
 
+Mail layouts
+------------
+
+Besides the layouts of the site and of the administration there is a third group, `mail`: layouts that an extension
+renders into mails (a newsletter edition, for instance). explayouts only knows the group; the extension that sends
+the mails brings the layout types, the blocks it can render and their templates.
+
+- A layout type with `Group=mail` in `[LayoutType_<identifier>]` is a mail type (`expLayoutsLayoutType::GROUP_MAIL`,
+  `isMailType()`, `getAvailableTypes( 'mail' )`). A layout of a mail type is never resolved for a page, whatever rule
+  names it, and the default layout is never a mail layout; the rule lists mark such a rule as not applied.
+- `[MailBlockSettings] AvailableBlocks[]` lists the blocks offered in mail layouts. Each needs its mail rendering in
+  `[MailBlock_<identifier>]`: `HtmlTemplate=` (mail-safe HTML) and `TextTemplate=` (the plain text part), both design
+  URIs; `ViewTypes[]` there limits the view types offered in mail layouts. A listed block without both templates is
+  not offered and has no mail rendering. Extensions add to the list in their own settings, without a reset line.
+- A block for mail layouts only has `Group=mail` in its `[BlockDefinition_<identifier>]`; it is never offered in site
+  or admin layouts. Admin blocks are never offered in mail layouts.
+- `expLayoutsBlockHandlerFactory::getMailBlocks()`, `mailTemplates( $identifier )`, `mailViewTypes( $identifier )`,
+  `blockGroup( $identifier )`, `blocksForGroup( $group )` and `allowedInGroup( $identifier, $group )` read these
+  settings.
+
+explayouts ships no mail block and no mail layout type. See [doc/mail-layouts.md](doc/mail-layouts.md).
+
 What else is included:
 
 - `modules/explayouts` — legacy admin module: dashboard, layout list/edit, block edit, rule list/edit, preview, setup, template editor (`/explayouts/dashboard`, `/explayouts/layout_list`, `/explayouts/rule_list`, ...).
@@ -190,6 +212,7 @@ Documentation
 |----------|-------------|
 | [INSTALL.md](INSTALL.md) | Step-by-step installation: activation, database schema, autoloads, shipped settings |
 | [doc/USAGE.md](doc/USAGE.md) | PHP and template usage, fetch functions, handlers, CLI and the customization layers |
+| [doc/mail-layouts.md](doc/mail-layouts.md) | The layout group `mail`: mail layout types, the blocks offered for mail and their mail renderings |
 | [doc/FAQ.md](doc/FAQ.md) | Answers to the most common questions and problems |
 | [doc/TODO.md](doc/TODO.md) | Known gaps and planned improvements |
 | [doc/SUPPORT.md](doc/SUPPORT.md) | How and where to get help |

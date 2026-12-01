@@ -346,6 +346,10 @@
         <translation>ບໍ່ຮູ້ຈັກປະເພດບລັອກ.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>ປະເພດບລັອກນີ້ບໍ່ມີໃນໂຄງຮ່າງນີ້.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>ເຜີຍແຜ່ແລ້ວ.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>ກົດຂອງໂຄງຮ່າງ</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>ໂຄງຮ່າງອີເມວ: ບໍ່ໃຊ້ກັບໜ້າເວັບ</translation>
     </message>
     <message>
         <source>Priority</source>

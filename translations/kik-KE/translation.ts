@@ -346,6 +346,10 @@
         <translation>Mũthemba wa mbloko ũtooĩkaine.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Mũthemba ũyũ wa mbloko ndũheanagwo mũbangĩre-inĩ ũyũ.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Nĩ gĩcabithĩtio.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Mawatho ma mũbangĩre</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Mũbangĩre wa marũa: ndũhũthagĩrwo kũrĩ marũrũ</translation>
     </message>
     <message>
         <source>Priority</source>

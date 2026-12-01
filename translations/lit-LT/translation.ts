@@ -343,6 +343,10 @@
     </message><message>
         <source>Unknown block type.</source>
         <translation>Nežinomas bloko tipas.</translation>
+    </message>
+    <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Šis bloko tipas šiame išdėstyme nesiūlomas.</translation>
     </message><message>
         <source>Published.</source>
         <translation>Publikuota.</translation>
@@ -558,6 +562,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Išdėstymo taisyklės</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Laiško išdėstymas: netaikomas puslapiams</translation>
     </message>
     <message>
         <source>Priority</source>

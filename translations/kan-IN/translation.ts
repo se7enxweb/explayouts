@@ -343,6 +343,10 @@
     </message><message>
         <source>Unknown block type.</source>
         <translation>ಅಜ್ಞಾತ ಬ್ಲಾಕ್ ಪ್ರಕಾರ.</translation>
+    </message>
+    <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>ಈ ಬ್ಲಾಕ್ ಪ್ರಕಾರ ಈ ಲೇಔಟ್‌ನಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ.</translation>
     </message><message>
         <source>Published.</source>
         <translation>ಪ್ರಕಟಿಸಲಾಗಿದೆ.</translation>
@@ -558,6 +562,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>ಲೇಔಟ್ ನಿಯಮಗಳು</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>ಮೇಲ್ ಲೇಔಟ್: ಪುಟಗಳಿಗೆ ಅನ್ವಯಿಸುವುದಿಲ್ಲ</translation>
     </message>
     <message>
         <source>Priority</source>

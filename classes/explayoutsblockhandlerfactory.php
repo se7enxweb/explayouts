@@ -189,6 +189,132 @@ class expLayoutsBlockHandlerFactory
     }
 
     /**
+     * The group of a block definition: 'admin' or 'mail' when [BlockDefinition_<identifier>] says Group=admin or
+     * Group=mail (a block for those layouts only), else 'site'.
+     *
+     * @param string $definitionIdentifier
+     * @return string
+     */
+    static function blockGroup( $definitionIdentifier )
+    {
+        $ini = self::settings();
+        $blockSection = 'BlockDefinition_' . self::currentIdentifier( $definitionIdentifier );
+        $group = $ini->hasVariable( $blockSection, 'Group' ) ? $ini->variable( $blockSection, 'Group' ) : '';
+        return $group === 'admin' || $group === 'mail' ? $group : 'site';
+    }
+
+    /**
+     * The blocks offered for mail layouts: [MailBlockSettings] AvailableBlocks[], once each, that have a mail
+     * rendering (mailTemplates()). Any extension adds to the list in its own explayouts.ini.append.php.
+     *
+     * @return string[]
+     */
+    static function getMailBlocks()
+    {
+        $ini = self::settings();
+        if ( !$ini->hasVariable( 'MailBlockSettings', 'AvailableBlocks' ) )
+            return array();
+
+        $blocks = array();
+        foreach ( array_unique( (array)$ini->variable( 'MailBlockSettings', 'AvailableBlocks' ) ) as $identifier )
+        {
+            $identifier = trim( (string)$identifier );
+            if ( $identifier !== '' && self::blockGroup( $identifier ) !== 'admin' && self::mailTemplateSettings( $identifier ) !== false )
+                $blocks[] = $identifier;
+        }
+        return $blocks;
+    }
+
+    /**
+     * The mail rendering of a block: HtmlTemplate and TextTemplate of [MailBlock_<identifier>] (design URIs), as
+     * array( 'html' => ..., 'text' => ... ); false when the block is not in [MailBlockSettings] AvailableBlocks[], lacks
+     * one of the two or is an admin block. A block without a mail rendering is never drawn in a mail.
+     *
+     * @param string $definitionIdentifier
+     * @return array|false
+     */
+    static function mailTemplates( $definitionIdentifier )
+    {
+        $identifier = self::currentIdentifier( $definitionIdentifier );
+        $ini = self::settings();
+        $listed = $ini->hasVariable( 'MailBlockSettings', 'AvailableBlocks' )
+            && in_array( $identifier, array_map( 'trim', (array)$ini->variable( 'MailBlockSettings', 'AvailableBlocks' ) ), true );
+        return $listed && self::blockGroup( $identifier ) !== 'admin' ? self::mailTemplateSettings( $identifier ) : false;
+    }
+
+    /** HtmlTemplate and TextTemplate of [MailBlock_<identifier>], false without both */
+    private static function mailTemplateSettings( $identifier )
+    {
+        $ini = self::settings();
+        $section = 'MailBlock_' . $identifier;
+        $html = $ini->hasVariable( $section, 'HtmlTemplate' ) ? trim( (string)$ini->variable( $section, 'HtmlTemplate' ) ) : '';
+        $text = $ini->hasVariable( $section, 'TextTemplate' ) ? trim( (string)$ini->variable( $section, 'TextTemplate' ) ) : '';
+        return $html !== '' && $text !== '' ? array( 'html' => $html, 'text' => $text ) : false;
+    }
+
+    /**
+     * The view types a block offers in mail layouts: ViewTypes[] of [MailBlock_<identifier>], those the block has,
+     * else all of the block's view types; none for a block without a mail rendering.
+     *
+     * @param string $definitionIdentifier
+     * @return string[]
+     */
+    static function mailViewTypes( $definitionIdentifier )
+    {
+        if ( self::mailTemplates( $definitionIdentifier ) === false )
+            return array();
+
+        $info = self::getBlockInfo( $definitionIdentifier );
+        $own = is_array( $info ) ? $info['view_types'] : array();
+        $ini = self::settings();
+        $section = 'MailBlock_' . self::currentIdentifier( $definitionIdentifier );
+        if ( !$ini->hasVariable( $section, 'ViewTypes' ) )
+            return $own;
+
+        $configured = array_values( array_unique( array_filter( array_map( 'trim', (array)$ini->variable( $section, 'ViewTypes' ) ), 'strlen' ) ) );
+        $kept = is_array( $info ) ? array_values( array_intersect( $configured, $own ) ) : $configured;
+        return empty( $kept ) ? $own : $kept;
+    }
+
+    /**
+     * The blocks offered in the layouts of a group (expLayoutsLayoutType::GROUP_*): for 'mail' getMailBlocks(), for
+     * 'site' the blocks of [BlockSettings] without the admin and mail ones, for 'admin' those without the mail ones.
+     *
+     * @param string $group
+     * @return string[]
+     */
+    static function blocksForGroup( $group )
+    {
+        if ( $group === 'mail' )
+            return self::getMailBlocks();
+
+        $blocks = array();
+        foreach ( self::getAvailableBlocks() as $identifier )
+        {
+            $blockGroup = self::blockGroup( $identifier );
+            if ( $blockGroup === 'mail' || ( $group !== 'admin' && $blockGroup === 'admin' ) )
+                continue;
+            $blocks[] = $identifier;
+        }
+        return $blocks;
+    }
+
+    /**
+     * Whether a block may be added to a layout of a group: in a mail layout only a block with a mail rendering
+     * (getMailBlocks()), in any other layout any block but a mail-only one (Group=mail).
+     *
+     * @param string $definitionIdentifier
+     * @param string $group
+     * @return bool
+     */
+    static function allowedInGroup( $definitionIdentifier, $group )
+    {
+        if ( $group === 'mail' )
+            return self::mailTemplates( $definitionIdentifier ) !== false;
+        return self::blockGroup( $definitionIdentifier ) !== 'mail';
+    }
+
+    /**
      * The group of a parameter of a block definition: 'content' when [BlockDefinition_<identifier>]
      * ContentParameters[] lists it, else 'design'. A parameter inside a compound one (a child) is in the group of its
      * parent.

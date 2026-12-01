@@ -343,6 +343,10 @@
     </message><message>
         <source>Unknown block type.</source>
         <translation>Bilinmeyen blok türü.</translation>
+    </message>
+    <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Bu blok türü bu düzende sunulmuyor.</translation>
     </message><message>
         <source>Published.</source>
         <translation>Yayımlandı.</translation>
@@ -558,6 +562,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Düzen kuralları</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>E-posta düzeni: sayfalara uygulanmaz</translation>
     </message>
     <message>
         <source>Priority</source>

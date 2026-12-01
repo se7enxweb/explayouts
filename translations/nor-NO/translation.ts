@@ -343,6 +343,10 @@
     </message><message>
         <source>Unknown block type.</source>
         <translation>Ukjent blokktype.</translation>
+    </message>
+    <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Denne blokktypen tilbys ikke i denne layouten.</translation>
     </message><message>
         <source>Published.</source>
         <translation>Publisert.</translation>
@@ -558,6 +562,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Layoutregler</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>E-postlayout: brukes ikke på sider</translation>
     </message>
     <message>
         <source>Priority</source>

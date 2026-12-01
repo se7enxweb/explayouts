@@ -343,6 +343,10 @@
     </message><message>
         <source>Unknown block type.</source>
         <translation>ያልታወቀ የብሎክ አይነት።</translation>
+    </message>
+    <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>ይህ የብሎክ አይነት በዚህ አቀማመጥ ውስጥ አይቀርብም።</translation>
     </message><message>
         <source>Published.</source>
         <translation>ታትሟል።</translation>
@@ -558,6 +562,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>የአቀማመጥ ደንቦች</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>የመልእክት አቀማመጥ፦ በገጾች ላይ አይተገበርም</translation>
     </message>
     <message>
         <source>Priority</source>

@@ -346,6 +346,10 @@
         <translation>Lolenge ya bloc eyebani te.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Lolenge oyo ya bloc epesamaka te na ndenge oyo ya kotya.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Ebimisami.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Mibeko ya ndenge ya kotya</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Ndenge ya kotya ya mail: esalelamaka te na ba-page</translation>
     </message>
     <message>
         <source>Priority</source>

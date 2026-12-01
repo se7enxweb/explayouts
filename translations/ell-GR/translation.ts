@@ -346,6 +346,10 @@
         <translation>Άγνωστος τύπος μπλοκ.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Αυτός ο τύπος μπλοκ δεν προσφέρεται σε αυτή τη διάταξη.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Δημοσιεύτηκε.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Κανόνες διατάξεων</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Διάταξη μηνύματος: δεν εφαρμόζεται σε σελίδες</translation>
     </message>
     <message>
         <source>Priority</source>

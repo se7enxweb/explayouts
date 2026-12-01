@@ -343,6 +343,10 @@
     </message><message>
         <source>Unknown block type.</source>
         <translation>അജ്ഞാത ബ്ലോക്ക് തരം.</translation>
+    </message>
+    <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>ഈ ബ്ലോക്ക് തരം ഈ ലേഔട്ടിൽ ലഭ്യമല്ല.</translation>
     </message><message>
         <source>Published.</source>
         <translation>പ്രസിദ്ധീകരിച്ചത്.</translation>
@@ -558,6 +562,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>ലേഔട്ട് നിയമങ്ങൾ</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>മെയിൽ ലേഔട്ട്: പേജുകൾക്ക് ബാധകമല്ല</translation>
     </message>
     <message>
         <source>Priority</source>

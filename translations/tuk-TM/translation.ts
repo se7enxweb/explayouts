@@ -346,6 +346,10 @@
         <translation>Näbelli blok görnüşi.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Bu blok görnüşi bu maketde hödürlenmeýär.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Neşir edildi.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Maket düzgünleri</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Hat maketi: sahypalara ulanylmaýar</translation>
     </message>
     <message>
         <source>Priority</source>

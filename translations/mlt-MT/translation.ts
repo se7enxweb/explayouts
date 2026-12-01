@@ -346,6 +346,10 @@
         <translation>Tip ta&apos; blokk mhux magħruf.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Dan it-tip ta' blokk mhuwiex offrut f'dan it-tqassim.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Ippubblikat.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Regoli tat-tqassim</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Tqassim tal-email: mhux applikat għall-paġni</translation>
     </message>
     <message>
         <source>Priority</source>

@@ -346,6 +346,10 @@
         <translation>Rudzi rwebhuroka haruzivikanwi.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Rudzi rwebhuroka urwu harupiwe mumarongerwo aya.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Rakabudiswa.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Mitemo yemarongerwo</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Marongerwo etsamba: haashandiswi pamapeji</translation>
     </message>
     <message>
         <source>Priority</source>

@@ -343,6 +343,10 @@
     </message><message>
         <source>Unknown block type.</source>
         <translation>Neznámý typ bloku.</translation>
+    </message>
+    <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Tento typ bloku se v tomto rozvržení nenabízí.</translation>
     </message><message>
         <source>Published.</source>
         <translation>Publikováno.</translation>
@@ -558,6 +562,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Pravidla rozvržení</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Rozvržení e-mailu: nepoužívá se na stránky</translation>
     </message>
     <message>
         <source>Priority</source>

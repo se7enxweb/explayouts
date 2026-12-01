@@ -343,6 +343,10 @@
     </message><message>
         <source>Unknown block type.</source>
         <translation>ଅଜଣା ବ୍ଲକ୍ ପ୍ରକାର।</translation>
+    </message>
+    <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>ଏହି ବ୍ଲକ୍ ପ୍ରକାର ଏହି ଲେଆଉଟ୍‌ରେ ଉପଲବ୍ଧ ନାହିଁ।</translation>
     </message><message>
         <source>Published.</source>
         <translation>ପ୍ରକାଶିତ।</translation>
@@ -558,6 +562,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>ଲେଆଉଟ୍ ନିୟମ</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>ମେଲ୍ ଲେଆଉଟ୍: ପୃଷ୍ଠାରେ ପ୍ରଯୁଜ୍ୟ ନୁହେଁ</translation>
     </message>
     <message>
         <source>Priority</source>

@@ -21,14 +21,29 @@ class expLayoutsLayoutType
 
     const GROUP_SITE = 'site';
     const GROUP_ADMIN = 'admin';
+    /** Layouts of mails (LayoutType_*: Group=mail): never resolved for a page, listed only when asked for */
+    const GROUP_MAIL = 'mail';
+
+    /**
+     * The group a Group= value stands for: admin, mail, else site.
+     *
+     * @param mixed $value
+     * @return string
+     */
+    static function groupOf( $value )
+    {
+        $value = is_string( $value ) ? $value : '';
+        return $value === self::GROUP_ADMIN || $value === self::GROUP_MAIL ? $value : self::GROUP_SITE;
+    }
 
     /**
      * The layout types, optionally of one group only.
      *
      * $group 'site' (the default) lists the types of the public site, 'admin'
      * the types of the administration interface (LayoutType_*: Group=admin),
-     * false every type. The default keeps the admin types out of every place
-     * that has always listed "the layout types".
+     * 'mail' the types of mails (Group=mail), false every type. The default
+     * keeps the admin and mail types out of every place that has always listed
+     * "the layout types". A Group= the layouts do not know is a site type.
      */
     static function getAvailableTypes( $group = self::GROUP_SITE )
     {
@@ -39,7 +54,7 @@ class expLayoutsLayoutType
             if ( strpos( $groupName, 'LayoutType_' ) === 0 )
             {
                 $identifier = substr( $groupName, strlen( 'LayoutType_' ) );
-                $typeGroup = isset( $vars['Group'] ) && $vars['Group'] !== '' ? $vars['Group'] : self::GROUP_SITE;
+                $typeGroup = self::groupOf( isset( $vars['Group'] ) ? $vars['Group'] : '' );
                 if ( $group !== false && $typeGroup !== $group )
                     continue;
                 $name = isset( $vars['Name'] ) ? $vars['Name'] : $identifier;
@@ -50,7 +65,7 @@ class expLayoutsLayoutType
     }
 
     /**
-     * 'admin' or 'site'. An unknown type is a site type.
+     * 'site', 'admin' or 'mail'. An unknown type is a site type.
      */
     static function getGroup( $identifier )
     {
@@ -61,7 +76,7 @@ class expLayoutsLayoutType
             $ini = eZINI::instance( 'explayouts.ini' );
             $group = 'LayoutType_' . $identifier;
             $value = $ini->hasGroup( $group ) && $ini->hasVariable( $group, 'Group' ) ? $ini->variable( $group, 'Group' ) : '';
-            $memo[$identifier] = $value === self::GROUP_ADMIN ? self::GROUP_ADMIN : self::GROUP_SITE;
+            $memo[$identifier] = self::groupOf( $value );
         }
         return $memo[$identifier];
     }
@@ -69,6 +84,11 @@ class expLayoutsLayoutType
     static function isAdminType( $identifier )
     {
         return self::getGroup( $identifier ) === self::GROUP_ADMIN;
+    }
+
+    static function isMailType( $identifier )
+    {
+        return self::getGroup( $identifier ) === self::GROUP_MAIL;
     }
 
     static function getTypeInfo( $identifier )

@@ -346,6 +346,10 @@
         <translation>ዘይፍለጥ ዓይነት ብሎክ።</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>እዚ ዓይነት ብሎክ ኣብዚ ኣቀማምጣ ኣይቀርብን።</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>ተሓቲሙ።</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>ሕግታት ኣቀማምጣ</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>ኣቀማምጣ መልእኽቲ፦ ኣብ ገጻት ኣይትግበርን</translation>
     </message>
     <message>
         <source>Priority</source>

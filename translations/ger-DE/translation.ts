@@ -358,6 +358,10 @@
         <translation>Unbekannter Blocktyp.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Dieser Blocktyp wird in diesem Layout nicht angeboten.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Veröffentlicht.</translation>
     </message>
@@ -557,6 +561,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Layoutregeln</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Mail-Layout: wird auf keine Seite angewendet</translation>
     </message>
     <message>
         <source>Priority</source>

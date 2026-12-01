@@ -346,6 +346,10 @@
         <translation>မသိသော ဘလောက်အမျိုးအစား။</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>ဤဘလောက်အမျိုးအစားကို ဤအပြင်အဆင်တွင် မပေးပါ။</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>ထုတ်ဝေပြီးပါပြီ။</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>အပြင်အဆင် စည်းမျဉ်းများ</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>မေးလ်အပြင်အဆင်- စာမျက်နှာများတွင် မသုံးပါ</translation>
     </message>
     <message>
         <source>Priority</source>

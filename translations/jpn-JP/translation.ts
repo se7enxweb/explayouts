@@ -346,6 +346,10 @@
         <translation>不明なブロックの種類です。</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>このブロックの種類はこのレイアウトでは提供されていません。</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>公開されました。</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>レイアウトルール</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>メールレイアウト：ページには適用されません</translation>
     </message>
     <message>
         <source>Priority</source>

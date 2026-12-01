@@ -21,6 +21,8 @@
  *          content page, the front page by IndexPage, a leading siteaccess segment dropped
  *  RS-07 - the type lists name every type ruleMatches()/conditionMatches() know, also ibexa_content_type of the
  *          shipped media site data (a condition the resolver did not know was ignored, now it would never be met)
+ *  RS-11 - a mail layout (layout type with Group=mail) is never resolved for a page: a rule naming one is passed over
+ *          as if it did not match, a default layout that is one is not used, a cached answer naming one is not used
  */
 
 $failures = 0;
@@ -80,6 +82,11 @@ class eZFile
 }
 class expLayoutsLayoutType
 {
+    const GROUP_SITE = 'site';
+    const GROUP_ADMIN = 'admin';
+    const GROUP_MAIL = 'mail';
+    // a type named mail_* is a mail type here
+    public static function getGroup( $type ) { return strpos( (string)$type, 'mail_' ) === 0 ? 'mail' : 'site'; }
     public static function isAdminType( $type ) { return false; }
 }
 class expLayoutsLayout
@@ -87,11 +94,12 @@ class expLayoutsLayout
     public $id;
     public function __construct( $id ) { $this->id = $id; }
     public static function fetch( $id ) { return $id > 0 ? new self( (int)$id ) : false; }
-    public static function fetchByIdentifier( $identifier, $status ) { return false; }
+    // layout<id> is known by its identifier; ids from 70 on are mail layouts
+    public static function fetchByIdentifier( $identifier, $status ) { return preg_match( '/^layout(\d+)$/', $identifier, $m ) ? new self( (int)$m[1] ) : false; }
     public function attribute( $name )
     {
         if ( $name === 'status' ) return 2;
-        if ( $name === 'layout_type' ) return 'layout_1';
+        if ( $name === 'layout_type' ) return $this->id >= 70 ? 'mail_1_column' : 'layout_1';
         if ( $name === 'identifier' ) return 'layout' . $this->id;
         return $this->id;
     }
@@ -248,6 +256,28 @@ try
     rsCheck( $route( 'content/view', 'home' ) && $route( 'content/view', '' ), 'RS-10 the front page is its IndexPage' );
     rsCheck( $route( 'user/*', 'site/user/login' ) && !$route( 'user/*', 'fitness/running' ), 'RS-10 a siteaccess segment is dropped' );
     rsCheck( !$route( '', 'content/search' ) && $route( '*', 'content/search' ), 'RS-10 an empty value names nothing, * every module' );
+
+    // RS-11
+    expLayoutsResolver::clearCache();
+    expLayoutsRule::$rules = array(
+        new expLayoutsRule( 7, 70, array( array( 'path', 'news' ) ) ),
+        new expLayoutsRule( 1, 10, array( array( 'path', 'news' ) ) ),
+    );
+    rsCheck( $layoutId( expLayoutsResolver::resolve( 'news' ) ) === 10, 'RS-11 a rule naming a mail layout is passed over: the next rule applies' );
+    $files = glob( $cacheDir . '/*.php' );
+    $entry = $files ? include $files[0] : array();
+    rsCheck( isset( $entry['layout_id'] ) && (int)$entry['layout_id'] === 10, 'RS-11 the cache keeps the site layout, not the mail layout' );
+    expLayoutsResolver::clearCache();
+    expLayoutsRule::$rules = array( new expLayoutsRule( 7, 70, array( array( 'path', 'letter' ) ) ) );
+    rsCheck( expLayoutsResolver::resolve( 'letter' ) === false, 'RS-11 a page whose only rule names a mail layout has no layout' );
+    expLayoutsResolver::clearCache();
+    eZINI::$values['ResolverSettings']['DefaultLayout'] = 'layout71';
+    rsCheck( expLayoutsResolver::resolve( 'letter' ) === false, 'RS-11 a default layout that is a mail layout is not used' );
+    eZINI::$values['ResolverSettings']['DefaultLayout'] = 'layout11';
+    expLayoutsResolver::clearCache();
+    rsCheck( $layoutId( expLayoutsResolver::resolve( 'letter' ) ) === 11, 'RS-11 a site default layout still is' );
+    unset( eZINI::$values['ResolverSettings']['DefaultLayout'] );
+    expLayoutsResolver::clearCache();
 
     // RS-07
     foreach ( array( 'path', 'path_prefix', 'path_info_prefix', 'path_regex', 'node', 'subtree', 'route', 'module', 'module_view' ) as $type )

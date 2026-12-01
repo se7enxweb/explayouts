@@ -346,6 +346,10 @@
         <translation>Unknown block type.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>This block type is not offered in this layout.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Published.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Layout Rules</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Mail layout: not applied to pages</translation>
     </message>
     <message>
         <source>Priority</source>

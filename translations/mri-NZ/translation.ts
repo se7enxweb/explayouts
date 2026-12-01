@@ -346,6 +346,10 @@
         <translation>He momo paraka kāore e mōhiotia.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Kāore tēnei momo paraka e tukuna ana i tēnei tahora.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Kua whakaputaina.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Ngā ture tahora</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Tahora īmēra: kāore e hāngaitia ki ngā whārangi</translation>
     </message>
     <message>
         <source>Priority</source>

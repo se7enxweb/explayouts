@@ -346,6 +346,10 @@
         <translation>알 수 없는 블록 유형입니다.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>이 레이아웃에서는 이 블록 유형을 제공하지 않습니다.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>게시되었습니다.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>레이아웃 규칙</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>메일 레이아웃: 페이지에는 적용되지 않음</translation>
     </message>
     <message>
         <source>Priority</source>

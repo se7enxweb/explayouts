@@ -343,6 +343,10 @@
     </message><message>
         <source>Unknown block type.</source>
         <translation>Uhlobo lwebhulokhi olungaziwa.</translation>
+    </message>
+    <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Lolu hlobo lwebhulokhi aluhlinzekwa kulokhu kuhleleka.</translation>
     </message><message>
         <source>Published.</source>
         <translation>Kushicilelwe.</translation>
@@ -558,6 +562,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Imithetho yokuhleleka</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Ukuhleleka kwemeyili: akusetshenziswa emakhasini</translation>
     </message>
     <message>
         <source>Priority</source>

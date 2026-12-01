@@ -346,6 +346,10 @@
         <translation>Невядомы тып блока.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Гэты тып блока не прапануецца ў гэтым макеце.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Апублікавана.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Правілы макетаў</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Паштовы макет: не ўжываецца да старонак</translation>
     </message>
     <message>
         <source>Priority</source>

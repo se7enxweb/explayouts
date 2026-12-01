@@ -346,6 +346,10 @@
         <translation>نوع كتلة غير معروف.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>نوع الكتلة هذا غير متاح في هذا التخطيط.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>تم النشر.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>قواعد التخطيط</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>تخطيط البريد: لا يُطبّق على الصفحات</translation>
     </message>
     <message>
         <source>Priority</source>

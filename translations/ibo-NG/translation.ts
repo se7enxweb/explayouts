@@ -343,6 +343,10 @@
     </message><message>
         <source>Unknown block type.</source>
         <translation>Ụdị mgbochi amaghị.</translation>
+    </message>
+    <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>A naghị enye ụdị mgbochi a na nhazi ibe a.</translation>
     </message><message>
         <source>Published.</source>
         <translation>Ebipụtara.</translation>
@@ -558,6 +562,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Iwu Nhazi Ibe</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Nhazi ozi: a naghị etinye ya na ibe</translation>
     </message>
     <message>
         <source>Priority</source>

@@ -346,6 +346,10 @@
         <translation>ប្រភេទប្លុកមិនស្គាល់។</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>ប្រភេទប្លុកនេះមិនត្រូវបានផ្ដល់ក្នុងប្លង់នេះទេ។</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>បានបោះពុម្ពផ្សាយ។</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>ច្បាប់ប្លង់</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>ប្លង់សំបុត្រ៖ មិនអនុវត្តលើទំព័រ</translation>
     </message>
     <message>
         <source>Priority</source>

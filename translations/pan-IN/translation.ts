@@ -343,6 +343,10 @@
     </message><message>
         <source>Unknown block type.</source>
         <translation>ਅਣਜਾਣ ਬਲਾਕ ਕਿਸਮ।</translation>
+    </message>
+    <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>ਇਹ ਬਲਾਕ ਕਿਸਮ ਇਸ ਲੇਆਉਟ ਵਿੱਚ ਪੇਸ਼ ਨਹੀਂ ਕੀਤੀ ਜਾਂਦੀ।</translation>
     </message><message>
         <source>Published.</source>
         <translation>ਛਾਪਿਆ ਗਿਆ।</translation>
@@ -558,6 +562,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>ਲੇਆਉਟ ਨਿਯਮ</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>ਮੇਲ ਲੇਆਉਟ: ਪੰਨਿਆਂ 'ਤੇ ਲਾਗੂ ਨਹੀਂ</translation>
     </message>
     <message>
         <source>Priority</source>

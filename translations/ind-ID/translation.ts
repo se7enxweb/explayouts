@@ -346,6 +346,10 @@
         <translation>Jenis blok tidak dikenal.</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>Jenis blok ini tidak ditawarkan dalam tata letak ini.</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>Diterbitkan.</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>Aturan tata letak</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>Tata letak email: tidak diterapkan pada halaman</translation>
     </message>
     <message>
         <source>Priority</source>

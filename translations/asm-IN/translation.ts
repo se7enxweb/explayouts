@@ -346,6 +346,10 @@
         <translation>অজ্ঞাত ব্লকৰ প্ৰকাৰ।</translation>
     </message>
     <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>এই ব্লকৰ প্ৰকাৰ এই লেআউটত উপলব্ধ নহয়।</translation>
+    </message>
+    <message>
         <source>Published.</source>
         <translation>প্ৰকাশ কৰা হ&apos;ল।</translation>
     </message>
@@ -545,6 +549,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>লেআউটৰ নিয়ম</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>মেইল লেআউট: পৃষ্ঠাত প্ৰযোজ্য নহয়</translation>
     </message>
     <message>
         <source>Priority</source>

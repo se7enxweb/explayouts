@@ -343,6 +343,10 @@
     </message><message>
         <source>Unknown block type.</source>
         <translation>अज्ञात ब्लॉक प्रकार.</translation>
+    </message>
+    <message>
+        <source>This block type is not offered in this layout.</source>
+        <translation>हा ब्लॉक प्रकार या मांडणीत उपलब्ध नाही.</translation>
     </message><message>
         <source>Published.</source>
         <translation>प्रकाशित.</translation>
@@ -558,6 +562,10 @@
     <message>
         <source>Layout Rules</source>
         <translation>मांडणी नियम</translation>
+    </message>
+    <message>
+        <source>Mail layout: not applied to pages</source>
+        <translation>मेल मांडणी: पृष्ठांवर लागू नाही</translation>
     </message>
     <message>
         <source>Priority</source>
