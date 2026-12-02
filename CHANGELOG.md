@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.56 (2026-12-02)
+
+- Updated: The admin templates and the stylesheet of explayouts use the admin4 palette tokens instead of fixed
+  colours, and the action buttons carry their Bootstrap icons (pull request #26 by ekke).
+
 ## 1.4.54 (2026-12-01)
 
 - Added: A third layout group, `mail`, for layouts an extension renders into mails: a layout type with `Group=mail`
