@@ -19,8 +19,8 @@
             <span class="a4-tag">{$resolved.layout_type|wash}</span>
         </div>
         <div class="a4-actions">
-            <a class="a4-btn a4-btn-small" href={concat( 'explayouts_ui/layout_preview/', $resolved.id, '/2' )|ezurl} target="_blank">{'Preview'|i18n( 'design/admin/tabs/explayouts' )}</a>
-            <a class="a4-btn a4-btn-small a4-btn-primary" href={concat( 'explayouts_ui_api/app#layout/', $resolved.id )|ezurl} data-explayouts-return-to="{concat( 'content/view/full/', $node.node_id )|ezurl( 'no' )|wash}">{'Edit layout'|i18n( 'design/admin/tabs/explayouts' )}</a>
+            <a class="a4-btn a4-btn-small" href={concat( 'explayouts_ui/layout_preview/', $resolved.id, '/2' )|ezurl} target="_blank"><span class="a4-icon a4-bi-eye" aria-hidden="true"></span>{'Preview'|i18n( 'design/admin/tabs/explayouts' )}</a>
+            <a class="a4-btn a4-btn-small a4-btn-primary" href={concat( 'explayouts_ui_api/app#layout/', $resolved.id )|ezurl} data-explayouts-return-to="{concat( 'content/view/full/', $node.node_id )|ezurl( 'no' )|wash}"><span class="a4-icon a4-bi-pencil" aria-hidden="true"></span>{'Edit layout'|i18n( 'design/admin/tabs/explayouts' )}</a>
         </div>
     </div>
     <p class="a4-meta">{'%name (%identifier) · Type: %layout_type'|i18n( 'design/admin/tabs/explayouts',, hash( '%name', $resolved.name|wash, '%identifier', $resolved.identifier|wash, '%layout_type', $resolved.layout_type|wash ) )}</p>
@@ -48,7 +48,7 @@
             <td><a href={concat( 'explayouts_ui_api/app#layout/', $rule.layout_id )|ezurl}>{$rule.layout_name|wash}</a> <code class="a4-code">{$rule.layout_identifier|wash}</code></td>
             <td class="a4-meta">{'Priority %priority · Target: node / %node_id'|i18n( 'design/admin/tabs/explayouts',, hash( '%priority', $rule.priority|wash, '%node_id', $node.node_id ) )}</td>
             <td>{if $rule.enabled}<span class="a4-badge is-ok">{'Enabled'|i18n( 'design/admin/tabs/explayouts' )}</span>{else}<span class="a4-badge is-warn">{'Disabled'|i18n( 'design/admin/tabs/explayouts' )}</span>{/if}</td>
-            <td class="a4-end"><a class="a4-btn a4-btn-small" href={concat( 'explayouts_ui/rule_list?RuleID=', $rule.id )|ezurl}>{'Edit mapping'|i18n( 'design/admin/tabs/explayouts' )}</a></td>
+            <td class="a4-end"><a class="a4-btn a4-btn-small" href={concat( 'explayouts_ui/rule_list?RuleID=', $rule.id )|ezurl}><span class="a4-icon a4-bi-pencil" aria-hidden="true"></span>{'Edit mapping'|i18n( 'design/admin/tabs/explayouts' )}</a></td>
         </tr>
     {/foreach}
     </tbody>
@@ -60,8 +60,8 @@
 </section>
 
 <div class="a4-actions">
-    <a class="a4-btn a4-btn-primary" href={concat( 'explayouts_ui/rule_list?TargetType=node&TargetValue=', $node.node_id )|ezurl}>{'Map layout'|i18n( 'design/admin/tabs/explayouts' )}</a>
-    <a class="a4-btn" href={'explayouts_ui_api/app#layout'|ezurl}>{'New layout'|i18n( 'design/admin/tabs/explayouts' )}</a>
+    <a class="a4-btn a4-btn-primary" href={concat( 'explayouts_ui/rule_list?TargetType=node&TargetValue=', $node.node_id )|ezurl}><span class="a4-icon a4-bi-link-45deg" aria-hidden="true"></span>{'Map layout'|i18n( 'design/admin/tabs/explayouts' )}</a>
+    <a class="a4-btn" href={'explayouts_ui_api/app#layout'|ezurl}><span class="a4-icon a4-bi-plus-lg" aria-hidden="true"></span>{'New layout'|i18n( 'design/admin/tabs/explayouts' )}</a>
 </div>
 
 </div>

@@ -34,9 +34,9 @@
         <span class="a4-help" id="layout-type-help">{'Selecting a type auto-creates zones on save.'|i18n( 'design/admin/explayouts/layout_edit' )}</span>
     </div>
     <div class="a4-actions">
-        <button type="submit" name="Publish" class="a4-btn a4-btn-primary">{'Publish'|i18n( 'design/admin/explayouts/layout_edit' )}</button>
-        <button type="submit" name="SaveDraft" class="a4-btn">{'Save draft'|i18n( 'design/admin/explayouts/layout_edit' )}</button>
-        <a class="a4-btn a4-btn-ghost" href={'explayouts/layout_list'|ezurl}>{'Cancel'|i18n( 'design/admin/explayouts/layout_edit' )}</a>
+        <button type="submit" name="Publish" class="a4-btn a4-btn-primary"><span class="a4-icon a4-bi-send" aria-hidden="true"></span>{'Publish'|i18n( 'design/admin/explayouts/layout_edit' )}</button>
+        <button type="submit" name="SaveDraft" class="a4-btn"><span class="a4-icon a4-bi-floppy" aria-hidden="true"></span>{'Save draft'|i18n( 'design/admin/explayouts/layout_edit' )}</button>
+        <a class="a4-btn a4-btn-ghost" href={'explayouts/layout_list'|ezurl}><span class="a4-icon a4-bi-x-lg" aria-hidden="true"></span>{'Cancel'|i18n( 'design/admin/explayouts/layout_edit' )}</a>
     </div>
 </form>
 
@@ -52,7 +52,7 @@
             <div class="a4-card-title"><h3 class="a4-h3"><code class="a4-code">{$zone.identifier|wash}</code></h3></div>
             <form method="post" action={concat( 'explayouts/layout_edit/', $layout.id )|ezurl} class="explayouts-a4-inline-form" data-explayouts-confirm="{'Delete this zone and all its blocks?'|i18n( 'design/admin/explayouts/layout_edit' )|wash}">
                 <input type="hidden" name="DeleteZoneID" value="{$zone.id|wash}" />
-                <button type="submit" name="DeleteZone" class="a4-btn a4-btn-small a4-btn-outline-danger">{'Delete zone'|i18n( 'design/admin/explayouts/layout_edit' )}</button>
+                <button type="submit" name="DeleteZone" class="a4-btn a4-btn-small a4-btn-outline-danger"><span class="a4-icon a4-bi-trash" aria-hidden="true"></span>{'Delete zone'|i18n( 'design/admin/explayouts/layout_edit' )}</button>
             </form>
         </div>
         {if count( $blocks )}
@@ -64,11 +64,11 @@
                 <td><span class="a4-tag">{$block.definition_identifier|wash}</span></td>
                 <td class="a4-end">
                     <div class="a4-actions">
-                        <a class="a4-btn a4-btn-small" href={concat( 'explayouts/block_edit/', $block.id )|ezurl}>{'Edit'|i18n( 'design/admin/explayouts/layout_edit' )}</a>
+                        <a class="a4-btn a4-btn-small" href={concat( 'explayouts/block_edit/', $block.id )|ezurl}><span class="a4-icon a4-bi-pencil" aria-hidden="true"></span>{'Edit'|i18n( 'design/admin/explayouts/layout_edit' )}</a>
                         <form method="post" action={concat( 'explayouts/layout_edit/', $layout.id )|ezurl} class="explayouts-a4-inline-form">
                             <input type="hidden" name="MoveBlockID" value="{$block.id|wash}" />
-                            <button type="submit" name="MoveBlockUp" class="a4-btn a4-btn-small a4-btn-icon" title="{'Move up'|i18n( 'design/admin/explayouts/layout_edit' )}"><span aria-hidden="true">&uarr;</span><span class="a4-sr-only">{'Move up'|i18n( 'design/admin/explayouts/layout_edit' )}</span></button>
-                            <button type="submit" name="MoveBlockDown" class="a4-btn a4-btn-small a4-btn-icon" title="{'Move down'|i18n( 'design/admin/explayouts/layout_edit' )}"><span aria-hidden="true">&darr;</span><span class="a4-sr-only">{'Move down'|i18n( 'design/admin/explayouts/layout_edit' )}</span></button>
+                            <button type="submit" name="MoveBlockUp" class="a4-btn a4-btn-small a4-btn-icon" title="{'Move up'|i18n( 'design/admin/explayouts/layout_edit' )}"><span class="a4-icon a4-bi-arrow-up" aria-hidden="true"></span><span class="a4-sr-only">{'Move up'|i18n( 'design/admin/explayouts/layout_edit' )}</span></button>
+                            <button type="submit" name="MoveBlockDown" class="a4-btn a4-btn-small a4-btn-icon" title="{'Move down'|i18n( 'design/admin/explayouts/layout_edit' )}"><span class="a4-icon a4-bi-arrow-down" aria-hidden="true"></span><span class="a4-sr-only">{'Move down'|i18n( 'design/admin/explayouts/layout_edit' )}</span></button>
                         </form>
                         {if gt( count( $zones ), 1 )}
                         <form method="post" action={concat( 'explayouts/layout_edit/', $layout.id )|ezurl} class="explayouts-a4-inline-form">
@@ -76,12 +76,12 @@
                             <select name="TargetZoneID" class="a4-input is-auto" aria-label="{'Move to zone'|i18n( 'design/admin/explayouts/layout_edit' )}">
                             {foreach $zones as $z}{if ne( $z.zone.id, $zone.id )}<option value="{$z.zone.id|wash}">{$z.zone.identifier|wash}</option>{/if}{/foreach}
                             </select>
-                            <button type="submit" name="MoveBlockToZone" class="a4-btn a4-btn-small">{'Move'|i18n( 'design/admin/explayouts/layout_edit' )}</button>
+                            <button type="submit" name="MoveBlockToZone" class="a4-btn a4-btn-small"><span class="a4-icon a4-bi-arrows-move" aria-hidden="true"></span>{'Move'|i18n( 'design/admin/explayouts/layout_edit' )}</button>
                         </form>
                         {/if}
                         <form method="post" action={concat( 'explayouts/layout_edit/', $layout.id )|ezurl} class="explayouts-a4-inline-form" data-explayouts-confirm="{'Delete this block?'|i18n( 'design/admin/explayouts/layout_edit' )|wash}">
                             <input type="hidden" name="DeleteBlockID" value="{$block.id|wash}" />
-                            <button type="submit" name="DeleteBlock" class="a4-btn a4-btn-small a4-btn-outline-danger">{'Delete'|i18n( 'design/admin/explayouts/layout_edit' )}</button>
+                            <button type="submit" name="DeleteBlock" class="a4-btn a4-btn-small a4-btn-outline-danger"><span class="a4-icon a4-bi-trash" aria-hidden="true"></span>{'Delete'|i18n( 'design/admin/explayouts/layout_edit' )}</button>
                         </form>
                     </div>
                 </td>
@@ -98,7 +98,7 @@
             <select name="DefinitionIdentifier" class="a4-input is-auto" aria-label="{'Block type'|i18n( 'design/admin/explayouts/layout_edit' )}">
             {foreach $available_blocks as $blockInfo}<option value="{$blockInfo.identifier|wash}">{$blockInfo.name|wash}</option>{/foreach}
             </select>
-            <button type="submit" name="AddBlock" class="a4-btn a4-btn-small">{'Add block'|i18n( 'design/admin/explayouts/layout_edit' )}</button>
+            <button type="submit" name="AddBlock" class="a4-btn a4-btn-small"><span class="a4-icon a4-bi-plus-lg" aria-hidden="true"></span>{'Add block'|i18n( 'design/admin/explayouts/layout_edit' )}</button>
         </form>
         {/if}
     </li>
@@ -110,7 +110,7 @@
 {/if}
 <form method="post" action={concat( 'explayouts/layout_edit/', $layout.id )|ezurl} class="a4-row explayouts-a4-add">
     <input class="a4-input is-auto" type="text" name="ZoneIdentifier" value="" placeholder="{'zone identifier'|i18n( 'design/admin/explayouts/layout_edit' )}" aria-label="{'zone identifier'|i18n( 'design/admin/explayouts/layout_edit' )}" />
-    <button type="submit" name="AddZone" class="a4-btn">{'Add custom zone'|i18n( 'design/admin/explayouts/layout_edit' )}</button>
+    <button type="submit" name="AddZone" class="a4-btn"><span class="a4-icon a4-bi-plus-lg" aria-hidden="true"></span>{'Add custom zone'|i18n( 'design/admin/explayouts/layout_edit' )}</button>
 </form>
 </section>
 

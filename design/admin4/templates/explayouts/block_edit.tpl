@@ -72,8 +72,8 @@
         {/if}
     {/if}
     <div class="a4-actions">
-        <button class="a4-btn a4-btn-primary" type="submit" name="SaveBlock">{'Save block'|i18n( 'design/admin/explayouts/block_edit' )}</button>
-        <a class="a4-btn" href={concat( 'explayouts/layout_edit/', $block.layout_id )|ezurl}>{'Back to layout'|i18n( 'design/admin/explayouts/block_edit' )}</a>
+        <button class="a4-btn a4-btn-primary" type="submit" name="SaveBlock"><span class="a4-icon a4-bi-floppy" aria-hidden="true"></span>{'Save block'|i18n( 'design/admin/explayouts/block_edit' )}</button>
+        <a class="a4-btn" href={concat( 'explayouts/layout_edit/', $block.layout_id )|ezurl}><span class="a4-icon a4-bi-arrow-left" aria-hidden="true"></span>{'Back to layout'|i18n( 'design/admin/explayouts/block_edit' )}</a>
     </div>
 </form>
 
@@ -92,7 +92,7 @@
             <td class="a4-end">
                 <form method="post" action={concat( 'explayouts/block_edit/', $block.id )|ezurl} class="explayouts-a4-inline-form">
                     <input type="hidden" name="CollectionItemID" value="{$item.id|wash}" />
-                    <button type="submit" name="RemoveCollectionItem" class="a4-btn a4-btn-small a4-btn-outline-danger">{'Remove'|i18n( 'design/admin/explayouts/block_edit' )}</button>
+                    <button type="submit" name="RemoveCollectionItem" class="a4-btn a4-btn-small a4-btn-outline-danger"><span class="a4-icon a4-bi-trash" aria-hidden="true"></span>{'Remove'|i18n( 'design/admin/explayouts/block_edit' )}</button>
                 </form>
             </td>
         </tr>
@@ -105,7 +105,7 @@
     <form method="post" action={concat( 'explayouts/block_edit/', $block.id )|ezurl} class="a4-row explayouts-a4-add">
         <label class="a4-label" for="collection-node-id">{'Add item by Node ID:'|i18n( 'design/admin/explayouts/block_edit' )}</label>
         <input class="a4-input is-auto" id="collection-node-id" type="number" name="CollectionNodeID" value="" />
-        <button type="submit" name="AddCollectionItem" class="a4-btn a4-btn-small">{'Add'|i18n( 'design/admin/explayouts/block_edit' )}</button>
+        <button type="submit" name="AddCollectionItem" class="a4-btn a4-btn-small"><span class="a4-icon a4-bi-plus-lg" aria-hidden="true"></span>{'Add'|i18n( 'design/admin/explayouts/block_edit' )}</button>
     </form>
     {else}
     <p class="a4-muted">{'Save the block to create a collection.'|i18n( 'design/admin/explayouts/block_edit' )}</p>
