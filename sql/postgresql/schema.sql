@@ -14,12 +14,15 @@ CREATE TABLE IF NOT EXISTS explayouts_block (
   placeholder character varying(255) DEFAULT ''::character varying NOT NULL,
   "position" integer DEFAULT 0 NOT NULL,
   status integer DEFAULT 1 NOT NULL,
+  uuid character varying(36) DEFAULT ''::character varying NOT NULL,
   view_type character varying(255) DEFAULT ''::character varying NOT NULL,
   zone_id integer DEFAULT 0 NOT NULL
 );
 CREATE INDEX idx_block_layout_status ON explayouts_block USING btree ( layout_id, status );
 
 CREATE INDEX idx_block_position ON explayouts_block USING btree ( "position" );
+
+CREATE INDEX idx_block_uuid ON explayouts_block USING btree ( uuid );
 
 CREATE INDEX idx_block_zone_status ON explayouts_block USING btree ( zone_id, status );
 

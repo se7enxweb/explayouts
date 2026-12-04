@@ -12,7 +12,8 @@
             "name": "explayouts_zone",
             "indexes": [
                 { "keys": { "layout_id": 1, "status": 1 }, "options": { "name": "idx_layout_status" } },
-                { "keys": { "position": 1 }, "options": { "name": "idx_position" } }
+                { "keys": { "position": 1 }, "options": { "name": "idx_position" } },
+                { "keys": { "uuid": 1 }, "options": { "name": "idx_uuid" } }
             ]
         },
         {

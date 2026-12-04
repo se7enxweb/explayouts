@@ -66,6 +66,13 @@ $schema = array (
         'not_null' => '1',
         'default' => 1,
       ),
+      'uuid' => 
+      array (
+        'length' => 36,
+        'type' => 'varchar',
+        'not_null' => '1',
+        'default' => '',
+      ),
       'view_type' => 
       array (
         'length' => 255,
@@ -106,6 +113,14 @@ $schema = array (
         'fields' => 
         array (
           0 => 'position',
+        ),
+      ),
+      'idx_block_uuid' => 
+      array (
+        'type' => 'non-unique',
+        'fields' => 
+        array (
+          0 => 'uuid',
         ),
       ),
       'idx_block_zone_status' => 

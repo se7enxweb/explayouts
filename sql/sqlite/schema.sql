@@ -8,6 +8,7 @@ CREATE TABLE explayouts_block (
   placeholder varchar(255) NOT NULL DEFAULT '',
   position INTEGER(11) NOT NULL DEFAULT '0',
   status INTEGER(11) NOT NULL DEFAULT '1',
+  uuid varchar(36) NOT NULL DEFAULT '',
   view_type varchar(255) NOT NULL DEFAULT '',
   zone_id INTEGER(11) NOT NULL DEFAULT '0'
 );
@@ -16,6 +17,10 @@ CREATE TABLE explayouts_block (
 
 
   CREATE  INDEX idx_block_position ON explayouts_block  ( position );
+
+
+
+  CREATE  INDEX idx_block_uuid ON explayouts_block  ( uuid );
 
 
 
