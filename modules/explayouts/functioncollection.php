@@ -112,11 +112,37 @@ class expLayoutsFunctionCollection
         $node = eZContentObjectTreeNode::fetch( (int)$nodeId );
         if ( $node )
         {
-            $layout = expLayoutsResolver::resolve( $node->attribute( 'url_alias' ) );
+            $layout = self::resolveOnSite( $node );
             if ( $layout )
                 return array( 'result' => expLayoutsRenderer::summarizeLayout( $layout, 2 ) );
         }
         return array( 'result' => false );
+    }
+
+    static function resolveOnSite( eZContentObjectTreeNode $node )
+    {
+        $path = (string)$node->attribute( 'url_alias' );
+        if ( $path === '' )
+            $path = 'content/view/full/' . (int)$node->attribute( 'node_id' );
+        if ( class_exists( 'expLayoutsPreviewSiteAccess' ) )
+        {
+            $siteAccesses = expLayoutsPreviewSiteAccess::siteAccessesForNode( (int)$node->attribute( 'node_id' ) );
+            $siteIni = eZINI::instance( 'site.ini' );
+            $language = $siteIni->hasVariable( 'RegionalSettings', 'ContentObjectLocale' )
+                ? (string)$siteIni->variable( 'RegionalSettings', 'ContentObjectLocale' ) : '';
+            $siteAccesses = expLayoutsPreviewSiteAccess::byLanguage( $siteAccesses, $language, function( $name ) {
+                $ini = eZSiteAccess::getIni( $name, 'site.ini' );
+                return $ini->hasVariable( 'RegionalSettings', 'ContentObjectLocale' )
+                    ? (string)$ini->variable( 'RegionalSettings', 'ContentObjectLocale' ) : '';
+            } );
+            foreach ( $siteAccesses as $siteAccess )
+            {
+                $layout = expLayoutsResolver::resolveForSiteAccess( $path, $siteAccess );
+                if ( $layout )
+                    return $layout;
+            }
+        }
+        return expLayoutsResolver::resolve( $path );
     }
 
     function rulesForNode( $nodeId )
