@@ -9,7 +9,9 @@
   them with `update/database/<engine>/1.4/dbupdate-1.4.57-1.4.58.sql` and then runs
   `php bin/php/ezexec.php extension/explayouts/bin/php/backfill_block_uuids.php`, which gives the blocks of a draft the
   uuids of the published blocks they were copied from (`expLayoutsBlock::backfillUuids()`; safe to run again).
-  The database update comes before this version of the code: the class reads the column.
+  Run the database update before or after deploying this version: until the column is there, `expLayoutsBlock`
+  neither reads nor writes it (`hasUuidColumn()`, read from the database schema and kept five minutes per process),
+  blocks have no uuid, and the backfill says it waits for the column.
 
 ## 1.4.56 (2026-12-02)
 

@@ -1,7 +1,62 @@
 <?php
 class expLayoutsBlock extends eZPersistentObject
 {
+    /** @var bool|null the table has the column uuid (hasUuidColumn()) */
+    protected static $uuidColumn = null;
+
+    /** @var int when $uuidColumn was read */
+    protected static $uuidColumnAt = 0;
+
+    /**
+     * Whether explayouts_block has the column uuid (the database update 1.4.57 to 1.4.58). The code may be deployed
+     * before the update: without the column the class neither reads nor writes it, and a block has no uuid. Read from
+     * the schema of the database (no failing query, so never inside a transaction), kept for five minutes per process;
+     * an engine whose schema cannot be read is taken to have it.
+     *
+     * @return bool
+     */
+    static function hasUuidColumn()
+    {
+        if ( self::$uuidColumn !== null && time() - self::$uuidColumnAt < 300 )
+            return self::$uuidColumn;
+        self::$uuidColumn = true;
+        self::$uuidColumnAt = time();
+        try
+        {
+            $db = eZDB::instance();
+            $type = (string)$db->databaseName();
+            if ( $type !== 'mongo' && $type !== 'mongodb' && class_exists( 'eZDbSchema' ) )
+            {
+                $schema = eZDbSchema::instance( $db );
+                $tables = is_object( $schema ) ? $schema->schema( array( 'format' => 'generic', 'table_include' => array( 'explayouts_block' ) ) ) : null;
+                if ( is_array( $tables ) && isset( $tables['explayouts_block']['fields'] ) && is_array( $tables['explayouts_block']['fields'] ) )
+                    self::$uuidColumn = isset( $tables['explayouts_block']['fields']['uuid'] );
+            }
+        }
+        catch ( Throwable $e )
+        {
+            self::$uuidColumn = true;
+        }
+        return self::$uuidColumn;
+    }
+
+    /**
+     * Reads hasUuidColumn() again at its next call (after the database update, and in tests).
+     */
+    static function resetUuidColumn()
+    {
+        self::$uuidColumn = null;
+    }
+
     static function definition()
+    {
+        $definition = self::fullDefinition();
+        if ( !self::hasUuidColumn() )
+            unset( $definition['fields']['uuid'] );
+        return $definition;
+    }
+
+    protected static function fullDefinition()
     {
         return array(
             "fields" => array(
@@ -71,7 +126,7 @@ class expLayoutsBlock extends eZPersistentObject
      */
     static function fetchByUuid( $layoutId, $uuid, $status = null )
     {
-        if ( (string)$uuid === '' )
+        if ( (string)$uuid === '' || !self::hasUuidColumn() )
             return null;
         $conditions = array( 'layout_id' => (int)$layoutId, 'uuid' => (string)$uuid );
         if ( $status !== null )
@@ -98,7 +153,7 @@ class expLayoutsBlock extends eZPersistentObject
      */
     function store( $fieldFilters = null )
     {
-        if ( (string)$this->attribute( 'uuid' ) === '' )
+        if ( $this->hasAttribute( 'uuid' ) && (string)$this->attribute( 'uuid' ) === '' )
             $this->setAttribute( 'uuid', self::newUuid() );
         return parent::store( $fieldFilters );
     }
@@ -113,6 +168,9 @@ class expLayoutsBlock extends eZPersistentObject
     static function backfillUuids()
     {
         $counts = array( 'assigned' => 0, 'matched' => 0 );
+        self::resetUuidColumn();
+        if ( !self::hasUuidColumn() )
+            return $counts + array( 'missing' => true );
         $byIdentifier = array();
         foreach ( (array)expLayoutsLayout::fetchList( false ) as $layout )
             $byIdentifier[(string)$layout->attribute( 'identifier' )][(int)$layout->attribute( 'status' )] = $layout;
@@ -189,8 +247,9 @@ class expLayoutsBlock extends eZPersistentObject
             'status' => 1,
             'position' => 0,
             'view_type' => 'default',
-            'uuid' => self::newUuid(),
         );
+        if ( self::hasUuidColumn() )
+            $row['uuid'] = self::newUuid();
         return new self( $row );
     }
 
