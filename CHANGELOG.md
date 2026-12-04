@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Added: `explayouts_block.uuid`, the identity of a block across the draft and the publish of its layout (the GraphQL
+  API of Exponential 6.0.15 answers it as `LayoutBlock.uuid` and addresses a block of a draft by it). A new block gets a
+  UUID when it is stored; explayouts_core 1.0.16 keeps it when a draft is made and when it is published, and gives a
+  copied block or layout new ones. The schema of every engine carries the column and its index; an installation adds
+  them with `update/database/<engine>/1.4/dbupdate-1.4.57-1.4.58.sql` and then runs
+  `php bin/php/ezexec.php extension/explayouts/bin/php/backfill_block_uuids.php`, which gives the blocks of a draft the
+  uuids of the published blocks they were copied from (`expLayoutsBlock::backfillUuids()`; safe to run again).
+  The database update comes before this version of the code: the class reads the column.
+
 ## 1.4.56 (2026-12-02)
 
 - Updated: The admin templates and the stylesheet of explayouts use the admin4 palette tokens instead of fixed
