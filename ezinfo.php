@@ -14,7 +14,7 @@ class explayoutsInfo
     public static function info()
     {
         return array( 'Name' => "Exponential Layouts",
-                      'Version' => "1.4.58",
+                      'Version' => "1.4.57",
                       'Official status' => "Supported",
                       'Copyright' => "Copyright (C) 1998 - 2026 Exponential Foundation and 7x; All rights reserved.",
                       'License' => "GNU General Public License v2.0 (or any later version)",
