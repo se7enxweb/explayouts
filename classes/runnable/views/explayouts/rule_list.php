@@ -28,7 +28,14 @@ class RuleList extends \Exponential\Runnable\ModuleView
         $message = '';
         $error = '';
 
-        if ( \eZUser::currentUser()->hasAccessTo( 'explayouts', 'edit' ) && $http->hasPostVariable( 'DeleteRule' ) )
+        // rules belong to no single layout language: an edit right limited by language does not change them
+        if ( $http->hasPostVariable( 'DeleteRule' ) || $http->hasPostVariable( 'CopyRule' ) )
+        {
+            if ( !\expLayoutsLanguageAccess::canEdit( 'explayouts', null ) )
+                return $this->viewResult( isset( $Result ) ? $Result : null,  $module->handleError( \eZError::KERNEL_ACCESS_DENIED, 'kernel' ) );
+        }
+
+        if ( $http->hasPostVariable( 'DeleteRule' ) )
         {
             $deleteId = (int)$http->postVariable( 'DeleteRuleID' );
             $rule = \expLayoutsRule::fetch( $deleteId );
@@ -46,7 +53,7 @@ class RuleList extends \Exponential\Runnable\ModuleView
             }
         }
 
-        if ( \eZUser::currentUser()->hasAccessTo( 'explayouts', 'edit' ) && $http->hasPostVariable( 'CopyRule' ) )
+        if ( $http->hasPostVariable( 'CopyRule' ) )
         {
             $copyId = (int)$http->postVariable( 'CopyRuleID' );
             $rule = \expLayoutsRule::fetch( $copyId );

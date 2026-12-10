@@ -374,10 +374,18 @@ class expLayoutsBlockHandlerFactory
         if ( !is_array( $contentParameters ) )
             $contentParameters = array();
 
+        // The content parameters whose text can be translated per language, as TranslatableParameters[]: a parameter
+        // name, or <list parameter>.<field> for a text field of the entries of a list parameter. A definition that
+        // lists none is single-language.
+        $translatableParameters = $ini->hasVariable( $blockSection, 'TranslatableParameters' ) ? $ini->variable( $blockSection, 'TranslatableParameters' ) : array();
+        if ( !is_array( $translatableParameters ) )
+            $translatableParameters = array();
+
         return array(
             'identifier' => $definitionIdentifier,
             'name' => $name,
             'content_parameters' => array_values( array_filter( array_map( 'trim', $contentParameters ), 'strlen' ) ),
+            'translatable_parameters' => array_values( array_filter( array_map( 'trim', $translatableParameters ), 'strlen' ) ),
             'view_types' => $viewTypes,
             'view_type_names' => $viewTypeNames,
             // item view type => label, as itemViewTypes() gives them (the handler's list and ItemViewTypes[])

@@ -20,7 +20,7 @@ class BlockEdit extends \Exponential\Runnable\ModuleView
         $http = \eZHTTPTool::instance();
         $module = $Params['Module'];
 
-        if ( !\eZUser::currentUser()->hasAccessTo( 'explayouts', 'edit' ) )
+        if ( !\expLayoutsLanguageAccess::hasEditPolicy( 'explayouts' ) )
         {
             return $this->viewResult( isset( $Result ) ? $Result : null,  $module->handleError( \eZError::KERNEL_ACCESS_DENIED, 'kernel' ) );
         }
@@ -29,6 +29,19 @@ class BlockEdit extends \Exponential\Runnable\ModuleView
         $block = \expLayoutsBlock::fetch( $blockId );
         if ( !$block )
             return $this->viewResult( isset( $Result ) ? $Result : null,  $module->handleError( \eZError::KERNEL_NOT_FOUND, 'kernel' ) );
+        $layout = \expLayoutsLayout::fetch( (int)$block->attribute( 'layout_id' ) );
+        $mainLanguage = $layout ? (string)$layout->mainLanguageCode() : '';
+        $language = isset( $Params['Language'] ) && is_string( $Params['Language'] ) ? trim( $Params['Language'] ) : '';
+        $translating = $mainLanguage !== '' && $language !== '' && $language !== $mainLanguage;
+        if ( $translating && ( !\expLayoutsBlockParameterTranslation::isValidLanguageCode( $language ) || !\eZContentLanguage::fetchByLocale( $language ) ) )
+            return $this->viewResult( isset( $Result ) ? $Result : null,  $module->handleError( \eZError::KERNEL_NOT_FOUND, 'kernel' ) );
+        // the block's parameters are the main-language texts: a right limited by language needs the main language;
+        // a translation needs the right to its own language
+        $allowed = $translating
+            ? \expLayoutsLanguageAccess::canEdit( 'explayouts', $language )
+            : \expLayoutsLanguageAccess::canEditLayout( 'explayouts', $layout );
+        if ( !$allowed )
+            return $this->viewResult( isset( $Result ) ? $Result : null,  $module->handleError( \eZError::KERNEL_ACCESS_DENIED, 'kernel' ) );
 
         $handler = \expLayoutsBlockHandlerFactory::get( $block->attribute( 'definition_identifier' ) );
         $parameters = $handler ? $handler->getParameters() : array();
@@ -49,7 +62,7 @@ class BlockEdit extends \Exponential\Runnable\ModuleView
         $message = '';
         $error = '';
 
-        if ( $http->hasPostVariable( 'SaveBlock' ) )
+        if ( !$translating && $http->hasPostVariable( 'SaveBlock' ) )
         {
             // validated before anything is written: a view type of the block's definition (ViewTypes[]), text for
             // the name and every parameter (no arrays); a refused form saves nothing
@@ -84,7 +97,7 @@ class BlockEdit extends \Exponential\Runnable\ModuleView
                 $error = \ezpI18n::tr( 'design/admin/explayouts/block_edit', 'Unknown item view type.' );
         }
 
-        if ( $http->hasPostVariable( 'SaveBlock' ) && $error === '' )
+        if ( !$translating && $http->hasPostVariable( 'SaveBlock' ) && $error === '' )
         {
             $block->setAttribute( 'name', trim( $name ) );
             $block->setAttribute( 'view_type', $viewType );
@@ -116,7 +129,7 @@ class BlockEdit extends \Exponential\Runnable\ModuleView
             $collection = \expLayoutsCollection::fetchByBlock( $blockId );
         }
 
-        if ( $http->hasPostVariable( 'AddCollectionItem' ) && $hasCollection )
+        if ( !$translating && $http->hasPostVariable( 'AddCollectionItem' ) && $hasCollection )
         {
             if ( !$collection )
             {
@@ -136,7 +149,7 @@ class BlockEdit extends \Exponential\Runnable\ModuleView
             }
         }
 
-        if ( $http->hasPostVariable( 'RemoveCollectionItem' ) && $collection )
+        if ( !$translating && $http->hasPostVariable( 'RemoveCollectionItem' ) && $collection )
         {
             $itemId = (int)$http->postVariable( 'CollectionItemID' );
             $item = \expLayoutsCollectionItem::fetch( $itemId );
@@ -144,6 +157,111 @@ class BlockEdit extends \Exponential\Runnable\ModuleView
             {
                 $item->remove();
                 $message = \ezpI18n::tr( 'design/admin/explayouts/block_edit', 'Item removed from collection.' );
+            }
+        }
+
+        $paths = array();
+        if ( $translating && is_array( $blockInfo ) && isset( $blockInfo['translatable_parameters'] ) && is_array( $blockInfo['translatable_parameters'] ) )
+            $paths = array_values( array_filter( $blockInfo['translatable_parameters'], 'is_string' ) );
+
+        if ( $translating && $http->hasPostVariable( 'SaveTranslation' ) )
+        {
+            // validated before anything is written: only translatable names, a text for a parameter, a list of
+            // texts for a field of a list parameter; a refused form saves nothing
+            $posted = $http->hasPostVariable( 'Translation' ) ? $http->postVariable( 'Translation' ) : array();
+            $prepared = array();
+            if ( !is_array( $posted ) )
+                $error = \ezpI18n::tr( 'design/admin/explayouts/block_edit', 'Invalid input.' );
+            else
+                foreach ( $posted as $path => $value )
+                {
+                    $stored = in_array( (string)$path, $paths, true )
+                        ? self::translationValue( (string)$path, $value, count( self::listEntries( \expLayoutsTranslationStatus::mainValue( $blockId, (string)$path ), (string)$path ) ) )
+                        : null;
+                    if ( $stored === null )
+                    {
+                        $error = \ezpI18n::tr( 'design/admin/explayouts/block_edit', 'Invalid input.' );
+                        break;
+                    }
+                    $prepared[(string)$path] = $stored;
+                }
+            if ( $error === '' )
+            {
+                // only what the user changed: an unchanged field keeps its stored hash, so an outdated one stays outdated
+                $stored_rows = \expLayoutsBlockParameterTranslation::fetchByBlockAndLanguage( $blockId, $language );
+                $db = \eZDB::instance();
+                $db->begin();
+                try
+                {
+                    foreach ( $prepared as $path => $stored )
+                    {
+                        $current = isset( $stored_rows[$path] ) ? (string)$stored_rows[$path]->attribute( 'value' ) : '';
+                        if ( $stored === $current || ( strpos( $path, '.' ) !== false && json_decode( $stored, true ) === json_decode( $current, true ) ) )
+                            continue;
+                        \expLayoutsBlockParameterTranslation::set( $blockId, $path, $language, $stored,
+                            \expLayoutsTranslationStatus::hashOf( \expLayoutsTranslationStatus::mainValue( $blockId, $path ) ) );
+                    }
+                    $db->commit();
+                }
+                catch ( \Throwable $e )
+                {
+                    $db->rollback();
+                    throw $e;
+                }
+                $message = \ezpI18n::tr( 'design/admin/explayouts/block_edit', 'Translation saved.' );
+            }
+        }
+
+        if ( $translating && $http->hasPostVariable( 'ConfirmTranslation' ) )
+        {
+            $path = $http->postVariable( 'ConfirmTranslation' );
+            if ( !is_string( $path ) || !in_array( $path, $paths, true ) )
+                $error = \ezpI18n::tr( 'design/admin/explayouts/block_edit', 'Invalid input.' );
+            else if ( \expLayoutsTranslationStatus::confirm( $blockId, $path, $language ) )
+                $message = \ezpI18n::tr( 'design/admin/explayouts/block_edit', 'Translation confirmed.' );
+            else
+                $error = \ezpI18n::tr( 'design/admin/explayouts/block_edit', 'There is no translation to confirm.' );
+        }
+
+        $translationFields = array();
+        if ( $translating )
+        {
+            $rows = \expLayoutsBlockParameterTranslation::fetchByBlockAndLanguage( $blockId, $language );
+            foreach ( $paths as $path )
+            {
+                $main = \expLayoutsTranslationStatus::mainValue( $blockId, $path );
+                $row = isset( $rows[$path] ) ? $rows[$path] : null;
+                $isList = strpos( $path, '.' ) !== false;
+                $parameterName = $isList ? substr( $path, 0, strpos( $path, '.' ) ) : $path;
+                $label = isset( $parameters[$parameterName]['name'] ) ? (string)$parameters[$parameterName]['name'] : $parameterName;
+                $translationFields[] = array(
+                    'name' => $path,
+                    'label' => $isList ? $label . ' (' . substr( $path, strpos( $path, '.' ) + 1 ) . ')' : $label,
+                    'type' => isset( $parameters[$parameterName]['type'] ) ? (string)$parameters[$parameterName]['type'] : 'string',
+                    'is_list' => $isList,
+                    'main' => $isList ? self::listEntries( $main, $path ) : (string)$main,
+                    'value' => $isList ? self::translatedEntries( $row, count( self::listEntries( $main, $path ) ) ) : ( $row ? (string)$row->attribute( 'value' ) : '' ),
+                    'status' => \expLayoutsTranslationStatus::fieldStatus( $main, $row ),
+                );
+            }
+        }
+
+        $languages = array();
+        if ( $mainLanguage !== '' )
+        {
+            foreach ( \eZContentLanguage::fetchList() as $contentLanguage )
+            {
+                $locale = (string)$contentLanguage->attribute( 'locale' );
+                $isMain = $locale === $mainLanguage;
+                $status = $isMain ? null : \expLayoutsTranslationStatus::layoutStatus( $layout, (int)$layout->attribute( 'status' ), $locale );
+                $languages[] = array(
+                    'language' => $locale,
+                    'is_main' => $isMain,
+                    'is_current' => $translating ? $locale === $language : $isMain,
+                    'status' => $status === null ? null : $status['status'],
+                    'editable' => $isMain ? \expLayoutsLanguageAccess::canEditLayout( 'explayouts', $layout ) : \expLayoutsLanguageAccess::canEdit( 'explayouts', $locale ),
+                    'url' => 'explayouts/block_edit/' . $blockId . ( $isMain ? '' : '/(language)/' . $locale ),
+                );
             }
         }
 
@@ -155,7 +273,7 @@ class BlockEdit extends \Exponential\Runnable\ModuleView
 
         $tpl = \eZTemplate::factory();
         $tpl->setVariable( 'block', $block );
-        $tpl->setVariable( 'parameters', $parameters );
+        $tpl->setVariable( 'parameters', $translating ? array() : $parameters );
         $tpl->setVariable( 'existing_params', $existingParams );
         $tpl->setVariable( 'view_types', $viewTypes );
         $tpl->setVariable( 'item_view_types', $itemViewTypes );
@@ -164,6 +282,11 @@ class BlockEdit extends \Exponential\Runnable\ModuleView
         $tpl->setVariable( 'collection_items', $collectionItems );
         $tpl->setVariable( 'message', $message );
         $tpl->setVariable( 'error', $error );
+        $tpl->setVariable( 'translating', $translating );
+        $tpl->setVariable( 'language', $translating ? $language : $mainLanguage );
+        $tpl->setVariable( 'languages', $languages );
+        $tpl->setVariable( 'translation_fields', $translationFields );
+        $tpl->setVariable( 'form_url', 'explayouts/block_edit/' . $blockId . ( $translating ? '/(language)/' . $language : '' ) );
 
         $Result = array();
         $Result['content'] = $tpl->fetch( 'design:explayouts/block_edit.tpl' );
@@ -174,6 +297,52 @@ class BlockEdit extends \Exponential\Runnable\ModuleView
         return $this->viewResult( isset( $Result ) ? $Result : null,  $Result );
 
         return $this->viewResult( isset( $Result ) ? $Result : null, null );
+    }
+
+    /**
+     * The stored form of a posted translation: a text, or for "<list>.<field>" a JSON list of texts, one per main
+     * item ('' when every entry is blank). Null for any other shape, or a list of another length than the main list.
+     */
+    private static function translationValue( string $path, $value, int $mainCount ): ?string
+    {
+        if ( strpos( $path, '.' ) === false )
+            return is_scalar( $value ) ? (string)$value : null;
+        if ( !is_array( $value ) || !array_is_list( $value ) || count( $value ) !== $mainCount )
+            return null;
+        foreach ( $value as $entry )
+        {
+            if ( !is_scalar( $entry ) )
+                return null;
+        }
+        $value = array_map( 'strval', $value );
+        if ( trim( implode( '', $value ) ) === '' )
+            return '';
+        return json_encode( $value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+    }
+
+    /** The main texts of the sub-field "<list>.<field>" of a list parameter, one per item. */
+    private static function listEntries( ?string $mainValue, string $path ): array
+    {
+        $field = substr( $path, strpos( $path, '.' ) + 1 );
+        $entries = array();
+        foreach ( preg_split( '/\r\n|\r|\n/', (string)$mainValue ) as $line )
+        {
+            if ( trim( $line ) === '' )
+                continue;
+            $cells = explode( '|', $line, 2 );
+            $entries[] = $field === 'title' ? $cells[0] : ( isset( $cells[1] ) ? $cells[1] : '' );
+        }
+        return $entries;
+    }
+
+    /** The stored translated entries of a list field, as many as the main list has items. */
+    private static function translatedEntries( $row, int $count ): array
+    {
+        $stored = $row ? json_decode( (string)$row->attribute( 'value' ), true ) : array();
+        $entries = array();
+        for ( $i = 0; $i < $count; $i++ )
+            $entries[] = is_array( $stored ) && isset( $stored[$i] ) && is_scalar( $stored[$i] ) ? (string)$stored[$i] : '';
+        return $entries;
     }
 }
 

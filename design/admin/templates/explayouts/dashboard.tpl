@@ -1,6 +1,8 @@
 <div class="context-block">
     <div class="box-header"><h1 class="context-title">{'Exponential Layouts Dashboard'|i18n( 'design/admin/explayouts/dashboard' )}</h1></div>
     <div class="box-ml">
+{if $schema_upgrade_notice}<div class="message-warning">{$schema_upgrade_notice|wash}</div>{/if}
+
         <table class="list" cellspacing="0">
             <tr>
                 <th>{'Resource'|i18n( 'design/admin/explayouts/dashboard' )}</th>

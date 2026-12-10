@@ -50,7 +50,8 @@ $ViewList['block_edit'] = array(
     'script' => 'block_edit.php',
     'functions' => array( 'edit' ),
     'default_navigation_part' => 'ezexplayoutsuinavigationpart',
-    'params' => array( 'BlockID' )
+    'params' => array( 'BlockID' ),
+    'unordered_params' => array( 'language' => 'Language' )
 );
 
 $ViewList['rule_list'] = array(
@@ -69,4 +70,11 @@ $ViewList['rule_edit'] = array(
 
 $FunctionList = array();
 $FunctionList['read'] = array();
-$FunctionList['edit'] = array();
+// Optional: limits editing to the content languages named (see expLayoutsLanguageAccess in explayouts).
+$FunctionList['edit'] = array( 'Language' => array(
+    'name' => 'Language',
+    'values' => array(),
+    'class' => 'eZContentLanguage',
+    'function' => 'fetchLimitationList',
+    'parameter' => array( false )
+) );

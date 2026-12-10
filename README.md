@@ -206,6 +206,46 @@ vendor/bin/phpunit --no-configuration --bootstrap vendor/autoload.php extension/
 The other scripts in `tests/` (`explayouts*test.php`) need an installation and run through the kernel, e.g.
 `php bin/php/ezexec.php extension/explayouts/tests/explayoutsresolvercachetest.php`.
 
+Translations
+------------
+
+Block parameter translations (`explayouts_block_parameter_translation`) belong to a block id, so they follow the block: copying a block, creating a draft, copying a layout or publishing copies the rows with it, and removing a block (`expLayoutsBlock::remove()`) removes them. A layout stores its main language in `main_language_code`; the block parameter value stays the main-language text. `expLayoutsPublishHooks::addListener()` registers a callable that is called once with the published layout after every publish.
+
+Translatable parameters
+-----------------------
+
+A block definition lists the text parameters an editor can translate per language in `TranslatableParameters[]` (`settings/explayouts.ini.append.php`); `expLayoutsBlockHandlerFactory::getBlockInfo()` returns them as `translatable_parameters` (an empty list when the definition declares none, which keeps the block single-language). Every listed parameter is also a `ContentParameters[]` entry; a text field of the entries of a list parameter is written `<parameter>.<field>`. Addresses, paths, identifiers, numbers and switches are never listed. The `html` content is listed because it is the visible text of that block, and the legacy `label` of the button because it is shown when `text` is empty. `block_name` of the template block names a template, and the `content` of the `exp_component_*` blocks is a reference to a component object, so neither is listed.
+
+| Block | Translatable parameters |
+|-------|-------------------------|
+| `text`, `html`, `rich_text`, `markdown` | `content` |
+| `title` | `title` |
+| `image` | `alt` |
+| `button` | `text`, `label` |
+| `card` | `title`, `content`, `link_label` |
+| `accordion`, `tabs` | `items.title`, `items.content` |
+| `quote` | `quote`, `author`, `source` |
+| `alert` | `message` |
+| `video` | `caption` |
+| `badge`, `progress` | `label` |
+| `hero`, `about`, `lead` | `title`, `content`, `image_alt`, `link_text` |
+| `features` | `title`, `content`, `items.title`, `items.text`, `image_alt`, `link_text` |
+
+Languages and upgrade
+---------------------
+
+- Main language - `explayouts_layout.main_language_code` names the language of the stored block parameter values. A new layout gets the top priority content language of the site; a copy keeps the language of its source. `expLayoutsMainLanguageChange::change( $layout, $languageCode )` changes it by swapping values: the main text becomes the translation in the old language and the translation in the new language becomes the main text. It is refused, and writes nothing, while a translatable field with main text has no translation in the new language (`error` is `incomplete`, `missing` lists the blocks) or the language is not a content language of the site (`unknown_language`). An outdated translation does not block; its value is taken over as it is. There is no screen for it yet; it is a PHP API.
+- Translation status - `expLayoutsTranslationStatus` reports each translatable field per language as `complete`, `outdated` (the main text changed after the translation was written, recognised by the stored `source_hash`) or `missing`; `confirm()` keeps an outdated translation as current.
+- Classic block editor - `explayouts/block_edit/<id>/(language)/<code>` edits the translation of a block in another language (main text beside the field, "Confirm", "Save translation"); only translation rows are written.
+- Language limitation - the edit policies of `explayouts`, `explayouts_ui` and `explayouts_ui_api` accept the optional limitation `Language` (the content languages of the site, by locale). Without it a policy allows every language, as before. With it, a translation in a language needs a policy that names exactly that locale; a change that belongs to no single language (settings, rules, templates, imports, new layouts) needs a policy without the limitation, and a change of structure (blocks, zones, parameters, collections, publishing) counts as a change in the layout's main language. Several policies: one that allows the change is enough. `explayouts/rule_list` needs `read`, and deleting or copying a rule needs `explayouts/edit` without a Language limitation; `explayouts_ui/transfer_import` and `explayouts_ui/transfer_export` have no Language limitation. The decision lives in `expLayoutsLanguageAccess`.
+- Upgrading an existing installation - version 1.5.0 adds the table `explayouts_block_parameter_translation` and the column `explayouts_layout.main_language_code`. Run `php extension/explayouts/bin/php/upgrade.php -s <siteaccess> [--dry-run]` once per database before the new code serves requests (see INSTALL.md); it runs the `update/database/<database>/1.5/dbupdate-1.4.43-1.5.0.sql` file for the database in use, sets the main language of layouts that have none and is safe to repeat (`expLayoutsSchemaUpgrade`). While it is pending, `expLayoutsSchemaUpgrade::isPending()` is true: layouts are not resolved or drawn, and the dashboard and setup views show a notice.
+- Transfer - the export of this extension is version 2 (`main_language` on the layout, `translations` on the block). Version 1 files are still read; the layout then gets the site's main language and no translations. Languages the site has no content language for are imported all the same and listed as `unknown_languages` in the import result. See `explayouts_core/doc/TRANSFER.md`.
+
+Rendering translations
+----------------------
+
+`expLayoutsRenderer` shows a block in the language of the current locale (`eZLocale::currentLocaleCode()`). For a layout shown in its main language the translation table is not read; otherwise the rows of that language are read once per layout and put over the block parameters before the block handler runs, so handlers and templates see the translated text. A translated list parameter (`items`) keeps its lines: the row `items.title` (and `items.text` or `items.content`, the second part of a line) holds a JSON list of the values of the non-empty lines in the order of the main text, and an empty or missing entry keeps the main text. Each prepared block carries `language` (the language the texts are shown in; the main language when nothing was translated) and `is_fallback` (main-language text stands in for at least one missing translation). `[TranslationSettings] MissingTranslation` in `explayouts.ini` is `fallback` (default) or `hide`; `hide` leaves out a block, and the blocks inside it, when a translatable parameter with a non-empty main value has no translation.
+
 Documentation
 -------------
 

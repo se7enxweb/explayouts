@@ -178,6 +178,94 @@ $schema = array (
       ),
     ),
   ),
+  'explayouts_block_parameter_translation' => 
+  array (
+    'name' => 'explayouts_block_parameter_translation',
+    'fields' => 
+    array (
+      'block_id' => 
+      array (
+        'length' => 11,
+        'type' => 'int',
+        'not_null' => '1',
+        'default' => 0,
+      ),
+      'id' => 
+      array (
+        'type' => 'auto_increment',
+        'default' => false,
+      ),
+      'language_code' => 
+      array (
+        'length' => 20,
+        'type' => 'varchar',
+        'not_null' => '1',
+        'default' => '',
+      ),
+      'modified' => 
+      array (
+        'length' => 11,
+        'type' => 'int',
+        'not_null' => '1',
+        'default' => 0,
+      ),
+      'name' => 
+      array (
+        'length' => 255,
+        'type' => 'varchar',
+        'not_null' => '1',
+        'default' => '',
+      ),
+      'outdated' => 
+      array (
+        'length' => 11,
+        'type' => 'int',
+        'not_null' => '1',
+        'default' => 0,
+      ),
+      'source_hash' => 
+      array (
+        'length' => 40,
+        'type' => 'char',
+        'not_null' => '1',
+        'default' => '',
+      ),
+      'value' => 
+      array (
+        'type' => 'text',
+        'default' => false,
+      ),
+    ),
+    'indexes' => 
+    array (
+      'PRIMARY' => 
+      array (
+        'type' => 'primary',
+        'fields' => 
+        array (
+          0 => 'id',
+        ),
+      ),
+      'idx_block_parameter_translation_block' => 
+      array (
+        'type' => 'non-unique',
+        'fields' => 
+        array (
+          0 => 'block_id',
+        ),
+      ),
+      'idx_block_parameter_translation_block_name_language' => 
+      array (
+        'type' => 'unique',
+        'fields' => 
+        array (
+          0 => 'block_id',
+          1 => 'name',
+          2 => 'language_code',
+        ),
+      ),
+    ),
+  ),
   'explayouts_collection' => 
   array (
     'name' => 'explayouts_collection',
@@ -388,6 +476,13 @@ $schema = array (
       'layout_type' => 
       array (
         'length' => 255,
+        'type' => 'varchar',
+        'not_null' => '1',
+        'default' => '',
+      ),
+      'main_language_code' => 
+      array (
+        'length' => 20,
         'type' => 'varchar',
         'not_null' => '1',
         'default' => '',

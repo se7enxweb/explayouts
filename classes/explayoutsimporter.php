@@ -1,12 +1,14 @@
 <?php
 /**
- * Imports a layout export, the one of this extension (expLayoutsExporter, "version": 1, parameters as a map of name
- * and value) and the one of the layout editor (explayouts_ui_api, no version, parameters as a list of name/value
+ * Imports a layout export, the one of this extension (expLayoutsExporter, "version": 1 or 2, parameters as a map of
+ * name and value; version 2 adds "main_language" on the layout and "translations" on each block) and the one of the layout editor (explayouts_ui_api, no version, parameters as a list of name/value
  * pairs, rules). The layout is always a draft; its layout type and the definitions of its blocks must be ones of the
  * settings; rules of an export come along disabled and with known target and condition types only (enabled, they
  * would take pages over as soon as the draft is published). A zone is linked to a shared layout by its identifier
  * only: a row id of another installation names an unrelated layout here. All in one transaction: an import that
  * fails halfway leaves nothing behind. validate() is used by the layout editor's import as well.
+ * A language of the file that the site has no content language for is imported all the same and listed in the
+ * "unknown_languages" of the result.
  */
 class expLayoutsImporter
 {
@@ -27,9 +29,9 @@ class expLayoutsImporter
      */
     static function validate( array $data )
     {
-        // the layout editor's export carries no version; this extension's carries 1
-        if ( isset( $data['version'] ) && (int)$data['version'] !== 1 )
-            return array( 'Unsupported export version. Only version 1 is supported.' );
+        // the layout editor's export carries no version (or 2); this extension's carries 1 or 2
+        if ( isset( $data['version'] ) && !in_array( (int)$data['version'], array( 1, 2 ), true ) )
+            return array( 'Unsupported export version. Only versions 1 and 2 are supported.' );
 
         foreach ( array( 'identifier', 'name', 'layout_type' ) as $key )
         {
@@ -44,6 +46,10 @@ class expLayoutsImporter
             return array( 'Invalid export: rules must be a list.' );
         if ( !is_string( $data['layout_type'] ) || expLayoutsLayoutType::getTypeInfo( $data['layout_type'] ) === false )
             return array( 'Unknown layout type: ' . $data['layout_type'] );
+
+        $problem = expLayoutsTranslationTransfer::mainLanguageProblem( $data );
+        if ( $problem !== '' )
+            return array( $problem );
 
         $errors = array();
         $optionalText = function( array $item, $key ) { return !isset( $item[$key] ) || is_scalar( $item[$key] ); };
@@ -74,6 +80,9 @@ class expLayoutsImporter
                     $errors[] = 'Invalid block field: parameters';
                 if ( isset( $blockData['collection'] ) && $blockData['collection'] !== false && !is_array( $blockData['collection'] ) )
                     $errors[] = 'Invalid block field: collection';
+                $problem = expLayoutsTranslationTransfer::translationsProblem( isset( $blockData['translations'] ) ? $blockData['translations'] : null );
+                if ( $problem !== '' )
+                    $errors[] = $problem;
             }
         }
         return array_values( array_unique( $errors ) );
@@ -195,6 +204,9 @@ class expLayoutsImporter
         $layout->setAttribute( 'status', 1 );
         $layout->setAttribute( 'created', time() );
         $layout->setAttribute( 'modified', time() );
+        // the main language the file names; a file without one leaves the site's
+        $unknownLanguages = array();
+        expLayoutsTranslationTransfer::applyMainLanguage( $layout, $data, $unknownLanguages );
         $layout->store();
 
         $layoutId = (int)$layout->attribute( 'id' );
@@ -226,7 +238,7 @@ class expLayoutsImporter
             {
                 foreach ( $zoneData['blocks'] as $blockData )
                 {
-                    self::importBlock( $blockData, $zone->attribute( 'id' ), $layoutId );
+                    self::importBlock( $blockData, $zone->attribute( 'id' ), $layoutId, $unknownLanguages );
                 }
             }
         }
@@ -234,10 +246,10 @@ class expLayoutsImporter
         if ( isset( $data['rules'] ) )
             self::importRules( $data['rules'], $layoutId );
 
-        return array( 'layout_id' => $layoutId, 'layout' => $layout );
+        return array( 'layout_id' => $layoutId, 'layout' => $layout, 'unknown_languages' => $unknownLanguages );
     }
 
-    static function importBlock( array $blockData, $zoneId, $layoutId )
+    static function importBlock( array $blockData, $zoneId, $layoutId, array &$unknownLanguages = array() )
     {
         $name = isset( $blockData['name'] ) && is_scalar( $blockData['name'] ) ? (string)$blockData['name']
             : ( isset( $blockData['definition_identifier'] ) && is_string( $blockData['definition_identifier'] ) ? $blockData['definition_identifier'] : 'block' );
@@ -265,6 +277,9 @@ class expLayoutsImporter
                 expLayoutsBlockParameter::set( $blockId, $paramName, $paramValue );
             }
         }
+
+        if ( isset( $blockData['translations'] ) )
+            expLayoutsTranslationTransfer::importBlock( $blockId, $blockData['translations'], $unknownLanguages );
 
         // the layout editor exports an empty list for a block without a collection
         if ( isset( $blockData['collection'] ) && is_array( $blockData['collection'] ) && $blockData['collection'] )

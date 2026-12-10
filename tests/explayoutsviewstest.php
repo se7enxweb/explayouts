@@ -22,6 +22,12 @@
  *          blocks, a site layout no mail-only block); rule_list names the rules whose layout is a mail layout
  *  VW-07 - every block of the site (BlockDefinition_*, not admin_*) has a template in the standard design, also the
  *          content components exp_component_* (a layout with one failed on the missing template)
+ *  VW-08 - an explayouts/edit policy limited by Language (expLayoutsLanguageAccess): structure (layout_edit,
+ *          block_edit, layout_list) only in the layout's main language, rules only without the limitation
+ *  VW-09 - block_edit in another language than the layout's main one: the language switch lists the site's
+ *          languages with their status, a translation is saved into translation rows only (never the block, its view
+ *          type or its parameters), a text or a list of entries per translatable parameter, "Confirm" renews the stored
+ *          hash, a language right limited to another language refuses, the main-language view is unchanged
  */
 
 $failures = 0;
@@ -55,8 +61,11 @@ class eZDB
 {
     public static $log = array();
     public static function instance() { return new self(); }
+    public static $blocks = array();
     public function begin() { self::$log[] = 'begin'; }
+    public function arrayQuery( $sql ) { return self::$blocks; }
     public function commit() { self::$log[] = 'commit'; return true; }
+    public function rollback() { self::$log[] = 'rollback'; }
 }
 class eZFile
 {
@@ -78,8 +87,18 @@ class eZHTTPTool
 }
 class eZUser
 {
+    /** the answer for explayouts/edit */
+    public static $edit = array( 'accessWord' => 'yes' );
     public static function currentUser() { return new self(); }
-    public function hasAccessTo( $module, $function = false ) { return array( 'accessWord' => 'yes' ); }
+    public function hasAccessTo( $module, $function = false ) { return $function === 'edit' ? self::$edit : array( 'accessWord' => 'yes' ); }
+}
+class eZContentLanguage
+{
+    public $locale;
+    public function __construct( $locale ) { $this->locale = $locale; }
+    public function attribute( $name ) { return $name === 'locale' ? $this->locale : null; }
+    public static function fetchList() { return array( new self( 'ger-DE' ), new self( 'eng-GB' ), new self( 'fre-FR' ) ); }
+    public static function fetchByLocale( $locale ) { return in_array( $locale, array( 'ger-DE', 'eng-GB', 'fre-FR' ), true ) ? new self( $locale ) : false; }
 }
 class eZError { const KERNEL_ACCESS_DENIED = 1; const KERNEL_NOT_FOUND = 2; }
 class ezpI18n
@@ -138,6 +157,8 @@ class expLayoutsLayout extends vwObject
     public static function fetchList( $status ) { return array(); }
     public static function create( $identifier ) { return new self( array( 'identifier' => $identifier, 'status' => 0, 'layout_type' => '' ) ); }
     public function publish() { $this->values['status'] = 2; vwLog::$writes[] = 'publish'; }
+    public function mainLanguageCode() { return (string)$this->attribute( 'main_language_code' ); }
+    public static function fetchByIdentifier( $identifier, $status = 2 ) { return false; }
 }
 class expLayoutsZone extends vwObject
 {
@@ -156,8 +177,32 @@ class expLayoutsBlock extends vwObject
 }
 class expLayoutsBlockParameter
 {
-    public static function fetchByBlock( $id ) { return array(); }
-    public static function set( $blockId, $name, $value ) {}
+    /** blockId => array of vwObject( name, value ) */
+    public static $params = array();
+    public static function fetchByBlock( $id ) { return isset( self::$params[$id] ) ? self::$params[$id] : array(); }
+    public static function set( $blockId, $name, $value ) { vwLog::$writes[] = "parameter $blockId $name"; }
+}
+class expLayoutsBlockParameterTranslation extends vwObject
+{
+    /** blockId => language => name => row */
+    public static $rows = array();
+    public static function isValidLanguageCode( $code ) { return preg_match( '/^[A-Za-z0-9@_-]{1,20}$/D', $code ) === 1; }
+    public static function fetchByBlockAndLanguage( $blockId, $language ) { return isset( self::$rows[$blockId][$language] ) ? self::$rows[$blockId][$language] : array(); }
+    public static function fetchByLayout( $layoutId, $status, $language )
+    {
+        $result = array();
+        foreach ( self::$rows as $blockId => $languages )
+            if ( isset( $languages[$language] ) )
+                $result[$blockId] = $languages[$language];
+        return $result;
+    }
+    public static function set( $blockId, $name, $language, $value, $hash )
+    {
+        $row = new self( array( 'block_id' => $blockId, 'name' => $name, 'language_code' => $language, 'value' => $value, 'source_hash' => $hash, 'outdated' => 0 ) );
+        self::$rows[$blockId][$language][$name] = $row;
+        vwLog::$writes[] = "translation $blockId $language $name";
+        return $row;
+    }
 }
 class expLayoutsCollection
 {
@@ -171,13 +216,17 @@ class expLayoutsBlockHandlerFactory
     public static function allowedInGroup( $identifier, $group ) { return $group === 'mail' ? $identifier === 'mailtext' : $identifier !== 'mailtext'; }
     public static function get( $identifier )
     {
+        if ( $identifier === 'cards' )
+            return new class { public function getParameters() { return array( 'heading' => array( 'type' => 'string', 'name' => 'Heading' ), 'items' => array( 'type' => 'textarea', 'name' => 'Items' ), 'icon' => array( 'type' => 'string', 'name' => 'Icon' ) ); } };
         return $identifier === 'title' ? new class { public function getParameters() { return array( 'title' => array( 'type' => 'string' ) ); } } : false;
     }
     public static function getBlockInfo( $identifier )
     {
         if ( $identifier === 'mailtext' )
             return array( 'identifier' => 'mailtext', 'name' => 'Mail text', 'view_types' => array( 'default' ), 'has_collection' => false );
-        return $identifier === 'title' ? array( 'identifier' => 'title', 'name' => 'Title', 'view_types' => array( 'title', 'title_big' ), 'has_collection' => false ) : false;
+        if ( $identifier === 'cards' )
+            return array( 'identifier' => 'cards', 'name' => 'Cards', 'view_types' => array( 'default', 'wide' ), 'has_collection' => false, 'translatable_parameters' => array( 'heading', 'items.title' ) );
+        return $identifier === 'title' ? array( 'identifier' => 'title', 'name' => 'Title', 'view_types' => array( 'title', 'title_big' ), 'has_collection' => false, 'translatable_parameters' => array( 'title' ) ) : false;
     }
 }
 class expLayoutsLayoutType
@@ -201,6 +250,8 @@ class expLayoutsCoreRuleService
 }
 
 require_once $root . '/classes/explayoutsresolver.php';
+require_once $root . '/classes/explayoutslanguageaccess.php';
+require_once $root . '/classes/explayoutstranslationstatus.php';
 foreach ( array( 'rule_edit', 'rule_list', 'layout_edit', 'block_edit', 'layout_list' ) as $view )
     require_once $root . '/classes/runnable/views/explayouts/' . $view . '.php';
 
@@ -310,6 +361,144 @@ try
     // VW-01: layout_list
     $run( $ns . 'LayoutList', array(), array( 'DeleteLayout' => 1, 'DeleteLayoutID' => 3 ) );
     vwCheck( vwLog::$generationBumps === 1, 'VW-01 layout_list Delete empties the resolver cache' );
+
+    // VW-08: a translator limited to English, layout 3 in German
+    eZUser::$edit = array( 'accessWord' => 'limited', 'policies' => array( 'p1' => array( 'Language' => array( 'eng-GB' ) ) ) );
+    expLayoutsLayout::$layouts = array( 3 => new expLayoutsLayout( array( 'id' => 3, 'identifier' => 'l3', 'status' => 1, 'layout_type' => 'layout_1', 'main_language_code' => 'ger-DE' ) ) );
+    expLayoutsBlock::$blocks = array( 5 => new expLayoutsBlock( array( 'id' => 5, 'layout_id' => 3, 'definition_identifier' => 'title', 'view_type' => 'title' ) ) );
+    $denied = $run( $ns . 'LayoutEdit', array( 'LayoutID' => 3 ), array( 'Publish' => 1 ) );
+    vwCheck( $denied === array( 'error' => eZError::KERNEL_ACCESS_DENIED ) && vwLog::$writes === array(), 'VW-08 layout_edit refuses a layout in another main language' );
+    $denied = $run( $ns . 'BlockEdit', array( 'BlockID' => 5 ), array( 'SaveBlock' => 1, 'Name' => 'B', 'ViewType' => 'title_big' ) );
+    vwCheck( $denied === array( 'error' => eZError::KERNEL_ACCESS_DENIED ) && expLayoutsBlock::$blocks[5]->attribute( 'view_type' ) === 'title',
+             'VW-08 block_edit refuses a block of a layout in another main language' );
+    $denied = $run( $ns . 'LayoutList', array(), array( 'DeleteLayout' => 1, 'DeleteLayoutID' => 3 ) );
+    vwCheck( $denied === array( 'error' => eZError::KERNEL_ACCESS_DENIED ) && vwLog::$writes === array(), 'VW-08 layout_list deletes no layout in another main language' );
+    $denied = $run( $ns . 'RuleList', array(), array( 'DeleteRule' => 1, 'DeleteRuleID' => 7 ) );
+    vwCheck( $denied === array( 'error' => eZError::KERNEL_ACCESS_DENIED ) && vwLog::$writes === array(), 'VW-08 rule_list changes no rule with a limited right' );
+    $denied = $run( $ns . 'RuleEdit', array( 'RuleID' => 7 ), array() );
+    vwCheck( $denied === array( 'error' => eZError::KERNEL_ACCESS_DENIED ), 'VW-08 rule_edit is closed to a limited right' );
+    $denied = $run( $ns . 'LayoutList', array(), array( 'ImportLayout' => 1, 'ImportJson' => '{}' ) );
+    vwCheck( $denied === array( 'error' => eZError::KERNEL_ACCESS_DENIED ), 'VW-08 layout_list imports nothing with a limited right' );
+    eZUser::$edit = array( 'accessWord' => 'limited', 'policies' => array( 'p1' => array( 'Language' => array( 'ger-DE' ) ) ) );
+    $run( $ns . 'LayoutEdit', array( 'LayoutID' => 3 ), array( 'Publish' => 1 ) );
+    vwCheck( vwLog::$writes === array( 'publish' ), 'VW-08 layout_edit publishes for a right in the main language' );
+    eZUser::$edit = array( 'accessWord' => 'no' );
+    $denied = $run( $ns . 'LayoutList', array(), array( 'DeleteLayout' => 1, 'DeleteLayoutID' => 3 ) );
+    vwCheck( $denied === array( 'error' => eZError::KERNEL_ACCESS_DENIED ) && vwLog::$writes === array(), 'VW-08 layout_list deletes nothing without the edit policy' );
+    eZUser::$edit = array( 'accessWord' => 'yes' );
+
+    // VW-09: layout 3 in German; block 5 (title) and block 6 (cards with a list parameter)
+    $param = function( $name, $value ) { return new vwObject( array( 'name' => $name, 'value' => $value ) ); };
+    expLayoutsLayout::$layouts = array( 3 => new expLayoutsLayout( array( 'id' => 3, 'identifier' => 'l3', 'status' => 1, 'layout_type' => 'layout_1', 'main_language_code' => 'ger-DE' ) ) );
+    expLayoutsBlock::$blocks = array(
+        5 => new expLayoutsBlock( array( 'id' => 5, 'layout_id' => 3, 'definition_identifier' => 'title', 'view_type' => 'title', 'name' => 'T' ) ),
+        6 => new expLayoutsBlock( array( 'id' => 6, 'layout_id' => 3, 'definition_identifier' => 'cards', 'view_type' => 'default', 'name' => 'C' ) ),
+    );
+    $mainItems = "Eins|a\nZwei|b";
+    expLayoutsBlockParameter::$params = array( 5 => array( $param( 'title', 'Hallo' ) ),
+        6 => array( $param( 'heading', 'Karten' ), $param( 'items', $mainItems ), $param( 'icon', 'star' ) ) );
+    expLayoutsBlockParameterTranslation::$rows = array();
+    eZDB::$blocks = array( array( 'id' => 5, 'definition_identifier' => 'title' ), array( 'id' => 6, 'definition_identifier' => 'cards' ) );
+    eZUser::$edit = array( 'accessWord' => 'yes' );
+
+    $run( $ns . 'BlockEdit', array( 'BlockID' => 5 ), array() );
+    vwCheck( eZTemplate::$last['translating'] === false && array_key_exists( 'parameters', eZTemplate::$last ) && eZTemplate::$last['parameters'] === array( 'title' => array( 'type' => 'string' ) ),
+             'VW-09 the main-language view is the structure form, unchanged' );
+    $switch = array();
+    foreach ( eZTemplate::$last['languages'] as $entry )
+        $switch[$entry['language']] = $entry;
+    vwCheck( array_keys( $switch ) === array( 'ger-DE', 'eng-GB', 'fre-FR' ) && $switch['ger-DE']['is_main'] === true && $switch['ger-DE']['status'] === null
+             && $switch['eng-GB']['status'] === expLayoutsTranslationStatus::MISSING && $switch['fre-FR']['editable'] === true,
+             'VW-09 the switch lists the site languages, the main one without a status, the others with theirs' );
+
+    $run( $ns . 'BlockEdit', array( 'BlockID' => 5, 'Language' => 'eng-GB' ), array() );
+    $fields = eZTemplate::$last['translation_fields'];
+    vwCheck( eZTemplate::$last['translating'] === true && count( $fields ) === 1 && $fields[0]['name'] === 'title' && $fields[0]['main'] === 'Hallo'
+             && $fields[0]['status'] === expLayoutsTranslationStatus::MISSING && $fields[0]['is_list'] === false,
+             'VW-09 a translation view shows the translatable fields with the main text and the status' );
+    vwCheck( !array_key_exists( 'parameters', eZTemplate::$last ) || eZTemplate::$last['parameters'] === array(), 'VW-09 a translation view offers no structure parameters' );
+
+    $run( $ns . 'BlockEdit', array( 'BlockID' => 5, 'Language' => 'eng-GB' ),
+        array( 'SaveTranslation' => 1, 'Translation' => array( 'title' => 'Hello' ), 'Name' => 'Evil', 'ViewType' => 'title_big', 'Parameter_title' => 'Evil' ) );
+    vwCheck( vwLog::$writes === array( 'translation 5 eng-GB title' ) && expLayoutsBlockParameterTranslation::$rows[5]['eng-GB']['title']->attribute( 'value' ) === 'Hello'
+             && expLayoutsBlockParameterTranslation::$rows[5]['eng-GB']['title']->attribute( 'source_hash' ) === sha1( 'Hallo' )
+             && expLayoutsBlock::$blocks[5]->attribute( 'view_type' ) === 'title' && expLayoutsBlock::$blocks[5]->attribute( 'name' ) === 'T',
+             'VW-09 saving a translation writes translation rows only, not the block, view type or parameters' );
+    vwCheck( eZTemplate::$last['translation_fields'][0]['status'] === expLayoutsTranslationStatus::COMPLETE && (string)eZTemplate::$last['message'] !== '',
+             'VW-09 after saving the field is complete and the user is told' );
+
+    $run( $ns . 'BlockEdit', array( 'BlockID' => 5, 'Language' => 'eng-GB' ), array( 'SaveBlock' => 1, 'Name' => 'Evil', 'ViewType' => 'title_big', 'Parameter_title' => 'Evil' ) );
+    vwCheck( vwLog::$writes === array() && expLayoutsBlock::$blocks[5]->attribute( 'view_type' ) === 'title', 'VW-09 the structure form posted into a translation view saves nothing' );
+
+    $run( $ns . 'BlockEdit', array( 'BlockID' => 5, 'Language' => 'eng-GB' ), array( 'SaveTranslation' => 1, 'Translation' => array( 'view_type' => 'x' ) ) );
+    vwCheck( vwLog::$writes === array() && (string)eZTemplate::$last['error'] !== '', 'VW-09 a parameter that is not translatable is refused, nothing saved' );
+    $run( $ns . 'BlockEdit', array( 'BlockID' => 5, 'Language' => 'eng-GB' ), array( 'SaveTranslation' => 1, 'Translation' => array( 'title' => array( 'x' ) ) ) );
+    vwCheck( vwLog::$writes === array() && (string)eZTemplate::$last['error'] !== '', 'VW-09 a text posted as a list is refused, nothing saved' );
+    $run( $ns . 'BlockEdit', array( 'BlockID' => 5, 'Language' => 'eng-GB' ), array( 'SaveTranslation' => 1, 'Translation' => 'x' ) );
+    vwCheck( vwLog::$writes === array() && (string)eZTemplate::$last['error'] !== '', 'VW-09 a Translation posted as a single value is refused, no TypeError' );
+    $result = $run( $ns . 'BlockEdit', array( 'BlockID' => 5, 'Language' => 'xx' ), array() );
+    vwCheck( $result === array( 'error' => eZError::KERNEL_NOT_FOUND ), 'VW-09 a language the site does not have is not found' );
+
+    // a text and a list field
+    $run( $ns . 'BlockEdit', array( 'BlockID' => 6, 'Language' => 'fre-FR' ), array() );
+    $byName = array();
+    foreach ( eZTemplate::$last['translation_fields'] as $field )
+        $byName[$field['name']] = $field;
+    vwCheck( array_keys( $byName ) === array( 'heading', 'items.title' ) && $byName['items.title']['is_list'] === true && $byName['items.title']['main'] === array( 'Eins', 'Zwei' )
+             && $byName['items.title']['value'] === array( '', '' ) && $byName['heading']['label'] === 'Heading',
+             'VW-09 a list field is one entry per main item, the main entries read-only' );
+    $run( $ns . 'BlockEdit', array( 'BlockID' => 6, 'Language' => 'fre-FR' ),
+        array( 'SaveTranslation' => 1, 'Translation' => array( 'heading' => 'Cartes', 'items.title' => array( 'Un', 'Deux' ) ) ) );
+    $saved = expLayoutsBlockParameterTranslation::$rows[6]['fre-FR'];
+    vwCheck( $saved['items.title']->attribute( 'value' ) === '["Un","Deux"]' && $saved['heading']->attribute( 'value' ) === 'Cartes'
+             && $saved['items.title']->attribute( 'source_hash' ) === sha1( $mainItems ), 'VW-09 a list field is stored as a JSON list of texts with the hash of the main list' );
+    $run( $ns . 'BlockEdit', array( 'BlockID' => 6, 'Language' => 'fre-FR' ), array( 'SaveTranslation' => 1, 'Translation' => array( 'items.title' => 'Un' ) ) );
+    vwCheck( (string)eZTemplate::$last['error'] !== '', 'VW-09 a list field posted as a single text is refused' );
+    $run( $ns . 'BlockEdit', array( 'BlockID' => 6, 'Language' => 'fre-FR' ), array( 'SaveTranslation' => 1, 'Translation' => array( 'items.title' => array( 'Un', array( 'x' ) ) ) ) );
+    vwCheck( (string)eZTemplate::$last['error'] !== '', 'VW-09 a list entry that is not a text is refused' );
+
+    // an edit of one field leaves an outdated other field outdated; blank and miscounted lists
+    expLayoutsBlockParameter::$params[6] = array( $param( 'heading', 'Karten neu' ), $param( 'items', $mainItems ), $param( 'icon', 'star' ) );
+    eZDB::$log = array();
+    $run( $ns . 'BlockEdit', array( 'BlockID' => 6, 'Language' => 'fre-FR' ),
+        array( 'SaveTranslation' => 1, 'Translation' => array( 'heading' => 'Cartes', 'items.title' => array( 'Premier', 'Deux' ) ) ) );
+    $saved = expLayoutsBlockParameterTranslation::$rows[6]['fre-FR'];
+    vwCheck( vwLog::$writes === array( 'translation 6 fre-FR items.title' ) && $saved['heading']->attribute( 'source_hash' ) === sha1( 'Karten' )
+             && eZDB::$log === array( 'begin', 'commit' ),
+             'VW-09 saving one field leaves an unchanged outdated field outdated, in one transaction' );
+    $byName = array();
+    foreach ( eZTemplate::$last['translation_fields'] as $field )
+        $byName[$field['name']] = $field;
+    vwCheck( $byName['heading']['status'] === expLayoutsTranslationStatus::OUTDATED, 'VW-09 the untouched field is still outdated' );
+    $run( $ns . 'BlockEdit', array( 'BlockID' => 6, 'Language' => 'fre-FR' ), array( 'SaveTranslation' => 1, 'Translation' => array( 'items.title' => array( '', '' ) ) ) );
+    vwCheck( expLayoutsBlockParameterTranslation::$rows[6]['fre-FR']['items.title']->attribute( 'value' ) === ''
+             && eZTemplate::$last['translation_fields'][1]['status'] === expLayoutsTranslationStatus::MISSING, 'VW-09 a blank list is stored empty and counts as missing' );
+    $run( $ns . 'BlockEdit', array( 'BlockID' => 6, 'Language' => 'fre-FR' ), array( 'SaveTranslation' => 1, 'Translation' => array( 'items.title' => array( 'Un' ) ) ) );
+    vwCheck( vwLog::$writes === array() && (string)eZTemplate::$last['error'] !== '', 'VW-09 a list with another entry count than the main list is refused, nothing saved' );
+
+    // outdated and confirm
+    expLayoutsBlockParameter::$params[5] = array( $param( 'title', 'Hallo Welt' ) );
+    $run( $ns . 'BlockEdit', array( 'BlockID' => 5, 'Language' => 'eng-GB' ), array() );
+    vwCheck( eZTemplate::$last['translation_fields'][0]['status'] === expLayoutsTranslationStatus::OUTDATED, 'VW-09 a changed main text makes the translation outdated' );
+    $run( $ns . 'BlockEdit', array( 'BlockID' => 5, 'Language' => 'eng-GB' ), array( 'ConfirmTranslation' => 'title' ) );
+    $row = expLayoutsBlockParameterTranslation::$rows[5]['eng-GB']['title'];
+    vwCheck( $row->attribute( 'source_hash' ) === sha1( 'Hallo Welt' ) && $row->attribute( 'value' ) === 'Hello'
+             && eZTemplate::$last['translation_fields'][0]['status'] === expLayoutsTranslationStatus::COMPLETE
+             && vwLog::$writes === array( 'store expLayoutsBlockParameterTranslation' ),
+             'VW-09 Confirm renews the hash, keeps the text, writes no structure' );
+    $run( $ns . 'BlockEdit', array( 'BlockID' => 5, 'Language' => 'eng-GB' ), array( 'ConfirmTranslation' => 'view_type' ) );
+    vwCheck( (string)eZTemplate::$last['error'] !== '', 'VW-09 Confirm of a parameter that is not translatable is refused' );
+
+    // language right
+    eZUser::$edit = array( 'accessWord' => 'limited', 'policies' => array( 'p1' => array( 'Language' => array( 'eng-GB' ) ) ) );
+    expLayoutsBlockParameter::$params[5] = array( $param( 'title', 'Hallo' ) );
+    $run( $ns . 'BlockEdit', array( 'BlockID' => 5, 'Language' => 'eng-GB' ), array( 'SaveTranslation' => 1, 'Translation' => array( 'title' => 'Hi' ) ) );
+    vwCheck( vwLog::$writes === array( 'translation 5 eng-GB title' ), 'VW-09 a user limited to English saves the English translation of a German layout' );
+    $denied = $run( $ns . 'BlockEdit', array( 'BlockID' => 5, 'Language' => 'fre-FR' ), array( 'SaveTranslation' => 1, 'Translation' => array( 'title' => 'Salut' ) ) );
+    vwCheck( $denied === array( 'error' => eZError::KERNEL_ACCESS_DENIED ) && vwLog::$writes === array(), 'VW-09 a user limited to English cannot save the French translation' );
+    $denied = $run( $ns . 'BlockEdit', array( 'BlockID' => 5, 'Language' => 'fre-FR' ), array( 'ConfirmTranslation' => 'title' ) );
+    vwCheck( $denied === array( 'error' => eZError::KERNEL_ACCESS_DENIED ) && vwLog::$writes === array(), 'VW-09 a user limited to English cannot confirm the French translation' );
+    eZUser::$edit = array( 'accessWord' => 'yes' );
 
     // VW-05
     $tabIni = (string)file_get_contents( $root . '/settings/admininterface.ini.append.php' );

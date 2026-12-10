@@ -4,6 +4,48 @@
         {if $message}<div class="message-feedback">{$message|wash}</div>{/if}
         {if $error}<div class="message-error">{$error|wash}</div>{/if}
 
+        {if count( $languages )}
+        <p>
+            {foreach $languages as $l}
+                {if $l.is_current}<strong>{$l.language|wash}</strong>{elseif $l.editable}<a href={$l.url|ezurl}>{$l.language|wash}</a>{else}{$l.language|wash}{/if}
+                ({if $l.is_main}{'Main language'|i18n( 'design/admin/explayouts/block_edit' )}{elseif eq( $l.status, 'complete' )}{'Complete'|i18n( 'design/admin/explayouts/block_edit' )}{elseif eq( $l.status, 'outdated' )}{'Outdated'|i18n( 'design/admin/explayouts/block_edit' )}{else}{'Missing'|i18n( 'design/admin/explayouts/block_edit' )}{/if}){delimiter} | {/delimiter}
+            {/foreach}
+        </p>
+        {/if}
+
+        {if $translating}
+        <form method="post" action={$form_url|ezurl}>
+            <input type="submit" name="SaveTranslation" value="{'Save translation'|i18n( 'design/admin/explayouts/block_edit' )}" hidden="hidden" />
+            <p>{'Only the translatable texts are shown. Blocks, view types and other settings are changed in the main language.'|i18n( 'design/admin/explayouts/block_edit' )}</p>
+            {if count( $translation_fields )|eq( 0 )}
+                <p>{'This block has no translatable texts.'|i18n( 'design/admin/explayouts/block_edit' )}</p>
+            {/if}
+            {foreach $translation_fields as $field}
+                <h3>{$field.label|wash}
+                    ({if eq( $field.status, 'complete' )}{'Complete'|i18n( 'design/admin/explayouts/block_edit' )}{elseif eq( $field.status, 'outdated' )}{'Outdated'|i18n( 'design/admin/explayouts/block_edit' )}{elseif eq( $field.status, 'missing' )}{'Missing'|i18n( 'design/admin/explayouts/block_edit' )}{else}-{/if})</h3>
+                {if $field.is_list}
+                    {foreach $field.main as $index => $mainText}
+                        <p>{$mainText|wash}<br/>
+                        <input type="text" name="Translation[{$field.name|wash}][]" value="{$field.value[$index]|wash}" size="60" /></p>
+                    {/foreach}
+                {else}
+                    <p>{'Main text'|i18n( 'design/admin/explayouts/block_edit' )}: {$field.main|wash|nl2br}</p>
+                    {if eq( $field.type, 'textarea' )}
+                        <textarea name="Translation[{$field.name|wash}]" rows="8" cols="80">{$field.value|wash}</textarea>
+                    {else}
+                        <input type="text" name="Translation[{$field.name|wash}]" value="{$field.value|wash}" size="60" />
+                    {/if}
+                {/if}
+                {if eq( $field.status, 'outdated' )}
+                    <button type="submit" name="ConfirmTranslation" value="{$field.name|wash}" class="button">{'Confirm'|i18n( 'design/admin/explayouts/block_edit' )}</button>
+                {/if}
+                <br/><br/>
+            {/foreach}
+            {if count( $translation_fields )}<input class="defaultbutton" type="submit" name="SaveTranslation" value="{'Save translation'|i18n( 'design/admin/explayouts/block_edit' )}" />{/if}
+            <a class="button" href={concat('explayouts/layout_edit/',$block.layout_id)|ezurl}>{'Back to layout'|i18n( 'design/admin/explayouts/block_edit' )}</a>
+        </form>
+        {else}
+
         <form method="post" action={concat('explayouts/block_edit/',$block.id)|ezurl}>
             <label>{'Name:'|i18n( 'design/admin/explayouts/block_edit' )}</label>
             <input type="text" name="Name" value="{$block.name|wash}" size="60" /><br/><br/>
@@ -102,6 +144,7 @@
             {else}
                 <p>{'Save the block to create a collection.'|i18n( 'design/admin/explayouts/block_edit' )}</p>
             {/if}
+        {/if}
         {/if}
     </div>
 </div>

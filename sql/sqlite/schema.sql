@@ -41,6 +41,26 @@ CREATE TABLE explayouts_block_parameter (
 
 
 
+CREATE TABLE explayouts_block_parameter_translation (
+  block_id INTEGER(11) NOT NULL DEFAULT '0',
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  language_code varchar(20) NOT NULL DEFAULT '',
+  modified INTEGER(11) NOT NULL DEFAULT '0',
+  name varchar(255) NOT NULL DEFAULT '',
+  outdated INTEGER(11) NOT NULL DEFAULT '0',
+  source_hash char(40) NOT NULL DEFAULT '',
+  value text
+);
+  CREATE  INDEX idx_block_parameter_translation_block ON explayouts_block_parameter_translation  ( block_id );
+
+
+
+  CREATE  UNIQUE INDEX idx_block_parameter_translation_block_name_language ON explayouts_block_parameter_translation  ( block_id, name, language_code );
+
+
+
+
+
 CREATE TABLE explayouts_collection (
   block_id INTEGER(11) NOT NULL DEFAULT '0',
   collection_type varchar(255) NOT NULL DEFAULT 'manual',
@@ -86,6 +106,7 @@ CREATE TABLE explayouts_layout (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   identifier varchar(255) NOT NULL DEFAULT '',
   layout_type varchar(255) NOT NULL DEFAULT '',
+  main_language_code varchar(20) NOT NULL DEFAULT '',
   modified INTEGER(11) NOT NULL DEFAULT '0',
   name varchar(255) NOT NULL DEFAULT '',
   shared INTEGER(11) NOT NULL DEFAULT '0',
