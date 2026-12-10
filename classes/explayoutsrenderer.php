@@ -41,6 +41,9 @@ class expLayoutsRenderer
      */
     private static $translationCache = null;
 
+    /** The language prepareLayout() was asked to show, null for the current locale; only set while it runs */
+    private static $languageOverride = null;
+
     /**
      * The layout with its zones and blocks, ready for design:explayouts/layout.tpl.
      *
@@ -53,15 +56,18 @@ class expLayoutsRenderer
      * @param expLayoutsLayout $layout
      * @param int $status
      * @param bool $withValues
+     * @param string|null $languageCode shown instead of the current locale in the translation overlay
      * @return array|false
      */
-    static function prepareLayout( $layout, $status = 2, $withValues = true )
+    static function prepareLayout( $layout, $status = 2, $withValues = true, $languageCode = null )
     {
         if ( !$layout instanceof expLayoutsLayout || expLayoutsSchemaUpgrade::isPending() )
             return false;
 
         $outerCache = self::$translationCache;
+        $outerLanguage = self::$languageOverride;
         self::$translationCache = array();
+        self::$languageOverride = ( $languageCode !== null && $languageCode !== '' ) ? (string)$languageCode : null;
         try
         {
             $zones = expLayoutsZone::fetchByLayout( $layout->attribute( 'id' ), $status );
@@ -74,6 +80,7 @@ class expLayoutsRenderer
         finally
         {
             self::$translationCache = $outerCache;
+            self::$languageOverride = $outerLanguage;
         }
         $blockCount = 0;
 
@@ -347,11 +354,11 @@ class expLayoutsRenderer
     {
         $layoutId = (int)$block->attribute( 'layout_id' );
         $status = (int)$block->attribute( 'status' );
-        $key = $layoutId . ':' . $status;
+        $language = self::$languageOverride !== null ? self::$languageOverride : eZLocale::currentLocaleCode();
+        $key = $layoutId . ':' . $status . ':' . $language;
         if ( self::$translationCache !== null && isset( self::$translationCache[$key] ) )
             return self::$translationCache[$key];
 
-        $language = eZLocale::currentLocaleCode();
         $layout = expLayoutsLayout::fetch( $layoutId );
         $main = $layout instanceof expLayoutsLayout ? $layout->mainLanguageCode() : '';
         $rows = array();

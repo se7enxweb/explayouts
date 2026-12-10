@@ -165,6 +165,7 @@ CREATE TABLE explayouts_rule (
     layout_id NUMBER(11,0) NOT NULL,
     priority NUMBER(11,0) DEFAULT 0 NOT NULL,
     enabled NUMBER(11,0) DEFAULT 1 NOT NULL,
+    activate_with_layout VARCHAR2(255),
     CONSTRAINT explayouts_rule_pk PRIMARY KEY (id)
 );
 

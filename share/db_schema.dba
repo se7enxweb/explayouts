@@ -550,6 +550,13 @@ $schema = array (
     'name' => 'explayouts_rule',
     'fields' => 
     array (
+      'activate_with_layout' => 
+      array (
+        'length' => 255,
+        'type' => 'varchar',
+        'not_null' => '1',
+        'default' => '',
+      ),
       'enabled' => 
       array (
         'length' => 11,

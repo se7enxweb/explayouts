@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.5.1 (2026-12-10)
+
+### Added
+
+- **Layout services.** The layouts domain is declared as services (`expservices`): the read services `types`,
+  `blockDefinitions`, `layout` and `translationStatus`, and the write services `createDraftFromPlan`, `updateDraft`,
+  `createDraftOf` and `attachToNode`. They only touch drafts, check the caller's edit right on every node a parameter
+  or query refers to, report every problem of a plan in one 422 answer, roll the writer back when a store fails and
+  are audited (`content.explayouts.service.<method>`). The plan validator is `expLayoutsPlanValidator`; documented in
+  `doc/page-plans.md`.
+- **Rules that activate on publish.** A mapping rule created by `attachToNode` is inactive and becomes active when its
+  layout is published; a layout attached to a hidden node is published when the node is shown (listener on the kernel
+  event `content/hide`). `[ServiceSettings] PublishWithContent=disabled` leaves the drafts alone.
+- **`image_node` parameter.** Image-carrying blocks take an optional `image_node`, resolved to the original alias URL
+  and the alt text of the image.
+- **Preview language.** The layout preview takes an optional `language` and renders the layout's own status;
+  `expLayoutsRenderer::prepareLayout()` takes the language as its fourth parameter.
+- **Database.** The column `explayouts_rule.activate_with_layout` is added to the 1.4.43 to 1.5.0 update files of all
+  four dialects; the schema upgrade is guarded and safe to repeat.
+
 ## 1.5.0 (2026-12-10)
 
 ### Added

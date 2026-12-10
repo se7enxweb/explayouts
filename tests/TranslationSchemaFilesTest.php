@@ -68,6 +68,18 @@ class TranslationSchemaFilesTest extends TestCase
             $this->assertStringContainsString( 'main_language_code', self::layoutBlock( self::read( "sql/$dialect/schema.sql" ) ), $dialect );
     }
 
+    public function testEverySchemaAndUpdateFileHasTheWaitingRuleColumn(): void
+    {
+        foreach ( self::schemaFiles() as $dialect )
+        {
+            $sql = self::read( "sql/$dialect/schema.sql" );
+            $this->assertSame( 1, preg_match( '/CREATE TABLE (IF NOT EXISTS )?explayouts_rule\s*\((.*?)\n\)/s', $sql, $m ), $dialect );
+            $this->assertStringContainsString( 'activate_with_layout', $m[2], $dialect );
+        }
+        foreach ( self::updateDialects() as $dialect )
+            $this->assertMatchesRegularExpression( '/ALTER TABLE explayouts_rule ADD .*activate_with_layout/', self::read( "update/database/$dialect/" . self::UPDATE ), $dialect );
+    }
+
     public function testPostgresqlCopiesAreIdentical(): void
     {
         $strip = static function ( string $sql ): string
@@ -136,6 +148,10 @@ class TranslationSchemaFilesTest extends TestCase
         $this->assertSame( 20, $layout['length'] );
         $this->assertSame( '1', (string)$layout['not_null'] );
         $this->assertSame( '', $layout['default'] );
+        $waiting = $schema['explayouts_rule']['fields']['activate_with_layout'];
+        $this->assertSame( 'varchar', $waiting['type'] );
+        $this->assertSame( 255, $waiting['length'] );
+        $this->assertSame( '', $waiting['default'] );
     }
 
     private static function describe( PDO $pdo, string $table ): array
@@ -168,7 +184,7 @@ class TranslationSchemaFilesTest extends TestCase
         $fresh->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION );
         $fresh->exec( self::read( 'sql/sqlite/schema.sql' ) );
 
-        foreach ( array( self::TABLE, 'explayouts_layout' ) as $table )
+        foreach ( array( self::TABLE, 'explayouts_layout', 'explayouts_rule' ) as $table )
         {
             $this->assertNotSame( array(), self::describe( $fresh, $table ), $table );
             $this->assertEquals( self::describe( $fresh, $table ), self::describe( $old, $table ), "columns of $table" );

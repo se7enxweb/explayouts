@@ -123,6 +123,7 @@ CREATE TABLE explayouts_layout (
 
 
 CREATE TABLE explayouts_rule (
+  activate_with_layout varchar(255) NOT NULL DEFAULT '',
   enabled INTEGER(11) NOT NULL DEFAULT '1',
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   layout_id INTEGER(11) NOT NULL DEFAULT '0',

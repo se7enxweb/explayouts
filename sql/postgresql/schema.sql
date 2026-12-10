@@ -161,6 +161,7 @@ CREATE SEQUENCE IF NOT EXISTS explayouts_rule_id_seq
   MINVALUE 1
   CACHE 1;
 CREATE TABLE IF NOT EXISTS explayouts_rule (
+  activate_with_layout character varying(255) DEFAULT ''::character varying NOT NULL,
   enabled integer DEFAULT 1 NOT NULL,
   id integer DEFAULT nextval('explayouts_rule_id_seq'::text) NOT NULL,
   layout_id integer DEFAULT 0 NOT NULL,

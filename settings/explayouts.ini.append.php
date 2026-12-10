@@ -157,6 +157,7 @@ Category=basic
 Name=Image
 Handler=expLayoutsImageBlockHandler
 ContentParameters[]=image_url
+ContentParameters[]=image_node
 ContentParameters[]=alt
 ContentParameters[]=link
 TranslatableParameters[]=alt
@@ -220,6 +221,7 @@ Name=Card
 Handler=expLayoutsCardBlockHandler
 ContentParameters[]=title
 ContentParameters[]=image_url
+ContentParameters[]=image_node
 ContentParameters[]=content
 ContentParameters[]=link_url
 ContentParameters[]=link_label
@@ -445,6 +447,7 @@ Handler=expLayoutsComponentBlockHandler
 ContentParameters[]=title
 ContentParameters[]=content
 ContentParameters[]=image_url
+ContentParameters[]=image_node
 ContentParameters[]=image_alt
 ContentParameters[]=link_text
 ContentParameters[]=link_url
@@ -461,6 +464,7 @@ Handler=expLayoutsComponentBlockHandler
 ContentParameters[]=title
 ContentParameters[]=content
 ContentParameters[]=image_url
+ContentParameters[]=image_node
 ContentParameters[]=image_alt
 ContentParameters[]=link_text
 ContentParameters[]=link_url
@@ -478,6 +482,7 @@ ContentParameters[]=title
 ContentParameters[]=content
 ContentParameters[]=items
 ContentParameters[]=image_url
+ContentParameters[]=image_node
 ContentParameters[]=image_alt
 ContentParameters[]=link_text
 ContentParameters[]=link_url
@@ -496,6 +501,7 @@ Handler=expLayoutsComponentBlockHandler
 ContentParameters[]=title
 ContentParameters[]=content
 ContentParameters[]=image_url
+ContentParameters[]=image_node
 ContentParameters[]=image_alt
 ContentParameters[]=link_text
 ContentParameters[]=link_url
@@ -612,6 +618,14 @@ ViewTypes[]=lead_style_1
 ViewTypes[]=lead_style_2
 
 Category=components
+# PublishWithContent: whether a layout draft attached to a page is published together with that page, when the page's
+# node is visible (a page published hidden keeps its layout a draft), and when the hidden page, or a node above it, is
+# shown (kernel event content/hide). disabled: the editor publishes the layout.
+# MaxBlocksPerPlan: the most blocks one page plan may hold in all its zones.
+[ServiceSettings]
+PublishWithContent=enabled
+MaxBlocksPerPlan=40
+
 [QuerySettings]
 AvailableQueries[]=children
 AvailableQueries[]=parent

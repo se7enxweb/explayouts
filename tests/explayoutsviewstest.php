@@ -11,7 +11,7 @@
  *          cache (expLayoutsResolver::clearCache(), which renews the admin generation)
  *  VW-02 - rule_edit saves nothing when a target or condition type is unknown or an enabled rule has no target (and
  *          says why), saves rule, targets and conditions in one transaction otherwise, takes a posted value that is not a
- *          list without a TypeError, and says what it left out
+ *          list without a TypeError, and says what it left out; a saved rule no longer waits for a layout to be published
  *  VW-03 - rule_list lists the disabled rules too
  *  VW-04 - layout_edit adds only blocks of the settings and saves no draft with an unknown layout type; block_edit
  *          saves nothing (no "saved" beside the error) for an unknown view type or a parameter posted as a list;
@@ -273,7 +273,7 @@ $ns = '\\Exponential\\View\\Extension\\Explayouts\\Explayouts\\';
 try
 {
     // VW-01, VW-02: rule_edit
-    expLayoutsRule::$all = array( new expLayoutsRule( array( 'id' => 7, 'layout_id' => 3, 'priority' => 10, 'enabled' => 1 ) ) );
+    expLayoutsRule::$all = array( new expLayoutsRule( array( 'id' => 7, 'layout_id' => 3, 'priority' => 10, 'enabled' => 1, 'activate_with_layout' => 'landing' ) ) );
     $run( $ns . 'RuleEdit', array( 'RuleID' => 7 ), array( 'SaveRule' => 1, 'LayoutID' => 3, 'Priority' => 10, 'Enabled' => 1,
         'TargetType' => array( 'path', 'evil', 'path_regex' ), 'TargetValue' => array( 'news', 'x', '^a/b' ),
         'ConditionType' => array( 'siteaccess', 'sitacess' ), 'ConditionValue' => array( '["site"]', '["site"]' ) ) );
@@ -288,6 +288,7 @@ try
         'TargetType' => array( 'path', 'path_regex' ), 'TargetValue' => array( 'news', '^a/b' ),
         'ConditionType' => array( 'siteaccess' ), 'ConditionValue' => array( '["site"]' ) ) );
     vwCheck( vwLog::$generationBumps === 1, 'VW-01 rule_edit Save empties the resolver cache' );
+    vwCheck( expLayoutsRule::fetch( 7 )->attribute( 'activate_with_layout' ) === '', 'VW-02 a saved rule no longer waits for a layout' );
     $types = array_map( function( $t ) { return $t['target_type']; }, expLayoutsRuleTarget::$stored );
     $conditionTypes = array_map( function( $c ) { return $c['condition_type']; }, expLayoutsRuleCondition::$stored );
     vwCheck( $types === array( 'path', 'path_regex' ) && $conditionTypes === array( 'siteaccess' ) && eZDB::$log === array( 'begin', 'commit' ),

@@ -21,13 +21,15 @@ abstract class expLayoutsDatabaseTestCase extends ezpDatabaseTestCase
         expLayoutsSchemaUpgrade::forgetPending();
     }
 
-    /** The schema of the version before translations: no translation table, no main language column. */
+    /** The schema of the version before translations: no translation table, no main language column, no waiting rules. */
     protected function oldSchema(): void
     {
         $db = eZDB::instance();
         $db->query( 'DROP TABLE IF EXISTS explayouts_block_parameter_translation' );
         if ( expLayoutsSchemaUpgrade::columnExists( $db, 'explayouts_layout', 'main_language_code' ) )
             $db->query( 'ALTER TABLE explayouts_layout DROP COLUMN main_language_code' );
+        if ( expLayoutsSchemaUpgrade::columnExists( $db, 'explayouts_rule', 'activate_with_layout' ) )
+            $db->query( 'ALTER TABLE explayouts_rule DROP COLUMN activate_with_layout' );
         expLayoutsSchemaUpgrade::forgetPending();
     }
 }

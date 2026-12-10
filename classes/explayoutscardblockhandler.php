@@ -14,6 +14,11 @@ class expLayoutsCardBlockHandler implements expLayoutsBlockHandlerInterface
                 'type' => 'string',
                 'default' => '',
             ),
+            'image_node' => array(
+                'name' => 'Image (node ID)',
+                'type' => 'string',
+                'default' => '',
+            ),
             'content' => array(
                 'name' => 'Content',
                 'type' => 'textarea',
@@ -35,6 +40,9 @@ class expLayoutsCardBlockHandler implements expLayoutsBlockHandlerInterface
     public function getValues( $block )
     {
         $params = is_array( $block ) && isset( $block['parameters'] ) ? $block['parameters'] : array();
+        $image = isset( $params['image_node'] ) ? expLayoutsImageNode::resolve( $params['image_node'] ) : null;
+        if ( $image !== null )
+            $params['image_url'] = $image['url'];
         return array(
             'title' => isset( $params['title'] ) ? $params['title'] : '',
             'image_url' => isset( $params['image_url'] ) ? $params['image_url'] : '',

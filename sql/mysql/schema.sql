@@ -94,6 +94,7 @@ CREATE TABLE explayouts_layout (
 
 
 CREATE TABLE explayouts_rule (
+  activate_with_layout varchar(255) NOT NULL DEFAULT '',
   enabled int(11) NOT NULL DEFAULT '1',
   id int(11) NOT NULL AUTO_INCREMENT,
   layout_id int(11) NOT NULL DEFAULT '0',

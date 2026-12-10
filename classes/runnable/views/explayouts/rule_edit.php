@@ -64,6 +64,8 @@ class RuleEdit extends \Exponential\Runnable\ModuleView
                 $rule->setAttribute( 'layout_id', $layoutId );
                 $rule->setAttribute( 'priority', $priority );
                 $rule->setAttribute( 'enabled', $enabled );
+                // the administrator now decides about the rule: it no longer waits for a layout to be published
+                $rule->setAttribute( 'activate_with_layout', '' );
                 $rule->store();
 
                 foreach ( $rule->targets() as $t ) { $t->remove(); }

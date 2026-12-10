@@ -1351,4 +1351,11 @@
         <translation>%current von %total</translation>
     </message>
 </context>
+<context>
+    <name>explayouts/schema</name>
+    <message>
+        <source>The database of the layouts has the schema of an earlier version. Run "php extension/explayouts/bin/php/upgrade.php -s &lt;siteaccess&gt; --dry-run" and then without --dry-run once for each database. Layouts are not shown on the site until then.</source>
+        <translation>Die Datenbank der Layouts hat das Schema einer früheren Version. Führen Sie für jede Datenbank einmal „php extension/explayouts/bin/php/upgrade.php -s &lt;siteaccess&gt; --dry-run“ und danach ohne --dry-run aus. Bis dahin werden Layouts auf der Website nicht angezeigt.</translation>
+    </message>
+</context>
 </TS>
