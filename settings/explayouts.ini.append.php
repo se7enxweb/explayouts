@@ -14,6 +14,19 @@
 # images, video and map. The others (view type, CSS class and ID, container, whitespace, the design options of the
 # galleries and lists) are in the Design tab, as is every parameter of a definition that lists none. A compound
 # parameter takes its children along.
+#
+# TranslatableParameters[] of a block definition: the text parameters of ContentParameters[] whose value an editor can
+# translate per language; every one is also listed in ContentParameters[]. A list parameter names its text fields as
+# <parameter>.<field> (items.title); the other fields of its entries stay as they are. Addresses, paths, identifiers,
+# numbers and switches are never listed. A definition that lists none stays single-language.
+# MissingTranslation: what a page shows for a block whose translatable text has no translation into the language of the
+# siteaccess (the language of its locale). "fallback" (default) shows the main-language text of the layout for the
+# missing fields; "hide" leaves the block, and the blocks inside it, out. A block whose translatable parameters are all
+# empty in the main language is never hidden. Set it per siteaccess.
+[TranslationSettings]
+MissingTranslation=fallback
+
+
 
 # The template block "image" (explayouts/tpl_block/image.tpl) draws the image of the page: the first of these fields
 # (ezimage) that has content, in this image alias (image.ini). A design may override the template.
@@ -108,6 +121,7 @@ Category=placeholders
 Name=Text
 Handler=expLayoutsTextBlockHandler
 ContentParameters[]=content
+TranslatableParameters[]=content
 ViewTypes[]=default
 
 Category=basic
@@ -116,6 +130,7 @@ Name=Title
 Handler=expLayoutsTitleBlockHandler
 ContentParameters[]=title
 ContentParameters[]=use_link
+TranslatableParameters[]=title
 ViewTypes[]=default
 
 Category=basic
@@ -123,6 +138,7 @@ Category=basic
 Name=HTML snippet
 Handler=expLayoutsHtmlBlockHandler
 ContentParameters[]=content
+TranslatableParameters[]=content
 ViewTypes[]=default
 
 Category=basic
@@ -130,6 +146,7 @@ Category=basic
 Name=Rich text
 Handler=expLayoutsRichTextBlockHandler
 ContentParameters[]=content
+TranslatableParameters[]=content
 ViewTypes[]=default
 # rich_text is the view type of the upstream rich text block; imported layouts that use it keep it
 ViewTypes[]=rich_text
@@ -142,6 +159,7 @@ Handler=expLayoutsImageBlockHandler
 ContentParameters[]=image_url
 ContentParameters[]=alt
 ContentParameters[]=link
+TranslatableParameters[]=alt
 ViewTypes[]=default
 
 Category=basic
@@ -180,6 +198,8 @@ ContentParameters[]=text
 ContentParameters[]=use_link
 ContentParameters[]=label
 ContentParameters[]=url
+TranslatableParameters[]=text
+TranslatableParameters[]=label
 ViewTypes[]=default
 
 Category=basic
@@ -203,6 +223,9 @@ ContentParameters[]=image_url
 ContentParameters[]=content
 ContentParameters[]=link_url
 ContentParameters[]=link_label
+TranslatableParameters[]=title
+TranslatableParameters[]=content
+TranslatableParameters[]=link_label
 ViewTypes[]=default
 
 Category=basic
@@ -210,6 +233,8 @@ Category=basic
 Name=Accordion
 Handler=expLayoutsAccordionBlockHandler
 ContentParameters[]=items
+TranslatableParameters[]=items.title
+TranslatableParameters[]=items.content
 ViewTypes[]=default
 
 Category=basic
@@ -217,6 +242,8 @@ Category=basic
 Name=Tabs
 Handler=expLayoutsTabsBlockHandler
 ContentParameters[]=items
+TranslatableParameters[]=items.title
+TranslatableParameters[]=items.content
 ViewTypes[]=default
 
 Category=basic
@@ -333,6 +360,9 @@ Handler=expLayoutsQuoteBlockHandler
 ContentParameters[]=quote
 ContentParameters[]=author
 ContentParameters[]=source
+TranslatableParameters[]=quote
+TranslatableParameters[]=author
+TranslatableParameters[]=source
 ViewTypes[]=default
 
 Category=components
@@ -340,6 +370,7 @@ Category=components
 Name=Alert
 Handler=expLayoutsAlertBlockHandler
 ContentParameters[]=message
+TranslatableParameters[]=message
 ViewTypes[]=default
 
 Category=basic
@@ -350,6 +381,7 @@ ContentParameters[]=service
 ContentParameters[]=video_id
 ContentParameters[]=caption
 ContentParameters[]=video_url
+TranslatableParameters[]=caption
 ViewTypes[]=default
 
 Category=basic
@@ -358,6 +390,7 @@ Name=Badge
 Handler=expLayoutsBadgeBlockHandler
 ContentParameters[]=label
 ContentParameters[]=link
+TranslatableParameters[]=label
 ViewTypes[]=default
 
 Category=basic
@@ -366,6 +399,7 @@ Name=Progress bar
 Handler=expLayoutsProgressBlockHandler
 ContentParameters[]=value
 ContentParameters[]=label
+TranslatableParameters[]=label
 ViewTypes[]=default
 
 Category=basic
@@ -392,6 +426,7 @@ Category=gallery
 Name=Markdown
 Handler=expLayoutsMarkdownBlockHandler
 ContentParameters[]=content
+TranslatableParameters[]=content
 ViewTypes[]=default
 
 Category=basic
@@ -413,6 +448,10 @@ ContentParameters[]=image_url
 ContentParameters[]=image_alt
 ContentParameters[]=link_text
 ContentParameters[]=link_url
+TranslatableParameters[]=title
+TranslatableParameters[]=content
+TranslatableParameters[]=image_alt
+TranslatableParameters[]=link_text
 ViewTypes[]=default
 
 Category=components
@@ -425,6 +464,10 @@ ContentParameters[]=image_url
 ContentParameters[]=image_alt
 ContentParameters[]=link_text
 ContentParameters[]=link_url
+TranslatableParameters[]=title
+TranslatableParameters[]=content
+TranslatableParameters[]=image_alt
+TranslatableParameters[]=link_text
 ViewTypes[]=default
 
 Category=components
@@ -438,6 +481,12 @@ ContentParameters[]=image_url
 ContentParameters[]=image_alt
 ContentParameters[]=link_text
 ContentParameters[]=link_url
+TranslatableParameters[]=title
+TranslatableParameters[]=content
+TranslatableParameters[]=items.title
+TranslatableParameters[]=items.text
+TranslatableParameters[]=image_alt
+TranslatableParameters[]=link_text
 ViewTypes[]=default
 
 Category=components
@@ -450,6 +499,10 @@ ContentParameters[]=image_url
 ContentParameters[]=image_alt
 ContentParameters[]=link_text
 ContentParameters[]=link_url
+TranslatableParameters[]=title
+TranslatableParameters[]=content
+TranslatableParameters[]=image_alt
+TranslatableParameters[]=link_text
 ViewTypes[]=default
 
 Category=components

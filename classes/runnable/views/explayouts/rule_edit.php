@@ -20,7 +20,8 @@ class RuleEdit extends \Exponential\Runnable\ModuleView
         $http = \eZHTTPTool::instance();
         $module = $Params['Module'];
 
-        if ( !\eZUser::currentUser()->hasAccessTo( 'explayouts', 'edit' ) )
+        // rules belong to no single layout language: an edit right limited by language does not reach this view
+        if ( !\expLayoutsLanguageAccess::canEdit( 'explayouts', null ) )
         {
             return $this->viewResult( isset( $Result ) ? $Result : null,  $module->handleError( \eZError::KERNEL_ACCESS_DENIED, 'kernel' ) );
         }

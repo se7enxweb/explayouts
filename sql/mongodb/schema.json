@@ -30,6 +30,13 @@
             ]
         },
         {
+            "name": "explayouts_block_parameter_translation",
+            "indexes": [
+                { "keys": { "block_id": 1, "name": 1, "language_code": 1 }, "options": { "unique": true, "name": "idx_block_name_language" } },
+                { "keys": { "block_id": 1 }, "options": { "name": "idx_block" } }
+            ]
+        },
+        {
             "name": "explayouts_collection",
             "indexes": [
                 { "keys": { "block_id": 1 }, "options": { "unique": true, "name": "idx_block" } }

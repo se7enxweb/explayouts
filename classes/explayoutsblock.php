@@ -85,4 +85,12 @@ class expLayoutsBlock extends eZPersistentObject
     {
         return self::fetchChildren( $this->attribute( 'id' ) );
     }
+
+    /** Removing the block itself (no conditions) also removes its parameter translations. */
+    function remove( $conditions = null, $extraConditions = null )
+    {
+        if ( $conditions === null && $extraConditions === null )
+            expLayoutsBlockParameterTranslation::removeByBlock( (int)$this->attribute( 'id' ) );
+        return parent::remove( $conditions, $extraConditions );
+    }
 }

@@ -28,10 +28,12 @@ class LayoutList extends \Exponential\Runnable\ModuleView
         $message = '';
         $error = '';
 
-        if ( \eZUser::currentUser()->hasAccessTo( 'explayouts', 'edit' ) && $http->hasPostVariable( 'DeleteLayout' ) )
+        if ( $http->hasPostVariable( 'DeleteLayout' ) )
         {
             $deleteId = (int)$http->postVariable( 'DeleteLayoutID' );
             $layout = \expLayoutsLayout::fetch( $deleteId );
+            if ( !\expLayoutsLanguageAccess::canEditLayout( 'explayouts', $layout ) )
+                return $this->viewResult( isset( $Result ) ? $Result : null,  $module->handleError( \eZError::KERNEL_ACCESS_DENIED, 'kernel' ) );
             if ( $layout )
             {
                 $zones = \expLayoutsZone::fetchByLayout( $deleteId, $layout->attribute( 'status' ) );
@@ -56,15 +58,19 @@ class LayoutList extends \Exponential\Runnable\ModuleView
             }
         }
 
-        if ( \eZUser::currentUser()->hasAccessTo( 'explayouts', 'edit' ) && $http->hasPostVariable( 'CopyLayout' ) )
+        if ( $http->hasPostVariable( 'CopyLayout' ) )
         {
             $copyId = (int)$http->postVariable( 'CopyLayoutID' );
             $layout = \expLayoutsLayout::fetch( $copyId );
+            // the copy keeps the main language of the layout
+            if ( !\expLayoutsLanguageAccess::canEditLayout( 'explayouts', $layout ) )
+                return $this->viewResult( isset( $Result ) ? $Result : null,  $module->handleError( \eZError::KERNEL_ACCESS_DENIED, 'kernel' ) );
             if ( $layout )
             {
                 $newLayout = \expLayoutsLayout::create( $layout->attribute( 'identifier' ) . '_copy' );
                 $newLayout->setAttribute( 'name', $layout->attribute( 'name' ) . ' (Copy)' );
                 $newLayout->setAttribute( 'layout_type', $layout->attribute( 'layout_type' ) );
+                $newLayout->setAttribute( 'main_language_code', (string)$layout->attribute( 'main_language_code' ) );
                 $newLayout->setAttribute( 'status', 1 );
                 $newLayout->setAttribute( 'created', time() );
                 $newLayout->setAttribute( 'modified', time() );
@@ -110,6 +116,7 @@ class LayoutList extends \Exponential\Runnable\ModuleView
                         {
                             \expLayoutsBlockParameter::set( $newBlock->attribute( 'id' ), $param->attribute( 'name' ), $param->attribute( 'value' ) );
                         }
+                        \expLayoutsBlockParameterTranslation::copyByBlock( (int)$block->attribute( 'id' ), (int)$newBlock->attribute( 'id' ) );
 
                         $collection = \expLayoutsCollection::fetchByBlock( $block->attribute( 'id' ) );
                         if ( $collection )
@@ -155,8 +162,11 @@ class LayoutList extends \Exponential\Runnable\ModuleView
             }
         }
 
-        if ( \eZUser::currentUser()->hasAccessTo( 'explayouts', 'edit' ) && $http->hasPostVariable( 'ImportLayout' ) )
+        if ( $http->hasPostVariable( 'ImportLayout' ) )
         {
+            // a file may bring any language: an edit right limited by language does not import
+            if ( !\expLayoutsLanguageAccess::canEdit( 'explayouts', null ) )
+                return $this->viewResult( isset( $Result ) ? $Result : null,  $module->handleError( \eZError::KERNEL_ACCESS_DENIED, 'kernel' ) );
             $json = $http->hasPostVariable( 'ImportJson' ) ? trim( $http->postVariable( 'ImportJson' ) ) : '';
             if ( $json !== '' )
             {

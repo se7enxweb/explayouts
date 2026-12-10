@@ -83,6 +83,20 @@ class expLayoutsBlockParameter
 {
     public static function set( $blockId, $name, $value ) { imLog::$parameters[$name] = $value; }
 }
+class expLayoutsBlockParameterTranslation extends imObject
+{
+    public static $rows = array();
+    public static function set( $blockId, $name, $language, $value, $hash )
+    {
+        $row = new self( array( 'block_id' => $blockId, 'name' => $name, 'language_code' => $language, 'value' => $value, 'source_hash' => $hash, 'outdated' => 0 ) );
+        self::$rows[] = $row;
+        return $row;
+    }
+}
+class eZContentLanguage
+{
+    public static function fetchByLocale( $locale ) { return in_array( $locale, array( 'ger-DE', 'eng-GB' ), true ) ? new self() : false; }
+}
 class expLayoutsCollection extends imObject
 {
     public static function create( $blockId, $type ) { imLog::$collections++; return new self( array( 'block_id' => $blockId, 'collection_type' => $type ) ); }
@@ -116,11 +130,12 @@ class expLayoutsBlockHandlerFactory
 }
 
 require_once dirname( __DIR__ ) . '/classes/explayoutsresolver.php';
+require_once dirname( __DIR__ ) . '/classes/explayoutstranslationtransfer.php';
 require_once dirname( __DIR__ ) . '/classes/explayoutsexporter.php';
 require_once dirname( __DIR__ ) . '/classes/explayoutsimporter.php';
 
 $reset = function() { imLog::$stored = array(); imLog::$parameters = array(); imLog::$collections = 0; imLog::$transaction = array(); imLog::$failOn = null;
-                      imLog::$commitAnswers = true; imLog::$errors = array(); eZDB::$open = 0; };
+                      imLog::$commitAnswers = true; imLog::$errors = array(); expLayoutsBlockParameterTranslation::$rows = array(); eZDB::$open = 0; };
 $storedOf = function( $class ) { return array_values( array_map( function( $row ) { return $row[1]; }, array_filter( imLog::$stored, function( $row ) use ( $class ) { return $row[0] === $class; } ) ) ); };
 
 // IM-01
@@ -161,7 +176,7 @@ imCheck( imLog::$transaction === array( 'begin', 'commit' ), 'IM-05 in a transac
 foreach ( array(
     'layout type' => array( 'identifier' => 'x', 'name' => 'X', 'layout_type' => '../evil', 'zones' => array() ),
     'block' => array( 'identifier' => 'x', 'name' => 'X', 'layout_type' => 'layout_1', 'zones' => array( array( 'identifier' => 'main', 'blocks' => array( array( 'definition_identifier' => 'nope' ) ) ) ) ),
-    'version' => array( 'version' => 2, 'identifier' => 'x', 'name' => 'X', 'layout_type' => 'layout_1', 'zones' => array() ),
+    'version' => array( 'version' => 3, 'identifier' => 'x', 'name' => 'X', 'layout_type' => 'layout_1', 'zones' => array() ),
     'zones' => array( 'identifier' => 'x', 'name' => 'X', 'layout_type' => 'layout_1', 'zones' => 'main' ),
     'block name' => array( 'identifier' => 'x', 'name' => 'X', 'layout_type' => 'layout_1', 'zones' => array( array( 'identifier' => 'main', 'blocks' => array( array( 'definition_identifier' => 'title', 'name' => array( 'x' ) ) ) ) ) ),
     'name' => array( 'identifier' => 'x', 'name' => array( 'X' ), 'layout_type' => 'layout_1' ),
@@ -196,6 +211,40 @@ expLayoutsImporter::import( array( 'identifier' => 'x', 'name' => 'X', 'layout_t
 $zones = $storedOf( 'expLayoutsZone' );
 imCheck( !isset( $zones[0]['linked_layout_id'] ), 'IM-06 a row id alone links nothing' );
 imCheck( $zones[1]['linked_layout_id'] === 77 && $zones[1]['linked_zone_identifier'] === 'bottom', 'IM-06 the identifier links the shared layout of this installation' );
+
+// IM-07: main language and translations (version 2), and the older files without them
+$reset();
+$result = expLayoutsImporter::import( array( 'version' => 1, 'identifier' => 'home', 'name' => 'Home', 'layout_type' => 'layout_1',
+    'zones' => array( array( 'identifier' => 'main', 'blocks' => array( array( 'definition_identifier' => 'title', 'parameters' => array( 'title' => 'Hello' ) ) ) ) ) ) );
+imCheck( !isset( $result['error'] ) && !isset( $storedOf( 'expLayoutsLayout' )[0]['main_language_code'] ) && expLayoutsBlockParameterTranslation::$rows === array()
+    && $result['unknown_languages'] === array(), 'IM-07 a file without them: the layout keeps the site language and no translation is written' );
+
+$version2 = array( 'version' => 2, 'identifier' => 'home', 'name' => 'Home', 'layout_type' => 'layout_1', 'main_language' => 'ger-DE',
+    'zones' => array( array( 'identifier' => 'main', 'blocks' => array( array( 'definition_identifier' => 'title', 'parameters' => array( 'title' => 'Hallo' ),
+        'translations' => array(
+            'eng-GB' => array( 'title' => array( 'value' => 'Hello', 'source_hash' => 'abc', 'outdated' => false ) ),
+            'dut-NL' => array( 'title' => array( 'value' => 'Hallo NL', 'source_hash' => 'def', 'outdated' => true ) ),
+        ) ) ) ) ) );
+$reset();
+$result = expLayoutsImporter::import( $version2 );
+$rows = expLayoutsBlockParameterTranslation::$rows;
+imCheck( !isset( $result['error'] ) && $storedOf( 'expLayoutsLayout' )[0]['main_language_code'] === 'ger-DE', 'IM-07 the main language of the file' );
+imCheck( count( $rows ) === 2 && $rows[0]->attribute( 'value' ) === 'Hello' && $rows[0]->attribute( 'source_hash' ) === 'abc' && (int)$rows[0]->attribute( 'outdated' ) === 0, 'IM-07 a translation with its hash' );
+imCheck( $rows[1]->attribute( 'language_code' ) === 'dut-NL' && (int)$rows[1]->attribute( 'outdated' ) === 1, 'IM-07 the outdated flag' );
+imCheck( $result['unknown_languages'] === array( 'dut-NL' ), 'IM-07 the language the site lacks is kept and named' );
+
+foreach ( array(
+    'main language' => array_merge( $version2, array( 'main_language' => '../x' ) ),
+    'translations' => array( 'identifier' => 'x', 'name' => 'X', 'layout_type' => 'layout_1', 'zones' => array( array( 'identifier' => 'main', 'blocks' => array(
+        array( 'definition_identifier' => 'title', 'translations' => array( 'eng GB' => array() ) ) ) ) ) ),
+    'translation entry' => array( 'identifier' => 'x', 'name' => 'X', 'layout_type' => 'layout_1', 'zones' => array( array( 'identifier' => 'main', 'blocks' => array(
+        array( 'definition_identifier' => 'title', 'translations' => array( 'eng-GB' => array( 'title' => 'Hello' ) ) ) ) ) ) ),
+) as $what => $export )
+{
+    $reset();
+    $result = expLayoutsImporter::import( $export );
+    imCheck( isset( $result['error'] ) && imLog::$stored === array(), "IM-07 refused before writing: $what" );
+}
 
 echo $failures ? "$failures failed\n" : "all passed\n";
 exit( $failures ? 1 : 0 );

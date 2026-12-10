@@ -87,7 +87,7 @@ class LayoutEdit extends \Exponential\Runnable\ModuleView
         $http = \eZHTTPTool::instance();
         $module = $Params['Module'];
 
-        if ( !\eZUser::currentUser()->hasAccessTo( 'explayouts', 'edit' ) )
+        if ( !\expLayoutsLanguageAccess::hasEditPolicy( 'explayouts' ) )
         {
             return $this->viewResult( isset( $Result ) ? $Result : null,  $module->handleError( \eZError::KERNEL_ACCESS_DENIED, 'kernel' ) );
         }
@@ -100,6 +100,9 @@ class LayoutEdit extends \Exponential\Runnable\ModuleView
 
         if ( !$layout )
             return $this->viewResult( isset( $Result ) ? $Result : null,  $module->handleError( \eZError::KERNEL_NOT_FOUND, 'kernel' ) );
+        // zones, blocks and publishing are changed in the layout's main language
+        if ( !\expLayoutsLanguageAccess::canEditLayout( 'explayouts', $layout ) )
+            return $this->viewResult( isset( $Result ) ? $Result : null,  $module->handleError( \eZError::KERNEL_ACCESS_DENIED, 'kernel' ) );
 
         $message = '';
         $error = '';
