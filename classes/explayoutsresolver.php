@@ -591,6 +591,10 @@ class expLayoutsResolver
         self::$resolvedChecked = array();
         self::$adminMemo = array();
         self::bumpAdminGeneration();
+        // the GraphQL API keeps the layout of a page (layout(urlAlias:)) in its response cache: a rule or layout change
+        // must reach the front ends that read it there (a publish of content or of a layout expires it already)
+        if ( class_exists( 'expGraphQLResponseCache' ) && method_exists( 'expGraphQLResponseCache', 'expireIfAvailable' ) )
+            expGraphQLResponseCache::expireIfAvailable();
 
         $dir = self::cacheDir();
         if ( !is_dir( $dir ) )
