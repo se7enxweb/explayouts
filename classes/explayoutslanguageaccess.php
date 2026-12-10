@@ -58,6 +58,19 @@ class expLayoutsLanguageAccess
         return self::allows( $access, self::structureLanguageOf( $layout ) );
     }
 
+    /**
+     * Whether the user may change the layout row $layout itself (a block of it: its view type, parameters, collection):
+     * a change in the main language of that row. Unlike canEditLayout() a draft of a published layout does not count
+     * here, because a write that is addressed to this row never reaches the draft.
+     */
+    public static function canEditRow( string $module, $layout, $user = null ): bool
+    {
+        $access = self::editAccess( $module, $user );
+        if ( self::accessWord( $access ) !== 'limited' || !is_object( $layout ) )
+            return self::allows( $access, null );
+        return self::allows( $access, (string)$layout->mainLanguageCode() );
+    }
+
     /** Whether the user has $module's edit policy at all, in any language. */
     public static function hasEditPolicy( string $module, $user = null ): bool
     {

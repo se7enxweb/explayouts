@@ -24,6 +24,7 @@
  *          content components exp_component_* (a layout with one failed on the missing template)
  *  VW-08 - an explayouts/edit policy limited by Language (expLayoutsLanguageAccess): structure (layout_edit,
  *          block_edit, layout_list) only in the layout's main language, rules only without the limitation
+ *  VW-10 - block_edit checks the main language of the row it writes, not that of the draft of its layout
  *  VW-09 - block_edit in another language than the layout's main one: the language switch lists the site's
  *          languages with their status, a translation is saved into translation rows only (never the block, its view
  *          type or its parameters), a text or a list of entries per translatable parameter, "Confirm" renews the stored
@@ -158,7 +159,8 @@ class expLayoutsLayout extends vwObject
     public static function create( $identifier ) { return new self( array( 'identifier' => $identifier, 'status' => 0, 'layout_type' => '' ) ); }
     public function publish() { $this->values['status'] = 2; vwLog::$writes[] = 'publish'; }
     public function mainLanguageCode() { return (string)$this->attribute( 'main_language_code' ); }
-    public static function fetchByIdentifier( $identifier, $status = 2 ) { return false; }
+    public static $byIdentifier = array();
+    public static function fetchByIdentifier( $identifier, $status = 2 ) { return isset( self::$byIdentifier[$identifier . '|' . $status] ) ? self::$byIdentifier[$identifier . '|' . $status] : false; }
 }
 class expLayoutsZone extends vwObject
 {
@@ -386,6 +388,25 @@ try
     eZUser::$edit = array( 'accessWord' => 'no' );
     $denied = $run( $ns . 'LayoutList', array(), array( 'DeleteLayout' => 1, 'DeleteLayoutID' => 3 ) );
     vwCheck( $denied === array( 'error' => eZError::KERNEL_ACCESS_DENIED ) && vwLog::$writes === array(), 'VW-08 layout_list deletes nothing without the edit policy' );
+    eZUser::$edit = array( 'accessWord' => 'yes' );
+
+    // VW-10: the published layout is German, its draft English; a right limited to English reaches the draft, not
+    // the published row that block_edit writes
+    eZUser::$edit = array( 'accessWord' => 'limited', 'policies' => array( 'p1' => array( 'Language' => array( 'eng-GB' ) ) ) );
+    $published = new expLayoutsLayout( array( 'id' => 4, 'identifier' => 'l4', 'status' => 2, 'layout_type' => 'layout_1', 'main_language_code' => 'ger-DE' ) );
+    $draft = new expLayoutsLayout( array( 'id' => 5, 'identifier' => 'l4', 'status' => 1, 'layout_type' => 'layout_1', 'main_language_code' => 'eng-GB' ) );
+    expLayoutsLayout::$layouts = array( 4 => $published, 5 => $draft );
+    expLayoutsLayout::$byIdentifier = array( 'l4|1' => $draft );
+    expLayoutsBlock::$blocks = array(
+        8 => new expLayoutsBlock( array( 'id' => 8, 'layout_id' => 4, 'definition_identifier' => 'title', 'view_type' => 'title' ) ),
+        9 => new expLayoutsBlock( array( 'id' => 9, 'layout_id' => 5, 'definition_identifier' => 'title', 'view_type' => 'title' ) ),
+    );
+    $denied = $run( $ns . 'BlockEdit', array( 'BlockID' => 8 ), array( 'SaveBlock' => 1, 'Name' => 'B', 'ViewType' => 'title_big' ) );
+    vwCheck( $denied === array( 'error' => eZError::KERNEL_ACCESS_DENIED ) && expLayoutsBlock::$blocks[8]->attribute( 'view_type' ) === 'title',
+             'VW-10 block_edit refuses to write the block of a published layout in a language the right does not name, although its draft is in that language' );
+    $run( $ns . 'BlockEdit', array( 'BlockID' => 9 ), array( 'SaveBlock' => 1, 'Name' => 'B', 'ViewType' => 'title_big' ) );
+    vwCheck( expLayoutsBlock::$blocks[9]->attribute( 'view_type' ) === 'title_big', 'VW-10 block_edit writes the block of the draft for a right in its language' );
+    expLayoutsLayout::$byIdentifier = array();
     eZUser::$edit = array( 'accessWord' => 'yes' );
 
     // VW-09: layout 3 in German; block 5 (title) and block 6 (cards with a list parameter)

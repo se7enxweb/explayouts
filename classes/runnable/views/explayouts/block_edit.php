@@ -35,11 +35,12 @@ class BlockEdit extends \Exponential\Runnable\ModuleView
         $translating = $mainLanguage !== '' && $language !== '' && $language !== $mainLanguage;
         if ( $translating && ( !\expLayoutsBlockParameterTranslation::isValidLanguageCode( $language ) || !\eZContentLanguage::fetchByLocale( $language ) ) )
             return $this->viewResult( isset( $Result ) ? $Result : null,  $module->handleError( \eZError::KERNEL_NOT_FOUND, 'kernel' ) );
-        // the block's parameters are the main-language texts: a right limited by language needs the main language;
-        // a translation needs the right to its own language
+        // the block's parameters are the main-language texts of the row that is written, which is the row loaded here
+        // (not the draft of its layout): a right limited by language needs that language, and $translating and the
+        // check read it from the same place; a translation needs the right to its own language
         $allowed = $translating
             ? \expLayoutsLanguageAccess::canEdit( 'explayouts', $language )
-            : \expLayoutsLanguageAccess::canEditLayout( 'explayouts', $layout );
+            : \expLayoutsLanguageAccess::canEditRow( 'explayouts', $layout );
         if ( !$allowed )
             return $this->viewResult( isset( $Result ) ? $Result : null,  $module->handleError( \eZError::KERNEL_ACCESS_DENIED, 'kernel' ) );
 
@@ -259,7 +260,7 @@ class BlockEdit extends \Exponential\Runnable\ModuleView
                     'is_main' => $isMain,
                     'is_current' => $translating ? $locale === $language : $isMain,
                     'status' => $status === null ? null : $status['status'],
-                    'editable' => $isMain ? \expLayoutsLanguageAccess::canEditLayout( 'explayouts', $layout ) : \expLayoutsLanguageAccess::canEdit( 'explayouts', $locale ),
+                    'editable' => $isMain ? \expLayoutsLanguageAccess::canEditRow( 'explayouts', $layout ) : \expLayoutsLanguageAccess::canEdit( 'explayouts', $locale ),
                     'url' => 'explayouts/block_edit/' . $blockId . ( $isMain ? '' : '/(language)/' . $locale ),
                 );
             }
