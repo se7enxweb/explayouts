@@ -6,7 +6,7 @@ General description
 
 Exponential Layouts (`explayouts`) is a visual page builder for Exponential 6 / Exponential Legacy. It is the main integration extension of the Exponential Layouts suite: it owns the `explayouts_*` database tables, renders layouts, zones and blocks on the frontend, resolves which layout applies to a request via mapping rules, and adds a "Layouts" tab to the admin content view.
 
-It is an Exponential Legacy port inspired by the `netgen/layouts-ibexa` package. Instead of Symfony services and Doctrine, it uses `eZPersistentObject` value classes, INI-driven block/layout type definitions (`explayouts.ini`) and legacy module views.
+It is an Exponential Legacy page builder. Instead of Symfony services and Doctrine, it uses `eZPersistentObject` value classes, INI-driven block/layout type definitions (`explayouts.ini`) and legacy module views.
 
 This extension provides the following capabilities:
 
@@ -42,6 +42,57 @@ The following features are provided by the Exponential Layouts extension:
 - Frontend templates - `design/standard/templates/explayouts/` ships `layout.tpl`, `zone.tpl` and the per-type layout templates in `layouts/` (e.g. `2_column.tpl`), all overridable through the design cascade.
 - Customization layers - Every shipped INI setting can be overridden through the standard INI cascade, every template through the design override cascade, and new blocks/queries are added purely in your own extension via the handler interfaces (see [doc/USAGE.md](doc/USAGE.md)).
 - Admin colours and icons - The stylesheets the admin4 design loads (`design/admin/stylesheets/explayouts_admin.css`, `explayouts_template_editor.css`) take their colours from the administration's `--a4-*` tokens, with no bare colour outside `var()`. `explayouts_admin.css` gives every `var(--a4-…)` the token's light value from the Tailwind CSS 3.4 default palette as its fallback, so the page stays readable where the tokens are not loaded; `explayouts_template_editor.css` relies on the admin4 `components.css` being loaded first. Every action button in the admin4 templates (`design/admin4/templates/`) carries a Bootstrap Icons glyph from the local set (`<span class="a4-icon a4-bi-<name>" aria-hidden="true"></span>` before the label; for example `plus-lg` for new, `pencil` for edit, `trash` for delete, `eye` for preview). Move up/down buttons use `arrow-up` and `arrow-down`. `tests/Admin4PaletteTest.php` (file-only, run by path: `php vendor/bin/phpunit --no-coverage extension/explayouts/tests/Admin4PaletteTest.php`) keeps the colour rule, with the palette copy in `tests/fixtures/tailwind-palette.json`.
+
+Services
+--------
+
+The `layouts` domain of `expservices` (`expLayoutsServices`) lets a caller with the right to edit layouts read and build
+layouts through the remote services route (`ezjscore/call/explayouts::<method>`), with the rights of the calling user. Eight services:
+
+- Reads: `types` (layout types with their zones), `blockDefinitions` (enabled block definitions with parameters,
+  translatable parameters and view types), `layout( id )` (a layout, published or draft, with zones, blocks,
+  translations, collections, rules and translation status), `translationStatus( id )`.
+- Writes: `createDraftFromPlan` (POST `plan`, `refs`), `updateDraft( id )` (POST `patch`), `createDraftOf( id )`
+  (returns the existing draft of a published layout) and `attachToNode( id, node )` (a rule that stays inactive until the
+  layout is published).
+
+A page plan is a JSON document: `{ "plan": 1, "name", "layout_type", "main_language", "zones": { "<zone>": [ block ] } }`.
+A block has `definition`, `view_type`, `parameters { name: value }`, `translations { language: { name: value } }` and
+optionally `collection { type: manual|query, items: [ { "object": <object id | "item:<n>"> } ], query }`. A
+reference `item:<n>` is resolved through the `refs` map the caller passes. The plan is validated as a whole
+(`expLayoutsPlanValidator`) before anything is written: definitions, view types, zone names, parameter names,
+translatable-only translations and the languages of the site.
+
+Settings in `explayouts.ini`, section `[ServiceSettings]`:
+
+- `PublishWithContent` (`enabled`/`disabled`) - whether a layout draft attached to a page is published together with
+  that page, when the page's node is visible, and when a hidden page, or a node above it, is shown. `disabled`: the
+  editor publishes the layout.
+- `MaxBlocksPerPlan` - the most blocks one page plan may hold in all its zones.
+
+Exposure through the MCP server (`expmcp`): the services become tools named `exp_svc_layouts_<method in snake case>`
+(for example `exp_svc_layouts_create_draft_from_plan`). In the site settings of `expmcp.ini`:
+
+    [Services]
+    Enabled=true
+    AllowedReadDomains[]=layouts
+    # Write tools: only with the write gate open and only the services listed here.
+    AllowedWriteServices[]=layouts::createDraftFromPlan
+    AllowedWriteServices[]=layouts::updateDraft
+    AllowedWriteServices[]=layouts::createDraftOf
+    AllowedWriteServices[]=layouts::attachToNode
+
+    [Security]
+    AllowWrite=true
+
+The plan format, the images of blocks (`image_node`), attaching a layout to a page and publishing it with the page, and
+the kernel event `content/hide` are described in [doc/page-plans.md](doc/page-plans.md).
+
+Without `[Security] AllowWrite=true` (or the `--allow-write` flag) a client sees the four read tools and none of the
+write tools; with the gate open and `AllowedWriteServices[]` empty the write tools are not offered either. The tool
+list of the administration shows the reason ("write gate closed", "not in [Services] AllowedWriteServices[]"). Read
+tools run as `[Services] ServiceUserLogin`, write tools as `[Security] WriteUserLogin`; both users need the rights to
+read, respectively edit, layouts.
 
 Version
 -------
@@ -206,12 +257,53 @@ vendor/bin/phpunit --no-configuration --bootstrap vendor/autoload.php extension/
 The other scripts in `tests/` (`explayouts*test.php`) need an installation and run through the kernel, e.g.
 `php bin/php/ezexec.php extension/explayouts/tests/explayoutsresolvercachetest.php`.
 
+Translations
+------------
+
+Block parameter translations (`explayouts_block_parameter_translation`) belong to a block id, so they follow the block: copying a block, creating a draft, copying a layout or publishing copies the rows with it, and removing a block (`expLayoutsBlock::remove()`) removes them. A layout stores its main language in `main_language_code`; the block parameter value stays the main-language text. `expLayoutsPublishHooks::addListener()` registers a callable that is called once with the published layout after every publish.
+
+Translatable parameters
+-----------------------
+
+A block definition lists the text parameters an editor can translate per language in `TranslatableParameters[]` (`settings/explayouts.ini.append.php`); `expLayoutsBlockHandlerFactory::getBlockInfo()` returns them as `translatable_parameters` (an empty list when the definition declares none, which keeps the block single-language). Every listed parameter is also a `ContentParameters[]` entry; a text field of the entries of a list parameter is written `<parameter>.<field>`. Addresses, paths, identifiers, numbers and switches are never listed. The `html` content is listed because it is the visible text of that block, and the legacy `label` of the button because it is shown when `text` is empty. `block_name` of the template block names a template, and the `content` of the `exp_component_*` blocks is a reference to a component object, so neither is listed.
+
+| Block | Translatable parameters |
+|-------|-------------------------|
+| `text`, `html`, `rich_text`, `markdown` | `content` |
+| `title` | `title` |
+| `image` | `alt` |
+| `button` | `text`, `label` |
+| `card` | `title`, `content`, `link_label` |
+| `accordion`, `tabs` | `items.title`, `items.content` |
+| `quote` | `quote`, `author`, `source` |
+| `alert` | `message` |
+| `video` | `caption` |
+| `badge`, `progress` | `label` |
+| `hero`, `about`, `lead` | `title`, `content`, `image_alt`, `link_text` |
+| `features` | `title`, `content`, `items.title`, `items.text`, `image_alt`, `link_text` |
+
+Languages and upgrade
+---------------------
+
+- Main language - `explayouts_layout.main_language_code` names the language of the stored block parameter values. A new layout gets the top priority content language of the site; a copy keeps the language of its source. `expLayoutsMainLanguageChange::change( $layout, $languageCode )` changes it by swapping values: the main text becomes the translation in the old language and the translation in the new language becomes the main text. It is refused, and writes nothing, while a translatable field with main text has no translation in the new language (`error` is `incomplete`, `missing` lists the blocks) or the language is not a content language of the site (`unknown_language`). An outdated translation does not block; its value is taken over as it is. There is no screen for it yet; it is a PHP API.
+- Translation status - `expLayoutsTranslationStatus` reports each translatable field per language as `complete`, `outdated` (the main text changed after the translation was written, recognised by the stored `source_hash`) or `missing`; `confirm()` keeps an outdated translation as current.
+- Classic block editor - `explayouts/block_edit/<id>/(language)/<code>` edits the translation of a block in another language (main text beside the field, "Confirm", "Save translation"); only translation rows are written.
+- Language limitation - the edit policies of `explayouts`, `explayouts_ui` and `explayouts_ui_api` accept the optional limitation `Language` (the content languages of the site, by locale). Without it a policy allows every language, as before. With it, a translation in a language needs a policy that names exactly that locale; a change that belongs to no single language (settings, rules, templates, imports, new layouts) needs a policy without the limitation, and a change of structure (blocks, zones, parameters, collections, publishing) counts as a change in the layout's main language. Several policies: one that allows the change is enough. `explayouts/rule_list` needs `read`, and deleting or copying a rule needs `explayouts/edit` without a Language limitation; `explayouts_ui/transfer_import` and `explayouts_ui/transfer_export` have no Language limitation. The decision lives in `expLayoutsLanguageAccess`.
+- Upgrading an existing installation - version 1.5.0 adds the table `explayouts_block_parameter_translation` and the column `explayouts_layout.main_language_code`. Run `php extension/explayouts/bin/php/upgrade.php -s <siteaccess> [--dry-run]` once per database before the new code serves requests (see INSTALL.md); it runs the `update/database/<database>/1.5/dbupdate-1.4.43-1.5.0.sql` file for the database in use, sets the main language of layouts that have none and is safe to repeat (`expLayoutsSchemaUpgrade`). While it is pending, `expLayoutsSchemaUpgrade::isPending()` is true: layouts are not resolved or drawn, and the dashboard and setup views show a notice.
+- Transfer - the export of this extension is version 2 (`main_language` on the layout, `translations` on the block). Version 1 files are still read; the layout then gets the site's main language and no translations. Languages the site has no content language for are imported all the same and listed as `unknown_languages` in the import result. See `explayouts_core/doc/TRANSFER.md`.
+
+Rendering translations
+----------------------
+
+`expLayoutsRenderer` shows a block in the language of the current locale (`eZLocale::currentLocaleCode()`). For a layout shown in its main language the translation table is not read; otherwise the rows of that language are read once per layout and put over the block parameters before the block handler runs, so handlers and templates see the translated text. A translated list parameter (`items`) keeps its lines: the row `items.title` (and `items.text` or `items.content`, the second part of a line) holds a JSON list of the values of the non-empty lines in the order of the main text, and an empty or missing entry keeps the main text. Each prepared block carries `language` (the language the texts are shown in; the main language when nothing was translated) and `is_fallback` (main-language text stands in for at least one missing translation). `[TranslationSettings] MissingTranslation` in `explayouts.ini` is `fallback` (default) or `hide`; `hide` leaves out a block, and the blocks inside it, when a translatable parameter with a non-empty main value has no translation.
+
 Documentation
 -------------
 
 | Document | Description |
 |----------|-------------|
 | [INSTALL.md](INSTALL.md) | Step-by-step installation: activation, database schema, autoloads, shipped settings |
+| [doc/page-plans.md](doc/page-plans.md) | Page plans: the services, the plan format, images in blocks, attaching a layout to a page, publishing it with the page, the event `content/hide` |
 | [doc/USAGE.md](doc/USAGE.md) | PHP and template usage, fetch functions, handlers, CLI and the customization layers |
 | [doc/mail-layouts.md](doc/mail-layouts.md) | The layout group `mail`: mail layout types, the blocks offered for mail and their mail renderings |
 | [doc/FAQ.md](doc/FAQ.md) | Answers to the most common questions and problems |

@@ -36,6 +36,15 @@ class expLayoutsRenderer
     }
 
     /**
+     * Translation rows read while prepareLayout() runs, "layoutId:status" => array( main language, language,
+     * rows ), so that every layout costs one query; null outside prepareLayout(), where each block reads its own.
+     */
+    private static $translationCache = null;
+
+    /** The language prepareLayout() was asked to show, null for the current locale; only set while it runs */
+    private static $languageOverride = null;
+
+    /**
      * The layout with its zones and blocks, ready for design:explayouts/layout.tpl.
      *
      * With $withValues false the blocks carry their parameters but no values: the block handlers (collection
@@ -47,20 +56,33 @@ class expLayoutsRenderer
      * @param expLayoutsLayout $layout
      * @param int $status
      * @param bool $withValues
+     * @param string|null $languageCode shown instead of the current locale in the translation overlay
      * @return array|false
      */
-    static function prepareLayout( $layout, $status = 2, $withValues = true )
+    static function prepareLayout( $layout, $status = 2, $withValues = true, $languageCode = null )
     {
-        if ( !$layout instanceof expLayoutsLayout )
+        if ( !$layout instanceof expLayoutsLayout || expLayoutsSchemaUpgrade::isPending() )
             return false;
 
-        $zones = expLayoutsZone::fetchByLayout( $layout->attribute( 'id' ), $status );
-        $preparedZones = array();
-        $blockCount = 0;
-        foreach ( $zones as $zone )
+        $outerCache = self::$translationCache;
+        $outerLanguage = self::$languageOverride;
+        self::$translationCache = array();
+        self::$languageOverride = ( $languageCode !== null && $languageCode !== '' ) ? (string)$languageCode : null;
+        try
         {
-            $preparedZones[] = self::prepareZone( $zone, $status, $withValues );
+            $zones = expLayoutsZone::fetchByLayout( $layout->attribute( 'id' ), $status );
+            $preparedZones = array();
+            foreach ( $zones as $zone )
+            {
+                $preparedZones[] = self::prepareZone( $zone, $status, $withValues );
+            }
         }
+        finally
+        {
+            self::$translationCache = $outerCache;
+            self::$languageOverride = $outerLanguage;
+        }
+        $blockCount = 0;
 
         foreach ( $preparedZones as $preparedZone )
         {
@@ -141,16 +163,64 @@ class expLayoutsRenderer
         foreach ( $blocks as $block )
             $blockIds[] = (int)$block->attribute( 'id' );
         $parameters = expLayoutsBlockParameter::fetchValuesByBlocks( $blockIds );
+        $candidates = array();
+        $hiddenIds = array();
         foreach ( $blocks as $block )
         {
+            // A block without its translation is dropped with everything inside it
             $preparedBlock = self::prepareBlock( $block, $withValues, $parameters[(int)$block->attribute( 'id' )] );
             $preparedBlock['parent_id'] = (int)$block->attribute( 'parent_id' );
             $preparedBlock['placeholder'] = $block->attribute( 'placeholder' );
             $preparedBlock['children'] = array();
-            $preparedBlocks[] = $preparedBlock;
-            $blocksById[$preparedBlock['id']] = &$preparedBlocks[count( $preparedBlocks ) - 1];
+            $candidates[] = $preparedBlock;
         }
-        unset( $preparedBlock );
+
+        // A hidden two_columns block takes its column markers and their content along: those are siblings in
+        // sequence, grouped only by buildZoneItems().
+        $inHiddenGroup = false;
+        $markers = 0;
+        foreach ( $candidates as $candidate )
+        {
+            $identifier = $candidate['definition_identifier'];
+            if ( $identifier == 'two_columns' )
+            {
+                $inHiddenGroup = !empty( $candidate['hidden'] );
+                $markers = 0;
+            }
+            elseif ( $inHiddenGroup )
+            {
+                $hiddenIds[$candidate['id']] = true;
+                if ( $identifier == 'column' && ++$markers > 1 )
+                    $inHiddenGroup = false;
+            }
+        }
+        foreach ( $candidates as $candidate )
+        {
+            if ( !empty( $candidate['hidden'] ) )
+                $hiddenIds[$candidate['id']] = true;
+        }
+        // Hiding follows the parent chain whatever order the blocks come in
+        do
+        {
+            $grew = false;
+            foreach ( $candidates as $candidate )
+            {
+                if ( !isset( $hiddenIds[$candidate['id']] ) && $candidate['parent_id'] > 0 && isset( $hiddenIds[$candidate['parent_id']] ) )
+                {
+                    $hiddenIds[$candidate['id']] = true;
+                    $grew = true;
+                }
+            }
+        } while ( $grew );
+
+        foreach ( $candidates as $candidate )
+        {
+            if ( isset( $hiddenIds[$candidate['id']] ) )
+                continue;
+            $preparedBlocks[] = $candidate;
+            $blocksById[$candidate['id']] = &$preparedBlocks[count( $preparedBlocks ) - 1];
+        }
+        unset( $candidate );
 
         foreach ( $preparedBlocks as $key => $preparedBlock )
         {
@@ -275,6 +345,146 @@ class expLayoutsRenderer
     }
 
     /**
+     * The translation rows of the layout a block belongs to in the language shown, with the layout's main language.
+     * Empty when the layout is shown in its main language: the translation table is not read then.
+     *
+     * @return array array( main language, language shown, rows blockId => name => expLayoutsBlockParameterTranslation )
+     */
+    private static function translationsFor( $block )
+    {
+        $layoutId = (int)$block->attribute( 'layout_id' );
+        $status = (int)$block->attribute( 'status' );
+        $language = self::$languageOverride !== null ? self::$languageOverride : eZLocale::currentLocaleCode();
+        $key = $layoutId . ':' . $status . ':' . $language;
+        if ( self::$translationCache !== null && isset( self::$translationCache[$key] ) )
+            return self::$translationCache[$key];
+
+        $layout = expLayoutsLayout::fetch( $layoutId );
+        $main = $layout instanceof expLayoutsLayout ? $layout->mainLanguageCode() : '';
+        $rows = array();
+        if ( $main !== '' && $language !== '' && $language !== $main && !expLayoutsSchemaUpgrade::isPending() )
+            $rows = expLayoutsBlockParameterTranslation::fetchByLayout( $layoutId, $status, $language );
+
+        $result = array( $main, $language, $rows );
+        if ( self::$translationCache !== null )
+            self::$translationCache[$key] = $result;
+        return $result;
+    }
+
+    /** Whether MissingTranslation is "hide"; anything else is "fallback". */
+    private static function hidesMissingTranslations()
+    {
+        $ini = eZINI::instance( 'explayouts.ini' );
+        return $ini->hasVariable( 'TranslationSettings', 'MissingTranslation' )
+            && trim( (string)$ini->variable( 'TranslationSettings', 'MissingTranslation' ) ) === 'hide';
+    }
+
+    /**
+     * The "name" of a list parameter of "Title|Text" lines with the translated sub-fields put in. The translation
+     * of a sub-field is a JSON list of the values of the non-empty lines in the order of the main text; an entry
+     * that is missing or empty keeps the main text, and the number of lines never changes.
+     *
+     * @param string $raw main-language lines
+     * @param array $fields sub-field => list of translated values; the title is the first part of a line, "text" or
+     *        "content" the second
+     * @return string
+     */
+    private static function translateList( $raw, array $fields )
+    {
+        $lines = preg_split( '/(\r\n|\r|\n)/', $raw, -1, PREG_SPLIT_DELIM_CAPTURE );
+        $index = 0;
+        foreach ( $lines as $i => $line )
+        {
+            if ( $i % 2 === 1 || trim( $line ) === '' )
+                continue;
+            $parts = explode( '|', $line, 2 );
+            foreach ( $fields as $field => $values )
+            {
+                $part = $field === 'title' ? 0 : 1;
+                if ( !isset( $values[$index] ) || !is_string( $values[$index] ) || trim( $values[$index] ) === '' )
+                    continue;
+                if ( $part === 1 && count( $parts ) === 1 )
+                    $parts[1] = '';
+                // one line per item, one separator per line: a translation can neither add items nor shift cells
+                $clean = preg_replace( '/\r\n|\r|\n/', ' ', $values[$index] );
+                if ( $part === 0 )
+                    $clean = str_replace( '|', ' ', $clean );
+                $parts[$part] = $clean;
+            }
+            $lines[$i] = implode( '|', $parts );
+            $index++;
+        }
+        return implode( '', $lines );
+    }
+
+    /** Whether a non-empty line of a "Title|Text" list has the given sub-field ("title" is always there). */
+    private static function listHasPart( $raw, $field )
+    {
+        foreach ( preg_split( '/\r\n|\r|\n/', $raw ) as $line )
+        {
+            if ( trim( $line ) === '' )
+                continue;
+            if ( $field === 'title' )
+                return true;
+            $parts = explode( '|', $line, 2 );
+            if ( isset( $parts[1] ) && trim( $parts[1] ) !== '' )
+                return true;
+        }
+        return false;
+    }
+
+    /**
+     * Puts the translations of the language shown over the main-language parameters of a block.
+     *
+     * @return array array( parameters, language shown, whether main-language text stands in for a missing
+     *         translation, whether the block is to be hidden )
+     */
+    private static function overlayTranslations( $block, array $params )
+    {
+        list( $main, $language, $rows ) = self::translationsFor( $block );
+        if ( $main === '' || $language === '' || $language === $main )
+            return array( $params, $language !== '' ? $language : $main, false, false );
+
+        $info = expLayoutsBlockHandlerFactory::getBlockInfo( $block->attribute( 'definition_identifier' ) );
+        $translatable = is_array( $info ) ? $info['translatable_parameters'] : array();
+        $blockRows = isset( $rows[(int)$block->attribute( 'id' )] ) ? $rows[(int)$block->attribute( 'id' )] : array();
+
+        $missing = false;
+        $translated = false;
+        $lists = array();
+        foreach ( $translatable as $path )
+        {
+            $dot = strpos( $path, '.' );
+            $name = $dot === false ? $path : substr( $path, 0, $dot );
+            if ( !isset( $params[$name] ) || trim( (string)$params[$name] ) === '' )
+                continue;
+            if ( $dot !== false && !self::listHasPart( (string)$params[$name], substr( $path, $dot + 1 ) ) )
+                continue;
+            $row = isset( $blockRows[$path] ) ? $blockRows[$path] : null;
+            $value = $row ? (string)$row->attribute( 'value' ) : '';
+            if ( $value === '' )
+            {
+                $missing = true;
+                continue;
+            }
+            $translated = true;
+            if ( $dot === false )
+            {
+                $params[$name] = $value;
+                continue;
+            }
+            $values = json_decode( $value, true );
+            if ( is_array( $values ) )
+                $lists[$name][substr( $path, $dot + 1 )] = array_values( $values );
+        }
+        foreach ( $lists as $name => $fields )
+            $params[$name] = self::translateList( (string)$params[$name], $fields );
+
+        $hide = $missing && self::hidesMissingTranslations();
+        return array( $params, $translated ? $language : $main, $missing, $hide );
+    }
+
+    /**
      * @param expLayoutsBlock $block
      * @param bool $withValues false: no handler values and no link lookup (see prepareLayout())
      * @param array|null $params the block's parameters (name => value) when the caller read them already
@@ -291,6 +501,7 @@ class expLayoutsRenderer
                 $params[$param->attribute( 'name' )] = $param->attribute( 'value' );
             }
         }
+        list( $params, $language, $isFallback, $hidden ) = self::overlayTranslations( $block, $params );
 
         if ( $withValues && isset( $params['link'] ) )
         {
@@ -308,7 +519,16 @@ class expLayoutsRenderer
             'item_view_type' => $block->attribute( 'item_view_type' ),
             'name' => $block->attribute( 'name' ),
             'parameters' => $params,
+            // The language the texts are shown in, and whether main-language text stands in for a missing translation
+            'language' => $language,
+            'is_fallback' => $isFallback,
         );
+        if ( $hidden )
+        {
+            $blockArray['hidden'] = true;
+            $blockArray['values'] = array();
+            return $blockArray;
+        }
         $handler = $withValues ? expLayoutsBlockHandlerFactory::get( $blockArray['definition_identifier'] ) : null;
         if ( $handler )
         {

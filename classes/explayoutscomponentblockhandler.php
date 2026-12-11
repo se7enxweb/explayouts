@@ -35,6 +35,11 @@ class expLayoutsComponentBlockHandler implements expLayoutsBlockHandlerInterface
                 'type' => 'string',
                 'default' => '',
             ),
+            'image_node' => array(
+                'name' => 'Image (node ID)',
+                'type' => 'string',
+                'default' => '',
+            ),
             'image_alt' => array(
                 'name' => 'Image alt text',
                 'type' => 'string',
@@ -66,6 +71,14 @@ class expLayoutsComponentBlockHandler implements expLayoutsBlockHandlerInterface
     public function getValues( $block )
     {
         $params = is_array( $block ) && isset( $block['parameters'] ) ? $block['parameters'] : array();
+        // A node's image replaces image_url; its alternative text is used unless the block has its own.
+        $image = isset( $params['image_node'] ) ? expLayoutsImageNode::resolve( $params['image_node'] ) : null;
+        if ( $image !== null )
+        {
+            $params['image_url'] = $image['url'];
+            if ( !isset( $params['image_alt'] ) || trim( (string)$params['image_alt'] ) === '' )
+                $params['image_alt'] = $image['alt'];
+        }
         return array(
             'title' => isset( $params['title'] ) ? $params['title'] : '',
             // 1-6, or 0: the template's own heading

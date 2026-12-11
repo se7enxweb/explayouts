@@ -21,6 +21,9 @@ class expLayoutsManualQueryHandler implements expLayoutsQueryHandlerInterface
             $valueId = (int)$item->attribute( 'value_id' );
             if ( $valueId <= 0 )
                 continue;
+            // a pending item holds an object id (the object has no location yet), not a node id
+            if ( $item->attribute( 'value_type' ) === expLayoutsPlanValidator::PENDING )
+                continue;
 
             $node = eZContentObjectTreeNode::fetch( $valueId );
             if ( self::isShownNode( $node ) )

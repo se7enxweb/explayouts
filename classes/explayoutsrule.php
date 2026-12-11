@@ -9,6 +9,8 @@ class expLayoutsRule extends eZPersistentObject
                 "layout_id" => array( 'name' => 'LayoutID', 'datatype' => 'integer', 'default' => 0, 'required' => true ),
                 "priority" => array( 'name' => 'Priority', 'datatype' => 'integer', 'default' => 0, 'required' => false ),
                 "enabled" => array( 'name' => 'Enabled', 'datatype' => 'integer', 'default' => 1, 'required' => true ),
+                // identifier of the layout whose publication enables this rule; empty for a rule that waits for nothing
+                "activate_with_layout" => array( 'name' => 'ActivateWithLayout', 'datatype' => 'string', 'default' => '', 'required' => false ),
             ),
             "keys" => array( "id" ),
             "increment_key" => "id",

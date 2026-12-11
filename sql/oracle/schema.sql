@@ -14,6 +14,7 @@ CREATE TABLE explayouts_layout (
     identifier VARCHAR2(255),
     name VARCHAR2(255),
     layout_type VARCHAR2(255),
+    main_language_code VARCHAR2(20),
     shared NUMBER(11,0) DEFAULT 0 NOT NULL,
     status NUMBER(11,0) DEFAULT 1 NOT NULL,
     created NUMBER(11,0) DEFAULT 0 NOT NULL,
@@ -87,6 +88,26 @@ CREATE SEQUENCE se_explayouts_block_parameter START WITH 1 INCREMENT BY 1 NOCACH
 
 CREATE OR REPLACE TRIGGER explayouts_block_para_0b755_tr BEFORE INSERT ON explayouts_block_parameter FOR EACH ROW WHEN (new.id IS NULL) BEGIN SELECT se_explayouts_block_parameter.nextval INTO :new.id FROM dual; END;;
 
+-- Block parameter translations
+CREATE TABLE explayouts_block_parameter_translation (
+    id NUMBER(11,0) NOT NULL,
+    block_id NUMBER(11,0) NOT NULL,
+    name VARCHAR2(255),
+    language_code VARCHAR2(20),
+    value CLOB,
+    source_hash CHAR(40),
+    outdated NUMBER(11,0) DEFAULT 0 NOT NULL,
+    modified NUMBER(11,0) DEFAULT 0 NOT NULL,
+    CONSTRAINT explayouts_bp_translation_pk PRIMARY KEY (id),
+    CONSTRAINT explayouts_bp_translation_uk UNIQUE (block_id, name, language_code)
+);
+
+CREATE INDEX explayouts_bp_translation_idx_block ON explayouts_block_parameter_translation(block_id);
+
+CREATE SEQUENCE se_explayouts_block_parameter_ START WITH 1 INCREMENT BY 1 NOCACHE;
+
+CREATE OR REPLACE TRIGGER explayouts_block_para_4c5ae_tr BEFORE INSERT ON explayouts_block_parameter_translation FOR EACH ROW WHEN (new.id IS NULL) BEGIN SELECT se_explayouts_block_parameter_.nextval INTO :new.id FROM dual; END;;
+
 -- Collections
 CREATE TABLE explayouts_collection (
     id NUMBER(11,0) NOT NULL,
@@ -144,6 +165,7 @@ CREATE TABLE explayouts_rule (
     layout_id NUMBER(11,0) NOT NULL,
     priority NUMBER(11,0) DEFAULT 0 NOT NULL,
     enabled NUMBER(11,0) DEFAULT 1 NOT NULL,
+    activate_with_layout VARCHAR2(255),
     CONSTRAINT explayouts_rule_pk PRIMARY KEY (id)
 );
 

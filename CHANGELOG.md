@@ -1,5 +1,47 @@
 # Changelog
 
+## 1.5.1 (2026-12-10)
+
+### Added
+
+- **Layout services.** The layouts domain is declared as services (`expservices`): the read services `types`,
+  `blockDefinitions`, `layout` and `translationStatus`, and the write services `createDraftFromPlan`, `updateDraft`,
+  `createDraftOf` and `attachToNode`. They only touch drafts, check the caller's edit right on every node a parameter
+  or query refers to, report every problem of a plan in one 422 answer, roll the writer back when a store fails and
+  are audited (`content.explayouts.service.<method>`). The plan validator is `expLayoutsPlanValidator`; documented in
+  `doc/page-plans.md`.
+- **Rules that activate on publish.** A mapping rule created by `attachToNode` is inactive and becomes active when its
+  layout is published; a layout attached to a hidden node is published when the node is shown (listener on the kernel
+  event `content/hide`). `[ServiceSettings] PublishWithContent=disabled` leaves the drafts alone.
+- **`image_node` parameter.** Image-carrying blocks take an optional `image_node`, resolved to the original alias URL
+  and the alt text of the image.
+- **Preview language.** The layout preview takes an optional `language` and renders the layout's own status;
+  `expLayoutsRenderer::prepareLayout()` takes the language as its fourth parameter.
+- **Database.** The column `explayouts_rule.activate_with_layout` is added to the 1.4.43 to 1.5.0 update files of all
+  four dialects; the schema upgrade is guarded and safe to repeat.
+
+## 1.5.0 (2026-12-10)
+
+### Added
+
+- **Language switch in the classic block editor.** `explayouts/block_edit/<id>/(language)/<code>` edits the translation of the block's translatable texts into a site language other than the layout's main language: the main text is shown beside each field (one entry per item for a list field such as `items.title`), "Confirm" keeps an outdated translation, and only translation rows are written. The switch lists the site languages with the status of each. The edit policy's Language limitation applies to the translation's language.
+- **Translations in the transfer formats.** The export of the layout list is version 2 (`main_language` on the layout,
+  `translations` on each block: language, parameter name, `value`, `source_hash`, `outdated`), and so are the layout
+  editor's export (`"version": 2`) and the layouts transfer file of `explayouts_core` (`format_version` 2). Every
+  importer still reads the older files: the layout then gets the site's main language and no translations. A language
+  the site has no content language for is imported all the same and listed in the import result
+  (`unknown_languages`; the editor's import answers it as `import_report`, the transfer service as a warning).
+  Overwriting or copying a layout from a version 1 file replaces its blocks, and with them their translations.
+- **Translatable parameters.** A block definition lists the text parameters that can be translated per language in `TranslatableParameters[]` (`items.title` for a field of a list parameter); the shipped definitions are annotated, `expLayoutsBlockHandlerFactory::getBlockInfo()` returns the list as `translatable_parameters`, and a definition without the list stays single-language.
+- **Missing translations.** `[TranslationSettings] MissingTranslation` in `explayouts.ini` is `fallback` (default: the main-language text stands in for a missing translation) or `hide` (a block whose translatable text has no translation in the siteaccess language, and the blocks inside it, are left out; a block with no main text is never hidden). Set it per siteaccess.
+- **Main language and language limitation.** A layout has a main language (`expLayoutsMainLanguageChange` swaps it with a translation language once every translatable field has a translation). The edit policies of `explayouts`, `explayouts_ui` and `explayouts_ui_api` take an optional `Language` limitation; `transfer_import` and `transfer_export` take none.
+- **Database schema for translated layouts.** The table `explayouts_block_parameter_translation` and the column
+  `explayouts_layout.main_language_code` are in the schema files of every supported database, in the MongoDB
+  description and in `share/db_schema.dba`. An existing installation runs
+  `php extension/explayouts/bin/php/upgrade.php -s <siteaccess> [--dry-run]` once per database, before the new code
+  serves requests (see INSTALL.md, "Upgrading the database schema"). Until then the layouts are not shown and the
+  setup and dashboard views say that the upgrade is pending, instead of failing on an unknown column.
+
 ## 1.4.56 (2026-12-02)
 
 - Updated: The admin templates and the stylesheet of explayouts use the admin4 palette tokens instead of fixed

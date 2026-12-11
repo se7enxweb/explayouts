@@ -80,6 +80,10 @@ class eZFile
         file_put_contents( $dir . '/' . $file, $data );
     }
 }
+class expLayoutsSchemaUpgrade
+{
+    public static function isPending() { return false; }
+}
 class expLayoutsLayoutType
 {
     const GROUP_SITE = 'site';

@@ -47,6 +47,30 @@ ALTER TABLE ONLY explayouts_block_parameter ADD CONSTRAINT explayouts_block_para
 
 
 
+CREATE SEQUENCE IF NOT EXISTS explayouts_block_parameter_translation_id_seq
+  START 1
+  INCREMENT 1
+  MAXVALUE 9223372036854775807
+  MINVALUE 1
+  CACHE 1;
+CREATE TABLE IF NOT EXISTS explayouts_block_parameter_translation (
+  block_id integer DEFAULT 0 NOT NULL,
+  id integer DEFAULT nextval('explayouts_block_parameter_translation_id_seq'::text) NOT NULL,
+  language_code character varying(20) DEFAULT ''::character varying NOT NULL,
+  modified integer DEFAULT 0 NOT NULL,
+  name character varying(255) DEFAULT ''::character varying NOT NULL,
+  outdated integer DEFAULT 0 NOT NULL,
+  source_hash character(40) DEFAULT '' NOT NULL,
+  value text
+);
+CREATE INDEX idx_block_parameter_translation_block ON explayouts_block_parameter_translation USING btree ( block_id );
+
+CREATE UNIQUE INDEX idx_block_parameter_translation_block_name_language ON explayouts_block_parameter_translation USING btree ( block_id, name, language_code );
+
+ALTER TABLE ONLY explayouts_block_parameter_translation ADD CONSTRAINT explayouts_block_parameter_translation_pkey PRIMARY KEY ( id );
+
+
+
 CREATE SEQUENCE IF NOT EXISTS explayouts_collection_id_seq
   START 1
   INCREMENT 1
@@ -116,6 +140,7 @@ CREATE TABLE IF NOT EXISTS explayouts_layout (
   id integer DEFAULT nextval('explayouts_layout_id_seq'::text) NOT NULL,
   identifier character varying(255) DEFAULT ''::character varying NOT NULL,
   layout_type character varying(255) DEFAULT ''::character varying NOT NULL,
+  main_language_code character varying(20) DEFAULT ''::character varying NOT NULL,
   modified integer DEFAULT 0 NOT NULL,
   name character varying(255) DEFAULT ''::character varying NOT NULL,
   shared integer DEFAULT 0 NOT NULL,
@@ -136,6 +161,7 @@ CREATE SEQUENCE IF NOT EXISTS explayouts_rule_id_seq
   MINVALUE 1
   CACHE 1;
 CREATE TABLE IF NOT EXISTS explayouts_rule (
+  activate_with_layout character varying(255) DEFAULT ''::character varying NOT NULL,
   enabled integer DEFAULT 1 NOT NULL,
   id integer DEFAULT nextval('explayouts_rule_id_seq'::text) NOT NULL,
   layout_id integer DEFAULT 0 NOT NULL,

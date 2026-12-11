@@ -28,6 +28,21 @@ CREATE TABLE explayouts_block_parameter (
 ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4;
 
 
+CREATE TABLE explayouts_block_parameter_translation (
+  block_id int(11) NOT NULL DEFAULT '0',
+  id int(11) NOT NULL AUTO_INCREMENT,
+  language_code varchar(20) NOT NULL DEFAULT '',
+  modified int(11) NOT NULL DEFAULT '0',
+  name varchar(255) NOT NULL DEFAULT '',
+  outdated int(11) NOT NULL DEFAULT '0',
+  source_hash char(40) NOT NULL DEFAULT '',
+  value text,
+  PRIMARY KEY ( id ),
+  KEY idx_block_parameter_translation_block ( block_id ),
+  UNIQUE KEY idx_block_parameter_translation_block_name_language ( block_id, name, language_code )
+) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4;
+
+
 CREATE TABLE explayouts_collection (
   block_id int(11) NOT NULL DEFAULT '0',
   collection_type varchar(255) NOT NULL DEFAULT 'manual',
@@ -67,6 +82,7 @@ CREATE TABLE explayouts_layout (
   id int(11) NOT NULL AUTO_INCREMENT,
   identifier varchar(255) NOT NULL DEFAULT '',
   layout_type varchar(255) NOT NULL DEFAULT '',
+  main_language_code varchar(20) NOT NULL DEFAULT '',
   modified int(11) NOT NULL DEFAULT '0',
   name varchar(255) NOT NULL DEFAULT '',
   shared int(11) NOT NULL DEFAULT '0',
@@ -78,6 +94,7 @@ CREATE TABLE explayouts_layout (
 
 
 CREATE TABLE explayouts_rule (
+  activate_with_layout varchar(255) NOT NULL DEFAULT '',
   enabled int(11) NOT NULL DEFAULT '1',
   id int(11) NOT NULL AUTO_INCREMENT,
   layout_id int(11) NOT NULL DEFAULT '0',

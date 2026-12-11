@@ -154,6 +154,11 @@ class expLayoutsResolver
 
     static function resolve( $path = false )
     {
+        // A database that has not been upgraded yet cannot be read through the layout definition: no layout
+        // rather than an SQL error on every page (nothing is cached for the answer).
+        if ( expLayoutsSchemaUpgrade::isPending() )
+            return false;
+
         $path = self::normalizedPath( $path );
 
         $siteAccessName = self::siteAccessName();
@@ -731,6 +736,9 @@ class expLayoutsResolver
      */
     static function resolveAdmin( $module = false, $view = false )
     {
+        if ( expLayoutsSchemaUpgrade::isPending() )
+            return false;
+
         if ( !self::adminLayoutsEnabled() || !self::isAdminSiteAccess() )
             return false;
 

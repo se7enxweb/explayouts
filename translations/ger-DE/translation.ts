@@ -4,6 +4,58 @@
 <context>
     <name>design/admin/explayouts/block_edit</name>
     <message>
+        <source>Translation saved.</source>
+        <translation>Übersetzung gespeichert.</translation>
+    </message>
+    <message>
+        <source>Translation confirmed.</source>
+        <translation>Übersetzung bestätigt.</translation>
+    </message>
+    <message>
+        <source>There is no translation to confirm.</source>
+        <translation>Es gibt keine Übersetzung zum Bestätigen.</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>Sprache</translation>
+    </message>
+    <message>
+        <source>Main language</source>
+        <translation>Hauptsprache</translation>
+    </message>
+    <message>
+        <source>Complete</source>
+        <translation>Vollständig</translation>
+    </message>
+    <message>
+        <source>Outdated</source>
+        <translation>Veraltet</translation>
+    </message>
+    <message>
+        <source>Missing</source>
+        <translation>Fehlt</translation>
+    </message>
+    <message>
+        <source>Only the translatable texts are shown. Blocks, view types and other settings are changed in the main language.</source>
+        <translation>Es werden nur die übersetzbaren Texte angezeigt. Blöcke, Ansichtstypen und übrige Einstellungen werden in der Hauptsprache geändert.</translation>
+    </message>
+    <message>
+        <source>This block has no translatable texts.</source>
+        <translation>Dieser Block hat keine übersetzbaren Texte.</translation>
+    </message>
+    <message>
+        <source>Main text</source>
+        <translation>Haupttext</translation>
+    </message>
+    <message>
+        <source>Confirm</source>
+        <translation>Bestätigen</translation>
+    </message>
+    <message>
+        <source>Save translation</source>
+        <translation>Übersetzung speichern</translation>
+    </message>
+    <message>
         <source>Edit block</source>
         <translation>Block bearbeiten</translation>
     </message>
@@ -1297,6 +1349,13 @@
     <message>
         <source>%current of %total</source>
         <translation>%current von %total</translation>
+    </message>
+</context>
+<context>
+    <name>explayouts/schema</name>
+    <message>
+        <source>The database of the layouts has the schema of an earlier version. Run "php extension/explayouts/bin/php/upgrade.php -s &lt;siteaccess&gt; --dry-run" and then without --dry-run once for each database. Layouts are not shown on the site until then.</source>
+        <translation>Die Datenbank der Layouts hat das Schema einer früheren Version. Führen Sie für jede Datenbank einmal „php extension/explayouts/bin/php/upgrade.php -s &lt;siteaccess&gt; --dry-run“ und danach ohne --dry-run aus. Bis dahin werden Layouts auf der Website nicht angezeigt.</translation>
     </message>
 </context>
 </TS>

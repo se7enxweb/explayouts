@@ -5,6 +5,8 @@
 <h1 class="context-title">{'Exponential Layouts Dashboard'|i18n( 'design/admin/explayouts/dashboard' )}</h1>
 </div></div>
 <div class="box-bc"><div class="box-ml"><div class="box-content">
+{if $schema_upgrade_notice}<div class="a4-notice is-warn" role="alert">{$schema_upgrade_notice|wash}</div>{/if}
+
 <div class="a4-toolbar">
     <div class="a4-actions">
         <a class="a4-btn" href={'explayouts/layout_list'|ezurl}>{'Layouts'|i18n( 'design/admin/explayouts/dashboard' )}</a>
