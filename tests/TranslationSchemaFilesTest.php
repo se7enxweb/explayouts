@@ -118,6 +118,32 @@ class TranslationSchemaFilesTest extends TestCase
         $this->assertTrue( $unique, 'unique index on block_id, name, language_code' );
     }
 
+    /**
+     * Every explayouts table of share/db_schema.dba is a collection of the MongoDB description, and the uuid index
+     * belongs to the blocks, whose column it is (it was on the zones, which have no uuid).
+     */
+    public function testMongoDescriptionCoversEveryTable(): void
+    {
+        $schema = ( static function ( string $file )
+        {
+            include $file;
+            return $schema;
+        } )( self::root() . '/share/db_schema.dba' );
+        $data = json_decode( self::read( 'sql/mongodb/schema.json' ), true );
+        $collections = array();
+        foreach ( $data['collections'] as $collection )
+            $collections[$collection['name']] = $collection;
+        foreach ( array_keys( $schema ) as $table )
+            if ( strpos( $table, 'explayouts_' ) === 0 )
+                $this->assertArrayHasKey( $table, $collections, "collection $table" );
+        $uuidOn = array();
+        foreach ( $collections as $name => $collection )
+            foreach ( $collection['indexes'] as $index )
+                if ( array_keys( $index['keys'] ) === array( 'uuid' ) )
+                    $uuidOn[] = $name;
+        $this->assertSame( array( 'explayouts_block' ), $uuidOn );
+    }
+
     public function testDbaMatchesMysql(): void
     {
         $schema = ( static function ( string $file )
