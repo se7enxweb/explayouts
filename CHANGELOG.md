@@ -12,6 +12,10 @@
   Run the database update before or after deploying this version: until the column is there, `expLayoutsBlock`
   neither reads nor writes it (`hasUuidColumn()`, read from the database schema and kept five minutes per process),
   blocks have no uuid, and the backfill says it waits for the column.
+- Updated: A resolver cache miss reads the targets and conditions of all enabled rules in two queries
+  (`expLayoutsRule::preloadRelations()`) instead of one query per rule for its targets and two for its conditions:
+  three queries instead of about 70 for a site with 24 rules. Rule objects fetched elsewhere (the editor, the
+  administration) still read theirs on every call. Test without the kernel: `tests/explayoutsrulepreloadtest.php`.
 
 ## 1.4.56 (2026-12-02)
 

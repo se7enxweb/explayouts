@@ -183,6 +183,7 @@ class expLayoutsResolver
         }
 
         $rules = expLayoutsRule::fetchEnabled();
+        self::preloadRuleRelations( $rules );
         // The cache is keyed by path and siteaccess. Once a rule with a condition on the query string has been looked
         // at, the answer depends on more than that, whether the rule matched or not (a request without ?preview would
         // otherwise fix the answer for the requests with it), and nothing is cached. A condition on the clock changes
@@ -239,6 +240,18 @@ class expLayoutsResolver
             self::writeCache( $path, $siteAccessName, 0, 0, $changes );
         self::remember( $path, $siteAccessName, 'none', 0, 0 );
         return false;
+    }
+
+    /**
+     * Reads the targets and conditions of the rules about to be looked at in two queries instead of about three per
+     * rule (expLayoutsRule::preloadRelations()). A rule class without it reads them rule by rule as before.
+     *
+     * @param array $rules
+     */
+    private static function preloadRuleRelations( $rules )
+    {
+        if ( is_array( $rules ) && $rules && method_exists( 'expLayoutsRule', 'preloadRelations' ) )
+            expLayoutsRule::preloadRelations( $rules );
     }
 
     /**
@@ -770,7 +783,9 @@ class expLayoutsResolver
         // as for the site: once a rule with a condition on the query string or the clock was looked at, the answer
         // is not one for the module and view alone and is not written to the cache
         $requestDependent = false;
-        foreach ( expLayoutsRule::fetchEnabled() as $rule )
+        $rules = expLayoutsRule::fetchEnabled();
+        self::preloadRuleRelations( $rules );
+        foreach ( $rules as $rule )
         {
             $layout = expLayoutsLayout::fetch( $rule->attribute( 'layout_id' ) );
             if ( !$layout || (int)$layout->attribute( 'status' ) !== 2

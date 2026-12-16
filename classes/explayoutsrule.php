@@ -76,13 +76,79 @@ class expLayoutsRule extends eZPersistentObject
         return $highest + 10;
     }
 
+    /** Most rules preloadRelations() reads in one query; with more, every rule reads its own as before */
+    const PRELOAD_MAX_RULES = 500;
+
+    /** The targets and conditions preloadRelations() read for this object, or null: read them on every call */
+    private $preloadedTargets = null;
+    private $preloadedConditions = null;
+
+    /**
+     * Reads the targets and the conditions of all the given rules in two queries and keeps them on each rule object,
+     * so that targets() and conditions() answer without a query of their own.
+     *
+     * The resolver looks at every enabled rule on a cache miss, and asked each rule for its conditions twice and for
+     * its targets once: about three queries per rule (24 rules, about 70 queries) for one page. Only the objects passed
+     * here keep what was read, and only for their own lifetime: fetchEnabled() returns new objects for every
+     * resolution, so an edit of a rule is seen by the next one. A rule object fetched otherwise (the editor, the admin)
+     * still reads its targets and conditions on every call. When a query fails, the rules read their own as before.
+     *
+     * @param expLayoutsRule[] $rules
+     * @return bool whether the targets and conditions were preloaded
+     */
+    static function preloadRelations( $rules )
+    {
+        $byId = array();
+        foreach ( (array)$rules as $rule )
+        {
+            if ( $rule instanceof expLayoutsRule )
+                $byId[(int)$rule->attribute( 'id' )][] = $rule;
+        }
+        if ( !$byId || count( $byId ) > self::PRELOAD_MAX_RULES )
+            return false;
+
+        $condition = array( 'rule_id' => array( array_keys( $byId ) ) );
+        $sort = array( 'id' => 'asc' );
+        $targets = eZPersistentObject::fetchObjectList( expLayoutsRuleTarget::definition(), null, $condition, $sort, null, true );
+        $conditions = eZPersistentObject::fetchObjectList( expLayoutsRuleCondition::definition(), null, $condition, $sort, null, true );
+        if ( !is_array( $targets ) || !is_array( $conditions ) )
+            return false;
+
+        $targetsByRule = $conditionsByRule = array_fill_keys( array_keys( $byId ), array() );
+        foreach ( $targets as $target )
+        {
+            $ruleId = (int)$target->attribute( 'rule_id' );
+            if ( isset( $targetsByRule[$ruleId] ) )
+                $targetsByRule[$ruleId][] = $target;
+        }
+        foreach ( $conditions as $ruleCondition )
+        {
+            $ruleId = (int)$ruleCondition->attribute( 'rule_id' );
+            if ( isset( $conditionsByRule[$ruleId] ) )
+                $conditionsByRule[$ruleId][] = $ruleCondition;
+        }
+        foreach ( $byId as $ruleId => $sameRules )
+        {
+            foreach ( $sameRules as $rule )
+            {
+                $rule->preloadedTargets = $targetsByRule[$ruleId];
+                $rule->preloadedConditions = $conditionsByRule[$ruleId];
+            }
+        }
+        return true;
+    }
+
     function targets()
     {
+        if ( $this->preloadedTargets !== null )
+            return $this->preloadedTargets;
         return expLayoutsRuleTarget::fetchByRule( $this->attribute( 'id' ) );
     }
 
     function conditions()
     {
+        if ( $this->preloadedConditions !== null )
+            return $this->preloadedConditions;
         return expLayoutsRuleCondition::fetchByRule( $this->attribute( 'id' ) );
     }
 }
