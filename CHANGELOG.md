@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.5.2 (2026-12-16)
+
+### Updated
+
+- **MongoDB description.** `sql/mongodb/schema.json` put the block uuid index of 1.4.58 on `explayouts_zone`, which has
+  no uuid; it is now on `explayouts_block`, and `explayouts_share` is described with its layout index and its unique
+  token index, as in `share/db_schema.dba` and the SQL schema of every engine.
+- **New installations with the media site.** The site package's schema (sevenx_themes_media 1.5.106) creates the
+  explayouts tables before this extension's schema runs, and an installer leaves tables that exist alone. Until
+  sevenx_themes_media 1.5.106 those tables lacked the 1.5 columns (`explayouts_layout.main_language_code`,
+  `explayouts_rule.activate_with_layout`, `explayouts_block.uuid` and its index) and the tables
+  `explayouts_block_parameter_translation` and `explayouts_share`, so a fresh installation on any engine stopped on
+  an unknown column at the first layout it loaded. Install sevenx_themes_media 1.5.106 or later with this version.
+  An installation made with the older pair gets the columns from the update files, which are unchanged:
+  `update/database/<engine>/1.5/dbupdate-1.4.43-1.5.0.sql` and `update/database/<engine>/1.4/dbupdate-1.4.57-1.4.58.sql`.
+- Version 1.5.2 in `ezinfo.php` and `extension.xml`.
+
 ## 1.5.1 (2026-12-15)
 
 ### Added
