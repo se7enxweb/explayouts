@@ -39,13 +39,15 @@ class expLayoutsGalleryBlockHandler implements expLayoutsBlockHandlerInterface
                 'name' => 'Thumbnails per row/slide',
                 'type' => 'integer',
                 'default' => 6,
-                'view_type' => 'gallery,slider,thumb_gallery,grid_gallery,sushi_bar',
+                // grid_gallery_fixed_*: the fixed grids of the JAC starter (cjw_themes_jumper gallery/_fixed_grid.tpl)
+                // read both, as grid_gallery does
+                'view_type' => 'gallery,slider,thumb_gallery,grid_gallery,sushi_bar,grid_gallery_fixed_height,grid_gallery_fixed_width',
             ),
             'enable_lightbox' => array(
                 'name' => 'Enable lightbox',
                 'type' => 'checkbox',
                 'default' => '',
-                'view_type' => 'gallery,slider,thumb_gallery,grid_gallery,sushi_bar',
+                'view_type' => 'gallery,slider,thumb_gallery,grid_gallery,sushi_bar,grid_gallery_fixed_height,grid_gallery_fixed_width',
             ),
             // The design parameters of the reference's gallery block, each limited to the view types the reference
             // offers it for (valid_parameters in its block_definitions.yaml); the gallery view type of this port
