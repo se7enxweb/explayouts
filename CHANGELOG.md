@@ -21,7 +21,7 @@
   four dialects; the schema upgrade is guarded and safe to repeat.
 - `explayouts_block.uuid`, the identity of a block across the draft and the publish of its layout (the GraphQL
   API of Exponential 6.0.15 answers it as `LayoutBlock.uuid` and addresses a block of a draft by it). A new block gets a
-  UUID when it is stored; explayouts_core 1.0.16 keeps it when a draft is made and when it is published, and gives a
+  UUID when it is stored; explayouts_core 1.0.20 keeps it when a draft is made and when it is published, and gives a
   copied block or layout new ones. The schema of every engine carries the column and its index; an installation adds
   them with `update/database/<engine>/1.4/dbupdate-1.4.57-1.4.58.sql` and then runs
   `php bin/php/ezexec.php extension/explayouts/bin/php/backfill_block_uuids.php`, which gives the blocks of a draft the
@@ -29,9 +29,14 @@
   Run the database update before or after deploying this version: until the column is there, `expLayoutsBlock`
   neither reads nor writes it (`hasUuidColumn()`, read from the database schema and kept five minutes per process),
   blocks have no uuid, and the backfill says it waits for the column.
+- **Vertical whitespace "Mini".** "Use vertical whitespace" offers Mini before Small for On top and On bottom, in
+  the design parameters, the content blocks and the container blocks; a block prints `whitespace-top-mini` /
+  `whitespace-bottom-mini` (styled with 1rem by the media design 1.5.105 and the starter design of cjw_themes_jumper).
 
 ### Updated
 
+- The gallery block offers "Thumbnails per row/slide" and "Enable lightbox" also for the view types
+  `grid_gallery_fixed_height` and `grid_gallery_fixed_width`.
 - A resolver cache miss reads the targets and conditions of all enabled rules in two queries
   (`expLayoutsRule::preloadRelations()`) instead of one query per rule for its targets and two for its conditions:
   three queries instead of about 70 for a site with 24 rules. Rule objects fetched elsewhere (the editor, the

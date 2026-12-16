@@ -122,6 +122,11 @@ class eZFile
         file_put_contents( $dir . '/' . $file, $data );
     }
 }
+// explayouts 1.5.0: the resolver draws nothing while the database upgrade is pending; this test has an upgraded one.
+class expLayoutsSchemaUpgrade
+{
+    public static function isPending() { return false; }
+}
 class expLayoutsLayoutType
 {
     const GROUP_SITE = 'site';
