@@ -308,7 +308,7 @@ class BlockEdit extends \Exponential\Runnable\ModuleView
     {
         if ( strpos( $path, '.' ) === false )
             return is_scalar( $value ) ? (string)$value : null;
-        if ( !is_array( $value ) || !array_is_list( $value ) || count( $value ) !== $mainCount )
+        if ( !is_array( $value ) || array_values( $value ) !== $value || count( $value ) !== $mainCount )
             return null;
         foreach ( $value as $entry )
         {
