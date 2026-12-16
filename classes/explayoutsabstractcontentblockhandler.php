@@ -190,6 +190,7 @@ abstract class expLayoutsAbstractContentBlockHandler implements expLayoutsBlockH
                         'type' => 'select',
                         'options' => array(
                             'none' => 'None',
+                            'mini' => 'Mini',
                             'small' => 'Small',
                             'medium' => 'Medium',
                             'large' => 'Large',
@@ -201,6 +202,7 @@ abstract class expLayoutsAbstractContentBlockHandler implements expLayoutsBlockH
                         'type' => 'select',
                         'options' => array(
                             'none' => 'None',
+                            'mini' => 'Mini',
                             'small' => 'Small',
                             'medium' => 'Medium',
                             'large' => 'Large',

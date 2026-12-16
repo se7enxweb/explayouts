@@ -21,6 +21,7 @@ class expLayoutsStandardDesignParameters
                         'type' => 'select',
                         'options' => array(
                             'none' => 'None',
+                            'mini' => 'Mini',
                             'small' => 'Small',
                             'medium' => 'Medium',
                             'large' => 'Large',
@@ -32,6 +33,7 @@ class expLayoutsStandardDesignParameters
                         'type' => 'select',
                         'options' => array(
                             'none' => 'None',
+                            'mini' => 'Mini',
                             'small' => 'Small',
                             'medium' => 'Medium',
                             'large' => 'Large',
