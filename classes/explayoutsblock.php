@@ -1,7 +1,62 @@
 <?php
 class expLayoutsBlock extends eZPersistentObject
 {
+    /** @var bool|null the table has the column uuid (hasUuidColumn()) */
+    protected static $uuidColumn = null;
+
+    /** @var int when $uuidColumn was read */
+    protected static $uuidColumnAt = 0;
+
+    /**
+     * Whether explayouts_block has the column uuid (the database update 1.4.57 to 1.4.58). The code may be deployed
+     * before the update: without the column the class neither reads nor writes it, and a block has no uuid. Read from
+     * the schema of the database (no failing query, so never inside a transaction), kept for five minutes per process;
+     * an engine whose schema cannot be read is taken to have it.
+     *
+     * @return bool
+     */
+    static function hasUuidColumn()
+    {
+        if ( self::$uuidColumn !== null && time() - self::$uuidColumnAt < 300 )
+            return self::$uuidColumn;
+        self::$uuidColumn = true;
+        self::$uuidColumnAt = time();
+        try
+        {
+            $db = eZDB::instance();
+            $type = (string)$db->databaseName();
+            if ( $type !== 'mongo' && $type !== 'mongodb' && class_exists( 'eZDbSchema' ) )
+            {
+                $schema = eZDbSchema::instance( $db );
+                $tables = is_object( $schema ) ? $schema->schema( array( 'format' => 'generic', 'table_include' => array( 'explayouts_block' ) ) ) : null;
+                if ( is_array( $tables ) && isset( $tables['explayouts_block']['fields'] ) && is_array( $tables['explayouts_block']['fields'] ) )
+                    self::$uuidColumn = isset( $tables['explayouts_block']['fields']['uuid'] );
+            }
+        }
+        catch ( Throwable $e )
+        {
+            self::$uuidColumn = true;
+        }
+        return self::$uuidColumn;
+    }
+
+    /**
+     * Reads hasUuidColumn() again at its next call (after the database update, and in tests).
+     */
+    static function resetUuidColumn()
+    {
+        self::$uuidColumn = null;
+    }
+
     static function definition()
+    {
+        $definition = self::fullDefinition();
+        if ( !self::hasUuidColumn() )
+            unset( $definition['fields']['uuid'] );
+        return $definition;
+    }
+
+    protected static function fullDefinition()
     {
         return array(
             "fields" => array(
@@ -22,6 +77,10 @@ class expLayoutsBlock extends eZPersistentObject
                 "parent_id" => array( 'name' => 'ParentID', 'datatype' => 'integer', 'default' => 0, 'required' => false ),
                 "placeholder" => array( 'name' => 'Placeholder', 'datatype' => 'string', 'default' => '', 'required' => false ),
                 "status" => array( 'name' => 'Status', 'datatype' => 'integer', 'default' => 1, 'required' => true ),
+                // The identity of the block across its layout's draft and publish: createDraft() and publish() copy the
+                // rows of a layout under new ids and keep it, a copy of a block or a layout gets a new one. A UUID
+                // (RFC 4122, version 4); '' on rows stored before 1.4.58 until bin/php/backfill_block_uuids.php ran.
+                "uuid" => array( 'name' => 'UUID', 'datatype' => 'string', 'default' => '', 'required' => false ),
             ),
             "keys" => array( "id" ),
             "increment_key" => "id",
@@ -57,6 +116,127 @@ class expLayoutsBlock extends eZPersistentObject
             array( 'position' => 'asc', 'id' => 'asc' ), null, $asObject );
     }
 
+    /**
+     * The block of a layout row with a uuid, or null.
+     *
+     * @param int $layoutId the layout row (a draft or the published row)
+     * @param string $uuid
+     * @param int|null $status
+     * @return expLayoutsBlock|null
+     */
+    static function fetchByUuid( $layoutId, $uuid, $status = null )
+    {
+        if ( (string)$uuid === '' || !self::hasUuidColumn() )
+            return null;
+        $conditions = array( 'layout_id' => (int)$layoutId, 'uuid' => (string)$uuid );
+        if ( $status !== null )
+            $conditions['status'] = (int)$status;
+        $list = eZPersistentObject::fetchObjectList( self::definition(), null, $conditions, array( 'id' => 'asc' ), array( 'offset' => 0, 'length' => 1 ), true );
+        return $list ? $list[0] : null;
+    }
+
+    /**
+     * @return string a new UUID, version 4
+     */
+    static function newUuid()
+    {
+        $bytes = random_bytes( 16 );
+        $bytes[6] = chr( ( ord( $bytes[6] ) & 0x0f ) | 0x40 );
+        $bytes[8] = chr( ( ord( $bytes[8] ) & 0x3f ) | 0x80 );
+        return vsprintf( '%s%s-%s-%s-%s-%s%s%s', str_split( bin2hex( $bytes ), 4 ) );
+    }
+
+    /**
+     * Stores the block; a block without a uuid gets one first.
+     *
+     * @param array|null $fieldFilters
+     */
+    function store( $fieldFilters = null )
+    {
+        if ( $this->hasAttribute( 'uuid' ) && (string)$this->attribute( 'uuid' ) === '' )
+            $this->setAttribute( 'uuid', self::newUuid() );
+        return parent::store( $fieldFilters );
+    }
+
+    /**
+     * Gives every block without a uuid one (rows stored before 1.4.58). The blocks of a layout's draft take the uuid
+     * of the published block they match: the same zone, the same chain of container placeholders, positions and
+     * definitions from the zone down (a draft starts as a copy of the published layout). Blocks with a uuid keep it.
+     *
+     * @return int[] array( 'assigned' => blocks given a new uuid, 'matched' => draft blocks given a published one )
+     */
+    static function backfillUuids()
+    {
+        $counts = array( 'assigned' => 0, 'matched' => 0 );
+        self::resetUuidColumn();
+        if ( !self::hasUuidColumn() )
+            return $counts + array( 'missing' => true );
+        $byIdentifier = array();
+        foreach ( (array)expLayoutsLayout::fetchList( false ) as $layout )
+            $byIdentifier[(string)$layout->attribute( 'identifier' )][(int)$layout->attribute( 'status' )] = $layout;
+        foreach ( $byIdentifier as $rows )
+        {
+            // the published row (2) is read first, the draft (1) matched against it
+            $published = isset( $rows[2] ) ? self::blocksByKey( $rows[2] ) : array();
+            foreach ( $published as $block )
+            {
+                if ( (string)$block->attribute( 'uuid' ) === '' )
+                {
+                    $block->setAttribute( 'uuid', self::newUuid() );
+                    $block->store( array( 'uuid' ) );
+                    $counts['assigned']++;
+                }
+            }
+            foreach ( $rows as $status => $layout )
+            {
+                if ( $status === 2 )
+                    continue;
+                foreach ( self::blocksByKey( $layout ) as $key => $block )
+                {
+                    if ( (string)$block->attribute( 'uuid' ) !== '' )
+                        continue;
+                    $match = isset( $published[$key] ) ? (string)$published[$key]->attribute( 'uuid' ) : '';
+                    $block->setAttribute( 'uuid', $match !== '' ? $match : self::newUuid() );
+                    $block->store( array( 'uuid' ) );
+                    $counts[$match !== '' ? 'matched' : 'assigned']++;
+                }
+            }
+        }
+        return $counts;
+    }
+
+    /**
+     * @param expLayoutsLayout $layout
+     * @return expLayoutsBlock[] key => block: every block of a layout row by its zone and its chain from the zone down
+     */
+    protected static function blocksByKey( $layout )
+    {
+        $status = (int)$layout->attribute( 'status' );
+        $byKey = array();
+        $walk = function ( $blocks, $prefix ) use ( &$walk, &$byKey, $status ) {
+            foreach ( $blocks as $block )
+            {
+                $key = $prefix . '/' . (string)$block->attribute( 'placeholder' ) . ':' . (int)$block->attribute( 'position' ) . ':'
+                       . (string)$block->attribute( 'definition_identifier' );
+                for ( $n = 2; isset( $byKey[$key] ); $n++ )
+                    $key = preg_replace( '/#\d+$/', '', $key ) . '#' . $n;
+                $byKey[$key] = $block;
+                $walk( (array)self::fetchChildren( (int)$block->attribute( 'id' ), $status ), $key );
+            }
+        };
+        foreach ( (array)expLayoutsZone::fetchByLayout( (int)$layout->attribute( 'id' ), $status ) as $zone )
+        {
+            $top = array();
+            foreach ( (array)self::fetchByZone( (int)$zone->attribute( 'id' ), $status ) as $block )
+            {
+                if ( !(int)$block->attribute( 'parent_id' ) )
+                    $top[] = $block;
+            }
+            $walk( $top, (string)$zone->attribute( 'identifier' ) );
+        }
+        return $byKey;
+    }
+
     static function create( $zoneId, $layoutId, $definitionIdentifier, $name = '' )
     {
         $row = array(
@@ -68,6 +248,8 @@ class expLayoutsBlock extends eZPersistentObject
             'position' => 0,
             'view_type' => 'default',
         );
+        if ( self::hasUuidColumn() )
+            $row['uuid'] = self::newUuid();
         return new self( $row );
     }
 

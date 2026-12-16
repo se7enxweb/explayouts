@@ -8,11 +8,13 @@ CREATE TABLE explayouts_block (
   placeholder varchar(255) NOT NULL DEFAULT '',
   position int(11) NOT NULL DEFAULT '0',
   status int(11) NOT NULL DEFAULT '1',
+  uuid varchar(36) NOT NULL DEFAULT '',
   view_type varchar(255) NOT NULL DEFAULT '',
   zone_id int(11) NOT NULL DEFAULT '0',
   PRIMARY KEY ( id ),
   KEY idx_block_layout_status ( layout_id, status ),
   KEY idx_block_position ( position ),
+  KEY idx_block_uuid ( uuid ),
   KEY idx_block_zone_status ( zone_id, status )
 ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4;
 

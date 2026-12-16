@@ -60,12 +60,14 @@ CREATE TABLE explayouts_block (
     parent_id NUMBER(11,0) DEFAULT 0 NOT NULL,
     placeholder VARCHAR2(255),
     item_view_type CLOB,
+    uuid VARCHAR2(36),
     CONSTRAINT explayouts_block_pk PRIMARY KEY (id)
 );
 
 CREATE INDEX explayouts_block_idx_zone_status ON explayouts_block(zone_id, status);
 CREATE INDEX explayouts_block_idx_layout_status ON explayouts_block(layout_id, status);
 CREATE INDEX explayouts_block_idx_position ON explayouts_block(position);
+CREATE INDEX explayouts_block_idx_uuid ON explayouts_block(uuid);
 
 CREATE SEQUENCE se_explayouts_block START WITH 1 INCREMENT BY 1 NOCACHE;
 
