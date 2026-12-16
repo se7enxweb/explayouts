@@ -5,6 +5,8 @@
 -- translations of block parameters, and the column
 -- explayouts_layout.main_language_code, which names the language of the
 -- values in explayouts_block_parameter.
+-- Adds the column explayouts_rule.activate_with_layout, the identifier of
+-- the layout whose publication enables a waiting rule.
 --
 -- Run it with  php extension/explayouts/bin/php/upgrade.php -s <siteaccess>
 -- once per database. The script runs only the statements whose object is
@@ -36,3 +38,5 @@ CREATE UNIQUE INDEX idx_block_parameter_translation_block_name_language ON expla
 ALTER TABLE ONLY explayouts_block_parameter_translation ADD CONSTRAINT explayouts_block_parameter_translation_pkey PRIMARY KEY ( id );
 
 ALTER TABLE explayouts_layout ADD COLUMN main_language_code character varying(20) DEFAULT ''::character varying NOT NULL;
+
+ALTER TABLE explayouts_rule ADD COLUMN activate_with_layout character varying(255) DEFAULT ''::character varying NOT NULL;

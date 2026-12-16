@@ -1,8 +1,9 @@
 <?php
 /**
  * Brings the database of an existing explayouts installation to the current schema: the table for block parameter
- * translations and the main language column of a layout. The package keeps no schema version, so a statement of the
- * update file is pending when the object it creates is missing, and running the upgrade a second time changes nothing.
+ * translations, the main language column of a layout and the column of a rule that waits for a layout. The package
+ * keeps no schema version, so a statement of the update file is pending when the object it creates is missing, and
+ * running the upgrade a second time changes nothing.
  * bin/php/upgrade.php is the command line front end.
  *
  * @copyright Copyright CJW Network - Coolscreen.de, JAC Systeme GmbH, Webmanufaktur and Exponential Foundation. All rights reserved.
@@ -16,6 +17,8 @@ class expLayoutsSchemaUpgrade
     const TRANSLATION_TABLE = 'explayouts_block_parameter_translation';
     const LAYOUT_TABLE = 'explayouts_layout';
     const MAIN_LANGUAGE_COLUMN = 'main_language_code';
+    const RULE_TABLE = 'explayouts_rule';
+    const WAITING_COLUMN = 'activate_with_layout';
 
     /** @var bool|null answer of isPending() in this request */
     private static $pending = null;
@@ -110,9 +113,10 @@ class expLayoutsSchemaUpgrade
     }
 
     /**
-     * The statements of an update file that still have to run: one that names the main language column when that
-     * column is missing from explayouts_layout, and every other one when the translation table is missing. Both
-     * are looked at once, before anything runs.
+     * The statements of an update file that still have to run: one that names the waiting column when that column is
+     * missing from explayouts_rule, one that names the main language column when that column is missing from
+     * explayouts_layout, and every other one when the translation table is missing. All are looked at once, before
+     * anything runs.
      *
      * @param eZDBInterface $db
      * @param string $sql contents of the update file
@@ -122,11 +126,15 @@ class expLayoutsSchemaUpgrade
     {
         $tableMissing = !self::tableExists( $db, self::TRANSLATION_TABLE );
         $columnMissing = !self::columnExists( $db, self::LAYOUT_TABLE, self::MAIN_LANGUAGE_COLUMN );
+        $waitingMissing = !self::columnExists( $db, self::RULE_TABLE, self::WAITING_COLUMN );
 
         $pending = array();
         foreach ( expLayoutsInstall::ownStatements( $sql ) as $statement )
         {
-            $isPending = stripos( $statement, self::MAIN_LANGUAGE_COLUMN ) !== false ? $columnMissing : $tableMissing;
+            if ( stripos( $statement, self::WAITING_COLUMN ) !== false )
+                $isPending = $waitingMissing;
+            else
+                $isPending = stripos( $statement, self::MAIN_LANGUAGE_COLUMN ) !== false ? $columnMissing : $tableMissing;
             if ( $isPending )
                 $pending[] = $statement;
         }
@@ -135,8 +143,9 @@ class expLayoutsSchemaUpgrade
 
     /**
      * Whether the database still has the schema of an earlier version: explayouts_layout exists but has no main
-     * language column. Looked at once per request. A database without the table (nothing installed yet), a driver
-     * that has no columns (MongoDB) and a database that cannot be read are not pending.
+     * language column, or explayouts_rule has no waiting column. Looked at once per request. A database without the
+     * table (nothing installed yet), a driver that has no columns (MongoDB) and a database that cannot be read are not
+     * pending.
      *
      * @return bool
      */
@@ -155,7 +164,8 @@ class expLayoutsSchemaUpgrade
                 && in_array( self::dialect( $db->databaseName() ), array( 'mysql', 'postgresql', 'sqlite', 'oracle' ), true )
                 && self::tableExists( $db, self::LAYOUT_TABLE ) )
             {
-                self::$pending = !self::columnExists( $db, self::LAYOUT_TABLE, self::MAIN_LANGUAGE_COLUMN );
+                self::$pending = !self::columnExists( $db, self::LAYOUT_TABLE, self::MAIN_LANGUAGE_COLUMN )
+                    || ( self::tableExists( $db, self::RULE_TABLE ) && !self::columnExists( $db, self::RULE_TABLE, self::WAITING_COLUMN ) );
             }
         }
         catch ( Throwable $e )

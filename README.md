@@ -6,7 +6,7 @@ General description
 
 Exponential Layouts (`explayouts`) is a visual page builder for Exponential 6 / Exponential Legacy. It is the main integration extension of the Exponential Layouts suite: it owns the `explayouts_*` database tables, renders layouts, zones and blocks on the frontend, resolves which layout applies to a request via mapping rules, and adds a "Layouts" tab to the admin content view.
 
-It is an Exponential Legacy port inspired by the `netgen/layouts-ibexa` package. Instead of Symfony services and Doctrine, it uses `eZPersistentObject` value classes, INI-driven block/layout type definitions (`explayouts.ini`) and legacy module views.
+It is an Exponential Legacy page builder. Instead of Symfony services and Doctrine, it uses `eZPersistentObject` value classes, INI-driven block/layout type definitions (`explayouts.ini`) and legacy module views.
 
 This extension provides the following capabilities:
 
@@ -42,6 +42,57 @@ The following features are provided by the Exponential Layouts extension:
 - Frontend templates - `design/standard/templates/explayouts/` ships `layout.tpl`, `zone.tpl` and the per-type layout templates in `layouts/` (e.g. `2_column.tpl`), all overridable through the design cascade.
 - Customization layers - Every shipped INI setting can be overridden through the standard INI cascade, every template through the design override cascade, and new blocks/queries are added purely in your own extension via the handler interfaces (see [doc/USAGE.md](doc/USAGE.md)).
 - Admin colours and icons - The stylesheets the admin4 design loads (`design/admin/stylesheets/explayouts_admin.css`, `explayouts_template_editor.css`) take their colours from the administration's `--a4-*` tokens, with no bare colour outside `var()`. `explayouts_admin.css` gives every `var(--a4-…)` the token's light value from the Tailwind CSS 3.4 default palette as its fallback, so the page stays readable where the tokens are not loaded; `explayouts_template_editor.css` relies on the admin4 `components.css` being loaded first. Every action button in the admin4 templates (`design/admin4/templates/`) carries a Bootstrap Icons glyph from the local set (`<span class="a4-icon a4-bi-<name>" aria-hidden="true"></span>` before the label; for example `plus-lg` for new, `pencil` for edit, `trash` for delete, `eye` for preview). Move up/down buttons use `arrow-up` and `arrow-down`. `tests/Admin4PaletteTest.php` (file-only, run by path: `php vendor/bin/phpunit --no-coverage extension/explayouts/tests/Admin4PaletteTest.php`) keeps the colour rule, with the palette copy in `tests/fixtures/tailwind-palette.json`.
+
+Services
+--------
+
+The `layouts` domain of `expservices` (`expLayoutsServices`) lets a caller with the right to edit layouts read and build
+layouts through the remote services route (`ezjscore/call/explayouts::<method>`), with the rights of the calling user. Eight services:
+
+- Reads: `types` (layout types with their zones), `blockDefinitions` (enabled block definitions with parameters,
+  translatable parameters and view types), `layout( id )` (a layout, published or draft, with zones, blocks,
+  translations, collections, rules and translation status), `translationStatus( id )`.
+- Writes: `createDraftFromPlan` (POST `plan`, `refs`), `updateDraft( id )` (POST `patch`), `createDraftOf( id )`
+  (returns the existing draft of a published layout) and `attachToNode( id, node )` (a rule that stays inactive until the
+  layout is published).
+
+A page plan is a JSON document: `{ "plan": 1, "name", "layout_type", "main_language", "zones": { "<zone>": [ block ] } }`.
+A block has `definition`, `view_type`, `parameters { name: value }`, `translations { language: { name: value } }` and
+optionally `collection { type: manual|query, items: [ { "object": <object id | "item:<n>"> } ], query }`. A
+reference `item:<n>` is resolved through the `refs` map the caller passes. The plan is validated as a whole
+(`expLayoutsPlanValidator`) before anything is written: definitions, view types, zone names, parameter names,
+translatable-only translations and the languages of the site.
+
+Settings in `explayouts.ini`, section `[ServiceSettings]`:
+
+- `PublishWithContent` (`enabled`/`disabled`) - whether a layout draft attached to a page is published together with
+  that page, when the page's node is visible, and when a hidden page, or a node above it, is shown. `disabled`: the
+  editor publishes the layout.
+- `MaxBlocksPerPlan` - the most blocks one page plan may hold in all its zones.
+
+Exposure through the MCP server (`expmcp`): the services become tools named `exp_svc_layouts_<method in snake case>`
+(for example `exp_svc_layouts_create_draft_from_plan`). In the site settings of `expmcp.ini`:
+
+    [Services]
+    Enabled=true
+    AllowedReadDomains[]=layouts
+    # Write tools: only with the write gate open and only the services listed here.
+    AllowedWriteServices[]=layouts::createDraftFromPlan
+    AllowedWriteServices[]=layouts::updateDraft
+    AllowedWriteServices[]=layouts::createDraftOf
+    AllowedWriteServices[]=layouts::attachToNode
+
+    [Security]
+    AllowWrite=true
+
+The plan format, the images of blocks (`image_node`), attaching a layout to a page and publishing it with the page, and
+the kernel event `content/hide` are described in [doc/page-plans.md](doc/page-plans.md).
+
+Without `[Security] AllowWrite=true` (or the `--allow-write` flag) a client sees the four read tools and none of the
+write tools; with the gate open and `AllowedWriteServices[]` empty the write tools are not offered either. The tool
+list of the administration shows the reason ("write gate closed", "not in [Services] AllowedWriteServices[]"). Read
+tools run as `[Services] ServiceUserLogin`, write tools as `[Security] WriteUserLogin`; both users need the rights to
+read, respectively edit, layouts.
 
 Version
 -------
@@ -252,6 +303,7 @@ Documentation
 | Document | Description |
 |----------|-------------|
 | [INSTALL.md](INSTALL.md) | Step-by-step installation: activation, database schema, autoloads, shipped settings |
+| [doc/page-plans.md](doc/page-plans.md) | Page plans: the services, the plan format, images in blocks, attaching a layout to a page, publishing it with the page, the event `content/hide` |
 | [doc/USAGE.md](doc/USAGE.md) | PHP and template usage, fetch functions, handlers, CLI and the customization layers |
 | [doc/mail-layouts.md](doc/mail-layouts.md) | The layout group `mail`: mail layout types, the blocks offered for mail and their mail renderings |
 | [doc/FAQ.md](doc/FAQ.md) | Answers to the most common questions and problems |
