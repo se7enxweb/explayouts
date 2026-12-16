@@ -1,6 +1,7 @@
 <div class="context-block">
     <div class="box-header"><h1 class="context-title">{'Exponential Layouts Setup'|i18n( 'design/admin/explayouts/setup' )}</h1></div>
     <div class="box-ml">
+        {if $schema_upgrade_notice}<div class="message-warning">{$schema_upgrade_notice|wash}</div>{/if}
         {if $message}<div class="message-feedback">{$message|wash}</div>{/if}
         {if $error}<div class="message-error">{$error|wash}</div>{/if}
 

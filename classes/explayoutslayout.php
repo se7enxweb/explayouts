@@ -9,6 +9,7 @@ class expLayoutsLayout extends eZPersistentObject
                 "identifier" => array( 'name' => 'Identifier', 'datatype' => 'string', 'default' => '', 'required' => true ),
                 "name" => array( 'name' => 'Name', 'datatype' => 'string', 'default' => '', 'required' => false ),
                 "layout_type" => array( 'name' => 'LayoutType', 'datatype' => 'string', 'default' => '', 'required' => false ),
+                "main_language_code" => array( 'name' => 'MainLanguageCode', 'datatype' => 'string', 'default' => '', 'required' => false ),
                 "shared" => array( 'name' => 'Shared', 'datatype' => 'integer', 'default' => 0, 'required' => false ),
                 "status" => array( 'name' => 'Status', 'datatype' => 'integer', 'default' => 1, 'required' => true ),
                 "created" => array( 'name' => 'Created', 'datatype' => 'integer', 'default' => 0, 'required' => false ),
@@ -28,12 +29,31 @@ class expLayoutsLayout extends eZPersistentObject
             'identifier' => $identifier,
             'name' => $name,
             'layout_type' => $layoutType,
+            'main_language_code' => self::siteMainLanguageCode(),
             'shared' => 0,
             'status' => 1,
             'created' => time(),
             'modified' => time(),
         );
         return new self( $row );
+    }
+
+    /** The locale of the site's top priority content language, '' when there is none. */
+    static function siteMainLanguageCode(): string
+    {
+        $language = eZContentLanguage::topPriorityLanguage();
+        return $language ? (string)$language->attribute( 'locale' ) : '';
+    }
+
+    /** The stored main language, else the site default content language. */
+    function mainLanguageCode(): string
+    {
+        return $this->hasStoredMainLanguage() ? (string)$this->attribute( 'main_language_code' ) : self::siteMainLanguageCode();
+    }
+
+    function hasStoredMainLanguage(): bool
+    {
+        return (string)$this->attribute( 'main_language_code' ) !== '';
     }
 
     static function fetch( $id, $asObject = true )
@@ -128,5 +148,7 @@ class expLayoutsLayout extends eZPersistentObject
                 $block->store();
             }
         }
+
+        expLayoutsPublishHooks::published( $this );
     }
 }

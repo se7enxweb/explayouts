@@ -12,6 +12,59 @@
 {if $message}<div class="a4-notice is-ok" role="status">{$message|wash}</div>{/if}
 {if $error}<div class="a4-notice is-bad" role="alert">{$error|wash}</div>{/if}
 
+{if count( $languages )}
+<nav class="a4-row" aria-label="{'Language'|i18n( 'design/admin/explayouts/block_edit' )}">
+    {foreach $languages as $l}
+    {if or( $l.editable, $l.is_current )}<a class="a4-btn a4-btn-small{if $l.is_current} a4-btn-primary{/if}" href={$l.url|ezurl}{if $l.is_current} aria-current="true"{/if}>{else}<span class="a4-btn a4-btn-small" aria-disabled="true">{/if}{$l.language|wash}
+        {if $l.is_main}<span class="a4-badge is-info">{'Main language'|i18n( 'design/admin/explayouts/block_edit' )}</span>
+        {elseif eq( $l.status, 'complete' )}<span class="a4-badge is-ok">{'Complete'|i18n( 'design/admin/explayouts/block_edit' )}</span>
+        {elseif eq( $l.status, 'outdated' )}<span class="a4-badge is-warn">{'Outdated'|i18n( 'design/admin/explayouts/block_edit' )}</span>
+        {else}<span class="a4-badge is-bad">{'Missing'|i18n( 'design/admin/explayouts/block_edit' )}</span>{/if}
+    {if or( $l.editable, $l.is_current )}</a>{else}</span>{/if}
+    {/foreach}
+</nav>
+{/if}
+
+{if $translating}
+<form class="a4-form is-wide" method="post" action={$form_url|ezurl}>
+    <button type="submit" name="SaveTranslation" class="a4-sr-only" tabindex="-1" aria-hidden="true">{'Save translation'|i18n( 'design/admin/explayouts/block_edit' )}</button>
+    <p class="a4-muted">{'Only the translatable texts are shown. Blocks, view types and other settings are changed in the main language.'|i18n( 'design/admin/explayouts/block_edit' )}</p>
+    {if count( $translation_fields )|eq( 0 )}
+    <p class="a4-muted">{'This block has no translatable texts.'|i18n( 'design/admin/explayouts/block_edit' )}</p>
+    {/if}
+    {foreach $translation_fields as $field}
+    <fieldset class="a4-field a4-field-wide">
+        <legend class="a4-label">{$field.label|wash}
+            {if eq( $field.status, 'complete' )}<span class="a4-badge is-ok">{'Complete'|i18n( 'design/admin/explayouts/block_edit' )}</span>
+            {elseif eq( $field.status, 'outdated' )}<span class="a4-badge is-warn">{'Outdated'|i18n( 'design/admin/explayouts/block_edit' )}</span>
+            {elseif eq( $field.status, 'missing' )}<span class="a4-badge is-bad">{'Missing'|i18n( 'design/admin/explayouts/block_edit' )}</span>{/if}
+        </legend>
+        {if $field.is_list}
+            {foreach $field.main as $index => $mainText}
+            <div class="a4-row">
+                <span class="a4-muted" title="{'Main text'|i18n( 'design/admin/explayouts/block_edit' )}">{$mainText|wash}</span>
+                <input class="a4-input" type="text" name="Translation[{$field.name|wash}][]" value="{$field.value[$index]|wash}" aria-label="{$field.label|wash} {$index|inc}" />
+            </div>
+            {/foreach}
+        {else}
+            <p class="a4-muted">{'Main text'|i18n( 'design/admin/explayouts/block_edit' )}: {$field.main|wash|nl2br}</p>
+            {if eq( $field.type, 'textarea' )}
+            <textarea class="a4-input" name="Translation[{$field.name|wash}]" rows="8">{$field.value|wash}</textarea>
+            {else}
+            <input class="a4-input" type="text" name="Translation[{$field.name|wash}]" value="{$field.value|wash}" />
+            {/if}
+        {/if}
+        {if eq( $field.status, 'outdated' )}
+        <div class="a4-actions"><button class="a4-btn a4-btn-small" type="submit" name="ConfirmTranslation" value="{$field.name|wash}"><span class="a4-icon a4-bi-check-lg" aria-hidden="true"></span>{'Confirm'|i18n( 'design/admin/explayouts/block_edit' )}</button></div>
+        {/if}
+    </fieldset>
+    {/foreach}
+    <div class="a4-actions">
+        {if count( $translation_fields )}<button class="a4-btn a4-btn-primary" type="submit" name="SaveTranslation"><span class="a4-icon a4-bi-floppy" aria-hidden="true"></span>{'Save translation'|i18n( 'design/admin/explayouts/block_edit' )}</button>{/if}
+        <a class="a4-btn" href={concat( 'explayouts/layout_edit/', $block.layout_id )|ezurl}><span class="a4-icon a4-bi-arrow-left" aria-hidden="true"></span>{'Back to layout'|i18n( 'design/admin/explayouts/block_edit' )}</a>
+    </div>
+</form>
+{else}
 <form class="a4-form is-wide" method="post" action={concat( 'explayouts/block_edit/', $block.id )|ezurl}>
     <div class="a4-field">
         <label class="a4-label" for="block-name">{'Name:'|i18n( 'design/admin/explayouts/block_edit' )}</label>
@@ -111,6 +164,8 @@
     <p class="a4-muted">{'Save the block to create a collection.'|i18n( 'design/admin/explayouts/block_edit' )}</p>
     {/if}
 </section>
+{/if}
+
 {/if}
 
 </div></div></div>

@@ -1,6 +1,7 @@
 <?php
 /**
- * The export of a layout (version 1). The class was named expLayoutsExponentialorter by a search and replace of
+ * The export of a layout (version 2: version 1 plus the main language of the layout and the translations of each
+ * block; an importer reads both). The class was named expLayoutsExponentialorter by a search and replace of
  * "Exp" over "Exporter"; the layout list calls expLayoutsExporter, so the export answered with a fatal error. The
  * old name stays as an alias at the end of this file.
  */
@@ -37,10 +38,11 @@ class expLayoutsExporter
         }
 
         return array(
-            'version' => 1,
+            'version' => 2,
             'identifier' => $layout->attribute( 'identifier' ),
             'name' => $layout->attribute( 'name' ),
             'layout_type' => $layout->attribute( 'layout_type' ),
+            'main_language' => $layout->mainLanguageCode(),
             'shared' => (int)$layout->attribute( 'shared' ) === 1,
             'zones' => $zones,
         );
@@ -92,6 +94,8 @@ class expLayoutsExporter
             );
         }
 
+        $translations = expLayoutsTranslationTransfer::exportBlock( (int)$block->attribute( 'id' ) );
+
         return array(
             'id' => (int)$block->attribute( 'id' ),
             'definition_identifier' => $block->attribute( 'definition_identifier' ),
@@ -99,6 +103,7 @@ class expLayoutsExporter
             'name' => $block->attribute( 'name' ),
             'position' => (int)$block->attribute( 'position' ),
             'parameters' => $parameters,
+            'translations' => $translations ? $translations : new stdClass(),
             'collection' => $exportedCollection,
         );
     }

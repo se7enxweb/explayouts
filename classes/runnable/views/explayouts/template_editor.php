@@ -51,6 +51,9 @@ class TemplateEditor extends \Exponential\Runnable\ModuleView
 
             if ( $_SERVER['REQUEST_METHOD'] === 'POST' && isset( $_POST['SaveTemplate'] ) )
             {
+                // templates belong to no single layout language: an edit right limited by language does not save them
+                if ( !\expLayoutsLanguageAccess::canEdit( 'explayouts', null ) )
+                    expTeJsonResponse( array( 'success' => false, 'message' => \ezpI18n::tr( $context, 'Save failed' ) ) );
                 $selectedPath = isset( $_POST['SelectedPath'] ) && is_string( $_POST['SelectedPath'] ) ? $_POST['SelectedPath'] : '';
                 $content = isset( $_POST['TemplateContent'] ) && is_string( $_POST['TemplateContent'] ) ? $_POST['TemplateContent'] : '';
                 $content = str_replace( "\r\n", "\n", $content );

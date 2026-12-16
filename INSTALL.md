@@ -118,6 +118,32 @@ Optionally seed base data:
 php extension/explayouts/bin/php/install_base_data.php
 ```
 
+## Upgrading the database schema
+
+Version 1.5.0 adds the table `explayouts_block_parameter_translation` (translations of block parameters) and the
+column `explayouts_layout.main_language_code` (the language of the values in `explayouts_block_parameter`). A new
+installation gets both from the schema file. An existing installation needs the upgrade script, once for each
+database, **before** the new code serves requests:
+
+```bash
+php extension/explayouts/bin/php/upgrade.php -s <siteaccess> --dry-run
+php extension/explayouts/bin/php/upgrade.php -s <siteaccess>
+```
+
+The script prints the siteaccess and the database it works on, each statement it runs (or would run, with
+`--dry-run`), and the main language it sets for the layouts that have none: the top priority content language of the
+siteaccess you run it with. It runs only what is missing, so running it again changes nothing. It looks at one
+database: run it again with a siteaccess of every other database. Afterwards clear the caches:
+
+```bash
+php bin/php/ezcache.php --clear-all
+```
+
+The update files it runs are `update/database/<mysql|postgresql|sqlite|oracle>/1.5/dbupdate-1.4.43-1.5.0.sql`; for
+MongoDB the script creates the missing collection and index from `sql/mongodb/schema.json`. Until the upgrade has
+run, the layouts of the site are not shown (the page is drawn without a layout) and the setup and dashboard views of
+the administration say that the upgrade is pending.
+
 ## 4. Regenerate autoloads and clear caches
 
 ```bash
