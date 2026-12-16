@@ -37,9 +37,7 @@ class expLayoutsImageNode
             $url = is_array( $original ) && isset( $original['url'] ) ? (string)$original['url'] : '';
             if ( $url === '' )
                 continue;
-            // Alias URLs carry no leading slash, so an <img src> built from one would resolve against the page.
-            if ( strpos( $url, '/' ) !== 0 && strpos( $url, 'http' ) !== 0 )
-                $url = '/' . $url;
+            $url = expLayoutsSafeValue::webRootUrl( $url );
             return array( 'url' => $url, 'alt' => (string)$image->attribute( 'alternative_text' ) );
         }
         return null;
