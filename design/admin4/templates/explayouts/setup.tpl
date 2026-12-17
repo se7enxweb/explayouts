@@ -17,10 +17,10 @@
 </dl>
 <div class="a4-actions">
     {if $schema_file}
-    <form method="post" action={'explayouts/setup'|ezurl} class="explayouts-a4-inline-form"><button class="a4-btn a4-btn-primary" type="submit" name="InstallSchema" value="1">{'Install / update schema'|i18n( 'design/admin/explayouts/setup' )}</button></form>
+    <form method="post" action={'explayouts/setup'|ezurl} class="explayouts-a4-inline-form"><button class="a4-btn a4-btn-primary" type="submit" name="InstallSchema" value="1"><span class="a4-icon a4-bi-box-arrow-in-down" aria-hidden="true"></span>{'Install / update schema'|i18n( 'design/admin/explayouts/setup' )}</button></form>
     {/if}
-    <form method="post" action={'explayouts/setup'|ezurl} class="explayouts-a4-inline-form" data-explayouts-confirm="{'Install base data? This adds a default homepage layout and catch-all rule.'|i18n( 'design/admin/explayouts/setup' )|wash}"><button class="a4-btn" type="submit" name="InstallBaseData" value="1">{'Install base data'|i18n( 'design/admin/explayouts/setup' )}</button></form>
-    <form method="post" action={'explayouts/setup'|ezurl} class="explayouts-a4-inline-form" data-explayouts-confirm="{'Install test data? This adds demo layouts and resolver rules.'|i18n( 'design/admin/explayouts/setup' )|wash}"><button class="a4-btn" type="submit" name="InstallTestData" value="1">{'Install test data'|i18n( 'design/admin/explayouts/setup' )}</button></form>
+    <form method="post" action={'explayouts/setup'|ezurl} class="explayouts-a4-inline-form" data-explayouts-confirm="{'Install base data? This adds a default homepage layout and catch-all rule.'|i18n( 'design/admin/explayouts/setup' )|wash}"><button class="a4-btn" type="submit" name="InstallBaseData" value="1"><span class="a4-icon a4-bi-box-arrow-in-down" aria-hidden="true"></span>{'Install base data'|i18n( 'design/admin/explayouts/setup' )}</button></form>
+    <form method="post" action={'explayouts/setup'|ezurl} class="explayouts-a4-inline-form" data-explayouts-confirm="{'Install test data? This adds demo layouts and resolver rules.'|i18n( 'design/admin/explayouts/setup' )|wash}"><button class="a4-btn" type="submit" name="InstallTestData" value="1"><span class="a4-icon a4-bi-box-arrow-in-down" aria-hidden="true"></span>{'Install test data'|i18n( 'design/admin/explayouts/setup' )}</button></form>
     <a class="a4-btn a4-btn-ghost" href={'explayouts/layout_list'|ezurl}><span class="a4-icon a4-bi-arrow-left" aria-hidden="true"></span>{'Back to layouts'|i18n( 'design/admin/explayouts/setup' )}</a>
 </div>
 {if not( $schema_file )}<div class="a4-notice is-warn">{'Could not determine a supported schema file for this database.'|i18n( 'design/admin/explayouts/setup' )}</div>{/if}
