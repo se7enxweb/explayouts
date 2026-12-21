@@ -139,6 +139,19 @@ does not draw (explayouts' `gallery` and `sushi_bar` of the gallery blocks in a 
 reset line of `ViewTypes[]` in a siteaccess does not do it: explayouts' own settings are read after a siteaccess's.
 A block stored with a hidden view type keeps it; hiding every view type of a definition hides none.
 
+`SiteDesigns[]=<design>` of a definition offers the block only in a siteaccess whose design list (`SiteDesign` and
+`AdditionalSiteDesignList[]` of `[DesignSettings]` in site.ini) names one of these designs. It is for a block that only
+one design draws: its extension adds the block to `AvailableBlocks[]` in its global settings, and the layout editor,
+the plan checks and the layout services offer it only on the sites of that design, whatever their siteaccesses are
+called, so another design never gets a block it has no template for. The editor asks the siteaccess it previews in.
+Without `SiteDesigns[]`, or with an empty list, a block is offered everywhere; an administration (a `SiteDesign` that
+begins with `admin`) offers every block.
+
+```ini
+[BlockDefinition_product_highlight]
+SiteDesigns[]=media
+```
+
 `HiddenParameters[]=<parameter>` of a definition leaves a parameter out of the layout editor's forms, for a design
 whose templates do not read it (the gallery block's `image_attribute` and `thumbnail_size`, where the design draws
 its items with its own item view templates). The parameter keeps the value stored for it, or its default.

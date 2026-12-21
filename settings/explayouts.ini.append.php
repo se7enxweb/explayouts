@@ -44,6 +44,10 @@ ImageAlias=large
 # leaves out a view type the design does not draw. HiddenParameters[]=<parameter>
 # leaves a parameter out of the layout editor's forms, for a design whose templates do not read it, and
 # ViewTypeHiddenParameters[<view type>]=<parameter>,... for one view type (Netgen Layouts' valid_parameters).
+# SiteDesigns[]=<design> of a block definition offers the block only in siteaccesses whose design list (SiteDesign and
+# AdditionalSiteDesignList[] of site.ini) names one of these designs, for a block that only that design draws: the
+# design's extension lists it in AvailableBlocks[] here, for every siteaccess, and it reaches the sites of that design
+# whatever their siteaccesses are called. Without it a block is offered everywhere; an administration offers all.
 [BlockSettings]
 AvailableBlocks[]=title
 AvailableBlocks[]=text

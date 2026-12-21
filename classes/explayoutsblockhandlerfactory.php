@@ -4,6 +4,12 @@ class expLayoutsBlockHandlerFactory
     /** @var eZINI|null explayouts.ini of the siteaccess useSiteAccess() chose, null for the current siteaccess */
     private static $settings = null;
 
+    /** @var string the siteaccess useSiteAccess() chose, '' for the current one */
+    private static $siteAccess = '';
+
+    /** @var eZINI|null site.ini of the siteaccess useSiteAccess() chose, read once (isInSiteDesigns()) */
+    private static $siteSettings = null;
+
     /**
      * Reads the block definitions from the settings of another siteaccess for the rest of the request: the layout
      * editor runs in the administration, but the blocks it edits are drawn by a site, and a design keeps the block
@@ -17,6 +23,8 @@ class expLayoutsBlockHandlerFactory
     static function useSiteAccess( $siteAccess )
     {
         self::$settings = null;
+        self::$siteAccess = '';
+        self::$siteSettings = null;
         if ( !is_string( $siteAccess ) || $siteAccess === '' )
             return '';
 
@@ -25,6 +33,7 @@ class expLayoutsBlockHandlerFactory
             return '';
 
         self::$settings = eZSiteAccess::getIni( $siteAccess, 'explayouts.ini' );
+        self::$siteAccess = $siteAccess;
         return $siteAccess;
     }
 
@@ -185,7 +194,43 @@ class expLayoutsBlockHandlerFactory
             return array();
 
         // an extension may list a block explayouts lists too: offered once
-        return array_values( array_unique( (array)$ini->variable( 'BlockSettings', 'AvailableBlocks' ) ) );
+        $blocks = array_values( array_unique( (array)$ini->variable( 'BlockSettings', 'AvailableBlocks' ) ) );
+        return array_values( array_filter( $blocks, array( __CLASS__, 'isInSiteDesigns' ) ) );
+    }
+
+    /**
+     * Whether a block definition is offered in the siteaccess the settings come from (see useSiteAccess()):
+     * [BlockDefinition_<identifier>] SiteDesigns[] names the designs that draw it, and the block is offered only in a
+     * siteaccess whose design list (site.ini [DesignSettings] SiteDesign and AdditionalSiteDesignList[]) has one of
+     * them. A design that adds a block can so list it in AvailableBlocks[] for every siteaccess, as an extension's
+     * settings are, and it reaches only the sites that have its templates, whatever their siteaccesses are called.
+     * Without SiteDesigns[] (or with an empty list) a block is offered everywhere, as before. In an administration
+     * (a SiteDesign that begins with "admin", as expLayoutsPreviewSiteAccess tells them apart), which serves every
+     * site, nothing is left out.
+     *
+     * @param string $definitionIdentifier
+     * @return bool
+     */
+    static function isInSiteDesigns( $definitionIdentifier )
+    {
+        $ini = self::settings();
+        $blockSection = 'BlockDefinition_' . self::currentIdentifier( $definitionIdentifier );
+        if ( !$ini->hasVariable( $blockSection, 'SiteDesigns' ) )
+            return true;
+        $wanted = array_values( array_filter( array_map( 'trim', (array)$ini->variable( $blockSection, 'SiteDesigns' ) ), 'strlen' ) );
+        if ( empty( $wanted ) )
+            return true;
+
+        if ( self::$siteAccess !== '' && !self::$siteSettings instanceof eZINI )
+            self::$siteSettings = eZSiteAccess::getIni( self::$siteAccess, 'site.ini' );
+        $site = self::$siteAccess !== '' ? self::$siteSettings : eZINI::instance( 'site.ini' );
+        $siteDesign = $site->hasVariable( 'DesignSettings', 'SiteDesign' ) ? trim( (string)$site->variable( 'DesignSettings', 'SiteDesign' ) ) : '';
+        if ( strpos( $siteDesign, 'admin' ) === 0 )
+            return true;
+        $designs = array( $siteDesign );
+        if ( $site->hasVariable( 'DesignSettings', 'AdditionalSiteDesignList' ) )
+            $designs = array_merge( $designs, array_map( 'trim', (array)$site->variable( 'DesignSettings', 'AdditionalSiteDesignList' ) ) );
+        return count( array_intersect( $wanted, $designs ) ) > 0;
     }
 
     /**
