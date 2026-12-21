@@ -1,8 +1,24 @@
 # Changelog
 
-## 1.5.2 (2026-12-16)
+## 1.5.2 (2026-12-21)
+
+### Added
+
+- **Blocks of one design.** `SiteDesigns[]=<design>` of a `[BlockDefinition_<identifier>]` offers the block only in a
+  siteaccess whose design list (`SiteDesign` and `AdditionalSiteDesignList[]`) names one of these designs; the
+  layout editor asks the siteaccess it previews in. A design's extension can so list a block in `AvailableBlocks[]`
+  for every siteaccess, and only the sites of that design offer it, whatever their siteaccesses are called. Without
+  `SiteDesigns[]` a block is offered everywhere, as before; an administration offers every block. Used by
+  sevenx_themes_media 1.5.106 for "Product highlight" (sevenx_themes_media#6). `tests/BlockSiteDesignsTest.php`.
 
 ### Updated
+
+- **Image node below a sub path.** The image that the `image_node` parameter takes (image, card, hero, about,
+  features and lead blocks) carries the web root in front of its URL, as the carousel does, so it is found in an
+  installation served from a sub path (`/sub/path/var/...` instead of `/var/...`). At the host's root the URL is
+  unchanged. Contributed by vmeyke (#35), with a database test for both cases.
+- **Admin4 action icons** on the remaining buttons of the admin4 templates (#36).
+- **PHP 8.6** is tested in CI and stated in the README.
 
 - **MongoDB description.** `sql/mongodb/schema.json` put the block uuid index of 1.4.58 on `explayouts_zone`, which has
   no uuid; it is now on `explayouts_block`, and `explayouts_share` is described with its layout index and its unique
