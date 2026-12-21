@@ -89,6 +89,31 @@ class expLayoutsImageNodeTest extends expLayoutsDatabaseTestCase
         $this->assertSame( 'A red square', $image['alt'] );
     }
 
+    /** Below a sub path the URL carries the web root in front, as ezroot writes it; at the host's root it does not. */
+    public function testBelowASubPathTheUrlCarriesTheWebRoot(): void
+    {
+        $nodeId = $this->image();
+        $sys = eZSys::instance();
+        $previous = $sys->WWWDir;
+        try
+        {
+            $sys->WWWDir = '';
+            $atRoot = expLayoutsImageNode::resolve( $nodeId );
+            $this->assertIsArray( $atRoot );
+            $this->assertStringStartsWith( '/var', $atRoot['url'] );
+
+            $sys->WWWDir = '/sub/path';
+            $below = expLayoutsImageNode::resolve( $nodeId );
+            $this->assertSame( '/sub/path' . $atRoot['url'], $below['url'] );
+            $image = $this->values( 'expLayoutsImageBlockHandler', array( 'image_node' => (string)$nodeId ) );
+            $this->assertSame( $below['url'], $image['image_url'] );
+        }
+        finally
+        {
+            $sys->WWWDir = $previous;
+        }
+    }
+
     public function testReplacedImageGivesTheNewUrl(): void
     {
         $nodeId = $this->image();
