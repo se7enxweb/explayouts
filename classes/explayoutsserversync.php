@@ -27,6 +27,9 @@ class expLayoutsServerSync
     /** The row of ezsite_data which says that somebody reads the rows; nothing is written before. */
     const READER = 'explayouts_server_sync';
 
+    /** The row of ezsite_data with the settings another application needs that writes layouts, see shareSettings(). */
+    const SHARED_SETTINGS = 'explayouts_shared_settings';
+
     /** Seconds until the next try after a failure. The first one may be over at once, a lock for example. */
     const RETRY_FIRST = 10;
     const RETRY = 300;
@@ -253,9 +256,31 @@ class expLayoutsServerSync
                 if ( !eZSiteData::fetchByName( self::READER ) instanceof eZSiteData )
                     throw new RuntimeException( 'the table ezsite_data cannot be written.' );
             }
+            self::shareSettings();
             $state['registered'] = time();
         }
         return $state;
+    }
+
+    /**
+     * Tells an Exponential Platform on the same database what it cannot read from the INI files: how many old versions
+     * of a layout are kept, and whether the copy of the display settings is still written. JSON,
+     * {"keep_versions": 10, "older_servers": true}. The row is written only when it says something else.
+     */
+    static function shareSettings(): void
+    {
+        $value = json_encode( array( 'keep_versions' => expLayoutsHistory::keepVersions(), 'older_servers' => expLayoutsExtraFields::writesCopies() ) );
+        $row = eZSiteData::fetchByName( self::SHARED_SETTINGS );
+        if ( $row instanceof eZSiteData && (string)$row->attribute( 'value' ) === $value )
+            return;
+        try
+        {
+            eZSiteData::create( self::SHARED_SETTINGS, $value )->store();
+        }
+        catch ( \Throwable $e )
+        {
+            // another server was faster: looked at again in a minute
+        }
     }
 
     private static function fetchRows(): array

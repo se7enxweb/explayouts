@@ -17,6 +17,7 @@
  *  SS-09 - rows of others in the table are neither read nor changed
  *  SS-10 - switched off nothing is read or written
  *  SS-11 - the reader is registered again when the database was replaced by an older one, also by two servers at once
+ *  SS-12 - the settings another application needs are in the database, and written again only when they changed
  */
 
 $failures = 0;
@@ -103,10 +104,13 @@ class eZSiteData
     public static $race = false;
     public static $data = array();
     private $row;
-    public static function fetchByName( $name ) { eZPersistentObject::$queries++; return isset( self::$data[$name] ) ? new self() : null; }
+    public static function fetchByName( $name ) { eZPersistentObject::$queries++; return isset( self::$data[$name] ) ? self::create( $name, self::$data[$name] ) : null; }
+    public function attribute( $name ) { return $this->row[$name === 'value' ? 1 : 0]; }
     public static function create( $name, $value ) { $o = new self(); $o->row = array( $name, $value ); return $o; }
+    public static $stored = array();
     public function store()
     {
+        self::$stored[] = $this->row[0];
         if ( self::$race )
         {
             self::$race = false;
@@ -133,6 +137,8 @@ class eZDir { public static function mkdir( $dir, $perm = false, $parents = fals
 class eZLog { public static $lines = array(); public static function write( $m, $f = '' ) { self::$lines[] = $m; } }
 class eZDebug { public static function writeError( $m, $l = '' ) { eZLog::$lines[] = 'debug: ' . $m; } }
 class eZContentObject { public static $cleared = 0; public static function expireTemplateBlockCache() { self::$cleared++; } }
+class expLayoutsHistory { public static $keep = 10; public static function keepVersions(): int { return self::$keep; } }
+class expLayoutsExtraFields { public static $copies = true; public static function writesCopies(): bool { return self::$copies; } }
 class expLayoutsResolver { public static $cleared = 0; public static function clearCache() { self::$cleared++; } }
 class expLayoutsLayout
 {
@@ -324,6 +330,23 @@ eZSiteData::$race = true;
 eZLog::$lines = array();
 $request( 'one' );
 ssCheck( isset( eZSiteData::$data['explayouts_server_sync'] ) && !eZLog::$lines, 'SS-11 in an older database the reader is registered again' );
+
+// SS-12
+$minuteLater = function() use ( $state, $request )
+{
+    $data = json_decode( file_get_contents( $state( 'one' ) ), true );
+    $data['registered'] -= 61;
+    file_put_contents( $state( 'one' ), json_encode( $data ) );
+    eZSiteData::$stored = array();
+    $request( 'one' );
+    return eZSiteData::$stored;
+};
+ssCheck( eZSiteData::$data['explayouts_shared_settings'] === '{"keep_versions":10,"older_servers":true}', 'SS-12 the settings are shared' );
+ssCheck( $minuteLater() === array(), 'SS-12 the same settings are not written again' );
+expLayoutsHistory::$keep = 3;
+expLayoutsExtraFields::$copies = false;
+ssCheck( $minuteLater() === array( 'explayouts_shared_settings' ), 'SS-12 changed settings are written' );
+ssCheck( eZSiteData::$data['explayouts_shared_settings'] === '{"keep_versions":3,"older_servers":false}', 'SS-12 the changed settings are shared' );
 
 // SS-10
 eZINI::$values['CheckForChanges'] = 'disabled';

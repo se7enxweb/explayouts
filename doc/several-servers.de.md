@@ -76,6 +76,12 @@ netgen_layouts:
 - Nachdem eine Datenbank aus einer Sicherung wiederhergestellt wurde, leeren Sie wie bisher die Caches jedes Servers:
   `php bin/php/ezcache.php --clear-all`.
 - Zwischen zwei Abfragen der Datenbank liest eine Seite nur die Zeit einer Datei.
+- Exponential Platform kann die INI-Dateien nicht lesen. Wie viele alte Versionen eines Layouts aufbewahrt werden
+  (`[HistorySettings] KeepVersions`) und ob Kopien der Anzeige-Einstellungen geschrieben werden (`[ExtraFieldSettings]
+  OlderServers`), steht deshalb auch in der Zeile `explayouts_shared_settings` von `ezsite_data`, als JSON. Eine
+  geänderte Einstellung steht dort etwa eine Minute später, mit dem nächsten Seitenaufruf. Die Werte müssen auf allen
+  Servern gleich sein. Mit `CheckForChanges=disabled` wird die Zeile nicht geschrieben; die Platform bewahrt dann jede
+  Version auf, und die nächste Veröffentlichung in Exponential entfernt die ältesten.
 
 ## Wenn etwas nicht stimmt
 

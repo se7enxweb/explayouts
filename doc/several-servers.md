@@ -71,6 +71,11 @@ netgen_layouts:
 - After a database was restored from a backup, clear the caches of every server as before:
   `php bin/php/ezcache.php --clear-all`.
 - Between two looks into the database a page only reads the time of one file.
+- An Exponential Platform cannot read the INI files. How many old versions of a layout are kept (`[HistorySettings]
+  KeepVersions`) and whether copies of the display settings are written (`[ExtraFieldSettings] OlderServers`) are
+  therefore also in the row `explayouts_shared_settings` of `ezsite_data`, as JSON. A changed setting is there within
+  about a minute of the next page. The values must be the same on every server. With `CheckForChanges=disabled` the row
+  is not written; the Platform then keeps every version, and the next publish in Exponential removes the oldest.
 
 ## When something is wrong
 
