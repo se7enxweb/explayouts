@@ -69,6 +69,14 @@ $ViewList['rule_edit'] = array(
     'params' => array( 'RuleID' )
 );
 
+// Wakes the check for layout changes of other servers (expLayoutsServerSync), which every request makes. Open to all by
+// [RoleSettings] PolicyOmitList; the answer is always the same.
+$ViewList['check_changes'] = array(
+    'script' => 'check_changes.php',
+    'functions' => array( 'read' ),
+    'params' => array()
+);
+
 $FunctionList = array();
 $FunctionList['read'] = array();
 // Optional: limits editing to the content languages named (see expLayoutsLanguageAccess in explayouts).
