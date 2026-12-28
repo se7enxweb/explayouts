@@ -30,7 +30,7 @@
                     <td>{$published.name|wash}</td>
                     <td>{$published.modified|l10n( 'shortdatetime' )}</td>
                     <td></td>
-                    <td><a href={concat( 'explayouts/layout_preview/', $published.id, '/2' )|ezurl} target="_blank">{'View'|i18n( 'explayouts/history' )}</a></td>
+                    <td><a href={$published_url|ezurl} target="_blank">{'View'|i18n( 'explayouts/history' )}</a></td>
                 </tr>
             {/if}
             {foreach $versions as $version}

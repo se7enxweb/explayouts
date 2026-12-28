@@ -34,7 +34,7 @@
         <td>{$published.name|wash}</td>
         <td class="a4-nowrap">{$published.modified|l10n( 'shortdatetime' )}</td>
         <td></td>
-        <td class="a4-end"><div class="a4-actions"><a class="a4-btn a4-btn-small a4-btn-ghost" href={concat( 'explayouts/layout_preview/', $published.id, '/2' )|ezurl} target="_blank"><span class="a4-icon a4-bi-eye" aria-hidden="true"></span>{'View'|i18n( 'explayouts/history' )}</a></div></td>
+        <td class="a4-end"><div class="a4-actions"><a class="a4-btn a4-btn-small a4-btn-ghost" href={$published_url|ezurl} target="_blank"><span class="a4-icon a4-bi-eye" aria-hidden="true"></span>{'View'|i18n( 'explayouts/history' )}</a></div></td>
     </tr>
     {/if}
     {foreach $versions as $version}

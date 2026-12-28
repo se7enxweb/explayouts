@@ -62,6 +62,7 @@ class LayoutHistory extends \Exponential\Runnable\ModuleView
         $tpl->setVariable( 'keep', \expLayoutsHistory::keepVersions() );
         $tpl->setVariable( 'can_restore', $canRestore && $published );
         $tpl->setVariable( 'preview_url', \expLayoutsHistory::previewUrl( $layout ) );
+        $tpl->setVariable( 'published_url', $published ? str_replace( '(version)/', '', \expLayoutsHistory::previewUrl( $published ) ) : '' );
         $tpl->setVariable( 'message', $message );
         $tpl->setVariable( 'error', $error );
 

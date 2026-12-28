@@ -1,0 +1,103 @@
+name: Database tests
+
+# The tests that need a server: the layout tables on MariaDB, MySQL and PostgreSQL, inside an Exponential of its main
+# branch, and the same cases on SQLite.
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  EXP_TELEMETRY_CHANNEL_INTERNAL: "1"
+  COMPOSER_ROOT_VERSION: dev-main
+
+jobs:
+  database:
+    name: ${{ matrix.mysql }} and PostgreSQL ${{ matrix.postgres }}, PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { php: '8.2', mysql: 'mariadb:10.11', postgres: '14' }
+          - { php: '8.5', mysql: 'mysql:8.0', postgres: '18' }
+    services:
+      mysql:
+        image: ${{ matrix.mysql }}
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: 'yes'
+        ports: ['3306:3306']
+      postgres:
+        image: postgres:${{ matrix.postgres }}
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: explayouts_test
+        ports: ['5432:5432']
+        options: --health-cmd="pg_isready -U postgres" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - name: Exponential
+        uses: actions/checkout@v4
+        with:
+          repository: se7enxweb/exponential
+      - name: This extension
+        uses: actions/checkout@v4
+        with:
+          path: checkout/explayouts
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, mbstring, gd, mysqli, pgsql, sqlite3, zip
+          coverage: none
+          tools: composer:v2
+      - name: Install Exponential
+        run: |
+          for attempt in 1 2 3; do
+            composer update --with-all-dependencies --prefer-dist --no-progress --no-interaction --ignore-platform-req=php --ignore-platform-req=ext-mongodb && break
+            [ "$attempt" = 3 ] && exit 1
+            sleep $((attempt * 15))
+          done
+      # explayouts_core has the publish that keeps a version; its branch of the same name is taken when there is one
+      - name: Put the extensions in place
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          mkdir -p replaced
+          for name in explayouts explayouts_core; do
+            if [ -e "extension/$name" ]; then mv "extension/$name" "replaced/$name"; fi
+          done
+          mv checkout/explayouts extension/explayouts
+          git clone -q --depth 1 --branch "$BRANCH" https://github.com/se7enxweb/explayouts_core extension/explayouts_core \
+            || git clone -q --depth 1 https://github.com/se7enxweb/explayouts_core extension/explayouts_core
+          php bin/php/ezpgenerateautoloads.php -s -e
+          mkdir -p settings/override
+          printf '%s\n' '<?php /*' '[ExtensionSettings]' 'ActiveExtensions[]' 'ActiveExtensions[]=ezjscore' 'ActiveExtensions[]=explayouts' 'ActiveExtensions[]=explayouts_core' '*/ ?>' > settings/override/site.ini.append.php
+      - name: Wait for the MySQL server
+        run: |
+          for i in $(seq 1 60); do mysqladmin -h 127.0.0.1 -uroot ping > /dev/null 2>&1 && exit 0; sleep 2; done
+          exit 1
+      - name: SQLite and the schema files
+        run: |
+          php vendor/bin/phpunit --no-coverage extension/explayouts/tests/HistorySqliteTest.php
+          php vendor/bin/phpunit --no-coverage extension/explayouts/tests/TranslationSchemaFilesTest.php
+      - name: ${{ matrix.mysql }}
+        run: |
+          mysql -h 127.0.0.1 -uroot -e 'CREATE DATABASE testdb'
+          status=0
+          for test in extension/explayouts/tests/*DbTest.php; do
+            php tests/runtests.php --dsn mysqli://root@127.0.0.1/testdb --db-per-test "$test" || { echo "::error::$test"; status=1; }
+          done
+          exit $status
+      - name: PostgreSQL ${{ matrix.postgres }}
+        env:
+          EXP_TEST_PGSQL_HOST: 127.0.0.1
+          EXP_TEST_PGSQL_DATABASE: explayouts_test
+        run: php vendor/bin/phpunit --no-coverage --fail-on-skipped extension/explayouts/tests/HistoryPostgresqlTest.php
