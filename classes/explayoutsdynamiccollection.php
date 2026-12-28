@@ -89,7 +89,7 @@ class expLayoutsDynamicCollection
     static function pinnedOutsideQuery( $collectionId, $queryType, $params, $queryTotal )
     {
         $pinnedIdList = array();
-        foreach ( expLayoutsCollectionItem::fetchByCollection( $collectionId, true ) as $item )
+        foreach ( expLayoutsExtraFields::shownItems( $collectionId ) as $item )
             $pinnedIdList[] = (int)$item->attribute( 'value_id' );
         if ( !$pinnedIdList || $queryTotal > 1000 )
             return 0;
@@ -170,7 +170,7 @@ class expLayoutsDynamicCollection
 
     static function applyPinnedItems( $collectionId, $result, $limit = 0, $offset = 0 )
     {
-        $pinnedItems = expLayoutsCollectionItem::fetchByCollection( $collectionId, true );
+        $pinnedItems = expLayoutsExtraFields::shownItems( $collectionId );
         $pinnedIdList = array();
         foreach ( $pinnedItems as $item )
             $pinnedIdList[] = (int) $item->attribute( 'value_id' );
@@ -239,7 +239,7 @@ class expLayoutsDynamicCollection
 
     static function manualItems( $collectionId, $offset = 0, $limit = 0 )
     {
-        $items = expLayoutsCollectionItem::fetchByCollection( $collectionId, true );
+        $items = expLayoutsExtraFields::shownItems( $collectionId );
         $valueIds = array();
         foreach ( $items as $item )
             $valueIds[] = (int) $item->attribute( 'value_id' );

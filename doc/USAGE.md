@@ -269,6 +269,66 @@ A reader refuses a `format` it does not know. In PHP: `expLayoutsHistory::versio
 calls `expLayoutsHistory::lock( $publishedId )` and `keep( $published )` in the transaction of its publish, before it
 changes the published layout, and `prune( $published )` after the commit.
 
+## Visibility, page cache and languages of a block
+
+Since 1.6 the tables have a place for settings that Exponential Platform keeps for a layout, a block and an item of a
+collection, and the site obeys them. They are edited in the layout editor: a block on its Design tab, an item of a
+manual collection with "View type and visibility" in its menu, name and description with a click on the layout's name.
+
+| table | column | |
+| --- | --- | --- |
+| `explayouts_layout` | `description` | text for editors, not shown on the site |
+| `explayouts_block` | `config` | JSON, see below |
+| `explayouts_block` | `always_available` | 1: a language without translations of the block follows `MissingTranslation`; 0: the block is hidden there |
+| `explayouts_block` | `translatable` | 1; 0: the text of the main language is shown in every language |
+| `explayouts_collection_item` | `view_type` | item view type of this item, '' for the block's |
+| `explayouts_collection_item` | `config` | JSON, only `visibility` |
+
+```json
+{ "visibility": { "visibility_status": "visible|hidden|scheduled",
+                  "visible_from": { "datetime": "2027-01-01 08:00:00.000000", "timezone": "Europe/Berlin" }, "visible_to": null },
+  "http_cache": { "use_http_cache": true, "shared_max_age": 300 } }
+```
+
+A key that is missing is the default; keys the extension does not know are kept. `visible_to` is the last moment
+something is shown.
+
+**A scheduled block or item changes the page at its time.** The page is kept in the caches no longer than until the
+next change (`expCacheUntil`, Exponential 6.0.15): the content view cache, the template blocks, the HTTP cache and the
+headers for proxies. Before 6.0.15 only shared page caches are limited; the content view cache and the cached template
+blocks of a pagelayout do not follow there and have to be cleared by hand. A copy in a visitor's browser, or in a proxy
+that ignores the headers, does not follow either.
+
+**The page cache settings count for the whole page.** Exponential caches pages, not single blocks: "Do not cache the
+whole page" has every page with the block built for every visitor. Only that explicit choice (`use_http_cache` is
+`false`) does so, never a missing or wrong value. A lifetime below `explayouts.ini [ExtraFieldSettings]
+MinimumLifetime` (60 seconds) is raised to it.
+
+Not covered: the view types Exponential Platform keeps for the slots of a dynamic collection; items picked for a
+position of a dynamic collection obey their settings, but the layout editor does not offer them; the forms of the
+classic administration do not have the settings, and keep them. Of the theme's block templates, `list` and its grids,
+the gallery's slider and sushi bar and the product highlight draw the view type of an item; another template that
+shall do so reads `$block.values.item_views[<index>]` (`view`, `label`, `with_intro`).
+
+### Several web servers during the update
+
+Servers can be updated one after the other. A server with older code shows a hidden block, because it does not know
+the columns, but what it publishes loses no setting: as long as `[ExtraFieldSettings] OlderServers` is `enabled`, the
+settings of a block and its items are also written as the block parameter `_exp_fields`, which older code copies with
+the other parameters. No form, template or preview shows it; an export made by an older server carries it, and an
+import here reads it. Only blocks with settings have one.
+
+The columns always win. The copy is read only for a row whose `config` is NULL: code that knows the columns writes at
+least `{}`, so NULL says that older code wrote the row. One thing is not kept: a description that was changed in a
+draft which an older server then publishes; the published layout keeps the description it had.
+
+When every server has the new version, the copies can go: set `OlderServers=disabled`, clear the INI cache on all
+servers and run `php extension/explayouts/bin/php/upgrade.php --remove-copies` (with `--dry-run` it only counts). It
+first moves settings that are only in a copy into the columns, and refuses while `OlderServers` is enabled.
+
+In PHP: `expLayoutsExtraFields::ofBlock( $block )`, `setBlock( $block, $settings )`, `ofItem()`, `applyItem()`,
+`description()`, `setDescription()`.
+
 ## The Exp Layouts panel of the debug bar
 
 With Exponential 6.0.15 or later the Exp Debug bar has an **Exp Layouts** tab on public pages, for users who may edit

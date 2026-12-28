@@ -72,6 +72,7 @@ class LayoutList extends \Exponential\Runnable\ModuleView
                 $newLayout->setAttribute( 'name', $layout->attribute( 'name' ) . ' (Copy)' );
                 $newLayout->setAttribute( 'layout_type', $layout->attribute( 'layout_type' ) );
                 $newLayout->setAttribute( 'main_language_code', (string)$layout->attribute( 'main_language_code' ) );
+                \expLayoutsExtraFields::setDescription( $newLayout, \expLayoutsExtraFields::description( $layout ) );
                 $newLayout->setAttribute( 'status', 1 );
                 $newLayout->setAttribute( 'created', time() );
                 $newLayout->setAttribute( 'modified', time() );
@@ -111,6 +112,8 @@ class LayoutList extends \Exponential\Runnable\ModuleView
                         $newBlock->setAttribute( 'view_type', $block->attribute( 'view_type' ) );
                         $newBlock->setAttribute( 'position', $block->attribute( 'position' ) );
                         $newBlock->setAttribute( 'status', 1 );
+                        \expLayoutsExtraFields::adopt( $block );
+                        \expLayoutsExtraFields::apply( $newBlock, \expLayoutsExtraFields::ofBlock( $block ) );
                         $newBlock->store();
 
                         foreach ( \expLayoutsBlockParameter::fetchByBlock( $block->attribute( 'id' ) ) as $param )
@@ -131,9 +134,11 @@ class LayoutList extends \Exponential\Runnable\ModuleView
                             {
                                 $newItem = \expLayoutsCollectionItem::create( $newCollection->attribute( 'id' ), $item->attribute( 'value_id' ), $item->attribute( 'value_type' ), $item->attribute( 'item_type' ) );
                                 $newItem->setAttribute( 'position', $item->attribute( 'position' ) );
+                                \expLayoutsExtraFields::applyItem( $newItem, \expLayoutsExtraFields::ofItem( $item ) );
                                 $newItem->store();
                             }
                         }
+                        \expLayoutsExtraFields::writeCopy( $newBlock );
                     }
                 }
 

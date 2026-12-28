@@ -7,10 +7,11 @@
  * @license GNU General Public License v2.0 (or any later version)
  */
 require_once __DIR__ . '/fixtures/explayoutshistorycases.php';
+require_once __DIR__ . '/fixtures/explayoutsextrafieldscases.php';
 
 class HistorySqliteTest extends ezpTestCase
 {
-    use expLayoutsHistoryCases;
+    use expLayoutsHistoryCases, expLayoutsExtraFieldsCases;
 
     private $previous;
     private string $file = '';

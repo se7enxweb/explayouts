@@ -121,6 +121,12 @@ class eZDebug
 class expLayoutsBlock
 {
     public static function fetchByZone( $id, $status = 2 ) { return array(); }
+    public static function hasExtraColumns() { return false; }
+}
+/** The display settings have their own tests (HistorySqliteTest) */
+class expLayoutsExtraFields
+{
+    public static function publishDescription( $draft, $published ) {}
 }
 /** The history of replaced versions has its own tests (HistorySqliteTest) */
 class expLayoutsHistory

@@ -1,4 +1,6 @@
 CREATE TABLE explayouts_block (
+  always_available int(11) NOT NULL DEFAULT '1',
+  config longtext,
   definition_identifier varchar(255) NOT NULL DEFAULT '',
   id int(11) NOT NULL AUTO_INCREMENT,
   item_view_type text NOT NULL,
@@ -8,6 +10,7 @@ CREATE TABLE explayouts_block (
   placeholder varchar(255) NOT NULL DEFAULT '',
   position int(11) NOT NULL DEFAULT '0',
   status int(11) NOT NULL DEFAULT '1',
+  translatable int(11) NOT NULL DEFAULT '1',
   uuid varchar(36) NOT NULL DEFAULT '',
   view_type varchar(255) NOT NULL DEFAULT '',
   zone_id int(11) NOT NULL DEFAULT '0',
@@ -59,11 +62,13 @@ CREATE TABLE explayouts_collection (
 
 CREATE TABLE explayouts_collection_item (
   collection_id int(11) NOT NULL DEFAULT '0',
+  config longtext,
   id int(11) NOT NULL AUTO_INCREMENT,
   item_type varchar(255) NOT NULL DEFAULT 'manual',
   position int(11) NOT NULL DEFAULT '0',
   value_id int(11) NOT NULL DEFAULT '0',
   value_type varchar(255) NOT NULL DEFAULT 'ez_content',
+  view_type varchar(255) NOT NULL DEFAULT '',
   PRIMARY KEY ( id ),
   KEY idx_collection_item_collection_position ( collection_id, position )
 ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4;
@@ -81,6 +86,7 @@ CREATE TABLE explayouts_collection_query (
 
 CREATE TABLE explayouts_layout (
   created int(11) NOT NULL DEFAULT '0',
+  description longtext,
   id int(11) NOT NULL AUTO_INCREMENT,
   identifier varchar(255) NOT NULL DEFAULT '',
   layout_type varchar(255) NOT NULL DEFAULT '',

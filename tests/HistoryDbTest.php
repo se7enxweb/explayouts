@@ -8,11 +8,12 @@
  */
 require_once __DIR__ . '/fixtures/explayoutsdatabasetestcase.php';
 require_once __DIR__ . '/fixtures/explayoutshistorycases.php';
+require_once __DIR__ . '/fixtures/explayoutsextrafieldscases.php';
 
 #[\PHPUnit\Framework\Attributes\Group( 'database' )]
 class HistoryDbTest extends expLayoutsDatabaseTestCase
 {
-    use expLayoutsHistoryCases;
+    use expLayoutsHistoryCases, expLayoutsExtraFieldsCases;
 
     protected function setUp(): void
     {

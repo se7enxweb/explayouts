@@ -206,7 +206,7 @@ class expLayoutsGalleryBlockHandler implements expLayoutsBlockHandlerInterface
             $limit = (int)$collection->attribute( 'limit_value' ) > 0
                 ? (int)$collection->attribute( 'limit_value' )
                 : ( isset( $params['limit'] ) && (int)$params['limit'] > 0 ? (int)$params['limit'] : PHP_INT_MAX );
-            $collectionItems = expLayoutsCollectionItem::fetchByCollection( (int)$collection->attribute( 'id' ) );
+            $collectionItems = expLayoutsExtraFields::shownItems( (int)$collection->attribute( 'id' ) );
             foreach ( $collectionItems as $collectionItem )
             {
                 $nodeId = (int)$collectionItem->attribute( 'value_id' );

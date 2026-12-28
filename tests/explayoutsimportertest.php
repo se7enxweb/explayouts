@@ -77,6 +77,8 @@ class expLayoutsZone extends imObject
 }
 class expLayoutsBlock extends imObject
 {
+    /** The display settings have their own tests (HistorySqliteTest); here the tables are without them */
+    public static function hasExtraColumns() { return false; }
     public static function create( $zoneId, $layoutId, $definition, $name = '' ) { return new self( array( 'zone_id' => $zoneId, 'definition_identifier' => $definition, 'view_type' => 'default', 'status' => 1 ) ); }
 }
 class expLayoutsBlockParameter
@@ -131,6 +133,7 @@ class expLayoutsBlockHandlerFactory
 
 require_once dirname( __DIR__ ) . '/classes/explayoutsresolver.php';
 require_once dirname( __DIR__ ) . '/classes/explayoutstranslationtransfer.php';
+require_once dirname( __DIR__ ) . '/classes/explayoutsextrafields.php';
 require_once dirname( __DIR__ ) . '/classes/explayoutsexporter.php';
 require_once dirname( __DIR__ ) . '/classes/explayoutsimporter.php';
 

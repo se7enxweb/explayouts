@@ -15,6 +15,7 @@ class expLayoutsManualQueryHandler implements expLayoutsQueryHandlerInterface
         $items = isset( $parameters['collection_items'] ) && is_array( $parameters['collection_items'] )
             ? $parameters['collection_items']
             : expLayoutsCollectionItem::fetchByCollection( $collectionId, true );
+        $items = expLayoutsExtraFields::shownItems( $collectionId, $items );
         $nodes = array();
         foreach ( $items as $item )
         {

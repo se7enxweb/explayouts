@@ -19,6 +19,7 @@ CREATE TABLE explayouts_layout (
     status NUMBER(11,0) DEFAULT 1 NOT NULL,
     created NUMBER(11,0) DEFAULT 0 NOT NULL,
     modified NUMBER(11,0) DEFAULT 0 NOT NULL,
+    description CLOB,
     CONSTRAINT explayouts_layout_pk PRIMARY KEY (id),
     CONSTRAINT explayouts_layout_uk_identifier_status UNIQUE (identifier, status)
 );
@@ -62,6 +63,9 @@ CREATE TABLE explayouts_block (
     placeholder VARCHAR2(255),
     item_view_type CLOB,
     uuid VARCHAR2(36),
+    always_available NUMBER(11,0) DEFAULT 1 NOT NULL,
+    translatable NUMBER(11,0) DEFAULT 1 NOT NULL,
+    config CLOB,
     CONSTRAINT explayouts_block_pk PRIMARY KEY (id)
 );
 
@@ -136,6 +140,8 @@ CREATE TABLE explayouts_collection_item (
     value_type VARCHAR2(255) DEFAULT 'ez_content',
     value_id NUMBER(11,0) NOT NULL,
     item_type VARCHAR2(255) DEFAULT 'manual',
+    view_type VARCHAR2(255),
+    config CLOB,
     CONSTRAINT explayouts_collection_item_pk PRIMARY KEY (id)
 );
 

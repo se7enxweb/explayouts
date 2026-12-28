@@ -1358,8 +1358,8 @@
 <context>
     <name>explayouts/schema</name>
     <message>
-        <source>The database of the layouts has no place for layout versions yet, so publishing keeps no old versions. Everything else works. Run "php extension/explayouts/bin/php/upgrade.php -s &lt;siteaccess&gt; --dry-run" and then without --dry-run once for each database.</source>
-        <translation>The database of the layouts has no place for layout versions yet, so publishing keeps no old versions. Everything else works. Run "php extension/explayouts/bin/php/upgrade.php -s &lt;siteaccess&gt; --dry-run" and then without --dry-run once for each database.</translation>
+        <source>The database of the layouts has no place for layout versions and for the display settings of blocks yet, so publishing keeps no old versions and those settings cannot be made. Everything else works. Run "php extension/explayouts/bin/php/upgrade.php -s &lt;siteaccess&gt; --dry-run" and then without --dry-run once for each database.</source>
+        <translation>The database of the layouts has no place for layout versions and for the display settings of blocks yet, so publishing keeps no old versions and those settings cannot be made. Everything else works. Run "php extension/explayouts/bin/php/upgrade.php -s &lt;siteaccess&gt; --dry-run" and then without --dry-run once for each database.</translation>
     </message>
 </context>
 </TS>

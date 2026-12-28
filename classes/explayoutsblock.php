@@ -4,6 +4,12 @@ class expLayoutsBlock extends eZPersistentObject
     /** @var bool|null the table has the column uuid (hasUuidColumn()) */
     protected static $uuidColumn = null;
 
+    /** @var bool the table has the columns of expLayoutsExtraFields (hasExtraColumns()), read with $uuidColumn */
+    protected static $extraColumns = false;
+
+    /** The columns the database update of 1.6 adds */
+    const EXTRA_COLUMNS = array( 'config', 'always_available', 'translatable' );
+
     /** @var int when $uuidColumn was read */
     protected static $uuidColumnAt = 0;
 
@@ -20,24 +26,47 @@ class expLayoutsBlock extends eZPersistentObject
         if ( self::$uuidColumn !== null && time() - self::$uuidColumnAt < 300 )
             return self::$uuidColumn;
         self::$uuidColumn = true;
+        self::$extraColumns = null;
         self::$uuidColumnAt = time();
         try
         {
             $db = eZDB::instance();
             $type = (string)$db->databaseName();
+            if ( $type === 'mongo' || $type === 'mongodb' )
+                self::$extraColumns = true;
             if ( $type !== 'mongo' && $type !== 'mongodb' && class_exists( 'eZDbSchema' ) )
             {
                 $schema = eZDbSchema::instance( $db );
                 $tables = is_object( $schema ) ? $schema->schema( array( 'format' => 'generic', 'table_include' => array( 'explayouts_block' ) ) ) : null;
                 if ( is_array( $tables ) && isset( $tables['explayouts_block']['fields'] ) && is_array( $tables['explayouts_block']['fields'] ) )
+                {
                     self::$uuidColumn = isset( $tables['explayouts_block']['fields']['uuid'] );
+                    self::$extraColumns = !array_diff( self::EXTRA_COLUMNS, array_keys( $tables['explayouts_block']['fields'] ) );
+                }
             }
+            // an engine whose schema cannot be read is asked for the last column of the update
+            if ( self::$extraColumns === null )
+                self::$extraColumns = expLayoutsSchemaUpgrade::columnExists( $db, 'explayouts_block', self::EXTRA_COLUMNS[0] );
         }
         catch ( Throwable $e )
         {
             self::$uuidColumn = true;
+            self::$extraColumns = false;
         }
         return self::$uuidColumn;
+    }
+
+    /**
+     * Whether the database update of 1.6 has added the columns of expLayoutsExtraFields. The update adds those of
+     * explayouts_block last, so they stand for the ones of the layouts and the collection items as well. Without them
+     * the classes neither read nor write any of them.
+     *
+     * @return bool
+     */
+    static function hasExtraColumns()
+    {
+        self::hasUuidColumn();
+        return (bool)self::$extraColumns;
     }
 
     /**
@@ -53,6 +82,9 @@ class expLayoutsBlock extends eZPersistentObject
         $definition = self::fullDefinition();
         if ( !self::hasUuidColumn() )
             unset( $definition['fields']['uuid'] );
+        if ( !self::hasExtraColumns() )
+            foreach ( self::EXTRA_COLUMNS as $column )
+                unset( $definition['fields'][$column] );
         return $definition;
     }
 
@@ -81,6 +113,11 @@ class expLayoutsBlock extends eZPersistentObject
                 // rows of a layout under new ids and keep it, a copy of a block or a layout gets a new one. A UUID
                 // (RFC 4122, version 4); '' on rows stored before 1.4.58 until bin/php/backfill_block_uuids.php ran.
                 "uuid" => array( 'name' => 'UUID', 'datatype' => 'string', 'default' => '', 'required' => false ),
+                // Visibility and cache settings as JSON, and the language flags, see expLayoutsExtraFields. No default
+                // for config: NULL says that code without these columns wrote the row.
+                "config" => array( 'name' => 'Config', 'datatype' => 'text', 'default' => null, 'required' => false ),
+                "always_available" => array( 'name' => 'AlwaysAvailable', 'datatype' => 'integer', 'default' => 1, 'required' => false ),
+                "translatable" => array( 'name' => 'Translatable', 'datatype' => 'integer', 'default' => 1, 'required' => false ),
             ),
             "keys" => array( "id" ),
             "increment_key" => "id",
@@ -256,6 +293,8 @@ class expLayoutsBlock extends eZPersistentObject
         );
         if ( self::hasUuidColumn() )
             $row['uuid'] = self::newUuid();
+        if ( self::hasExtraColumns() )
+            $row += array( 'config' => '{}', 'always_available' => 1, 'translatable' => 1 );
         return new self( $row );
     }
 
@@ -266,7 +305,7 @@ class expLayoutsBlock extends eZPersistentObject
         {
             $params[$p->attribute( 'name' )] = $p->attribute( 'value' );
         }
-        return $params;
+        return expLayoutsExtraFields::withoutReserved( $params );
     }
 
     function children()

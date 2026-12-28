@@ -146,10 +146,14 @@ the administration say that the upgrade is pending.
 
 Version 1.6.0 adds the table `explayouts_layout_version` (the versions a publish replaced). The same script creates it,
 also from an installation that has not run the upgrade to 1.5.0 yet; `./console exp:upgrade` runs it as one of its
-steps. It creates one new table and touches no other, so it takes no lock on the layouts of a running site. The site,
-the layout editor and publishing work without it: only the history stays empty, and the setup and dashboard views say
-so. Several web servers on one database can be updated one after the other: a server with an older version does not
-see the new table, and what it publishes replaces a layout without keeping the old version.
+steps. It also adds six columns: `explayouts_layout.description`, `explayouts_block.config`, `always_available` and
+`translatable`, `explayouts_collection_item.view_type` and `config`. MySQL from 8.0.12, MariaDB from 10.3, PostgreSQL,
+Oracle and SQLite add a column without rewriting the table, so the layouts of a running site are locked for a moment
+only; an older MySQL or MariaDB copies each of the three tables, which are small (some thousand rows). The site, the
+layout editor and publishing work without the update: the history stays empty, the new settings are not offered, and
+the setup and dashboard views say so. Several web servers on one database can be updated one after the other, see
+"Several web servers during the update" in `doc/USAGE.md`: a server with an older version does not see the new table
+and columns; what it publishes replaces a layout without keeping the old version, and keeps the settings.
 
 ## 4. Regenerate autoloads and clear caches
 

@@ -215,6 +215,11 @@ class expLayoutsRenderer
 
         foreach ( $candidates as $candidate )
         {
+            // What the block means for how long the page may be kept: a hidden one its next change, a shown one also its
+            // cache settings; a block inside a hidden one nothing.
+            $parentId = $candidate['parent_id'];
+            if ( $parentId <= 0 || !isset( $hiddenIds[$parentId] ) )
+                expLayoutsExtraFields::limitPage( $candidate['id'], isset( $hiddenIds[$candidate['id']] ) ? array() : $candidate['config'], $candidate['next_change'] );
             if ( isset( $hiddenIds[$candidate['id']] ) )
                 continue;
             $preparedBlocks[] = $candidate;
@@ -434,16 +439,23 @@ class expLayoutsRenderer
     }
 
     /**
-     * Puts the translations of the language shown over the main-language parameters of a block.
+     * Puts the translations of the language shown over the main-language parameters of a block. A block that is not
+     * translatable shows its main-language text everywhere; one that is not always available is hidden in a language it
+     * has no translation in.
      *
+     * @param array $settings expLayoutsExtraFields::ofBlock()
      * @return array array( parameters, language shown, whether main-language text stands in for a missing
      *         translation, whether the block is to be hidden )
      */
-    private static function overlayTranslations( $block, array $params )
+    private static function overlayTranslations( $block, array $params, array $settings )
     {
         list( $main, $language, $rows ) = self::translationsFor( $block );
         if ( $main === '' || $language === '' || $language === $main )
             return array( $params, $language !== '' ? $language : $main, false, false );
+        if ( !$settings['translatable'] )
+            return array( $params, $main, false, false );
+        if ( !$settings['always_available'] && empty( $rows[(int)$block->attribute( 'id' )] ) )
+            return array( $params, $main, true, true );
 
         $info = expLayoutsBlockHandlerFactory::getBlockInfo( $block->attribute( 'definition_identifier' ) );
         $translatable = is_array( $info ) ? $info['translatable_parameters'] : array();
@@ -485,13 +497,33 @@ class expLayoutsRenderer
     }
 
     /**
+     * The values of a block with 'item_views', the view types of single items (expLayoutsExtraFields::itemViews()),
+     * when there are any.
+     *
+     * @param int $blockId
+     * @param mixed $values
+     * @return mixed
+     */
+    static function withItemViews( $blockId, $values )
+    {
+        if ( is_array( $values ) && !empty( $values['items'] ) && is_array( $values['items'] ) )
+        {
+            $views = expLayoutsExtraFields::itemViews( $blockId, $values['items'] );
+            if ( $views )
+                $values['item_views'] = $views;
+        }
+        return $values;
+    }
+
+    /**
      * @param expLayoutsBlock $block
      * @param bool $withValues false: no handler values and no link lookup (see prepareLayout())
      * @param array|null $params the block's parameters (name => value) when the caller read them already
      *                           (expLayoutsBlockParameter::fetchValuesByBlocks()), null reads them here
+     * @param bool $withHidden true gives a block that is hidden by its visibility its values as well (the layout editor)
      * @return array
      */
-    static function prepareBlock( $block, $withValues = true, $params = null )
+    static function prepareBlock( $block, $withValues = true, $params = null, $withHidden = false )
     {
         if ( !is_array( $params ) )
         {
@@ -501,7 +533,10 @@ class expLayoutsRenderer
                 $params[$param->attribute( 'name' )] = $param->attribute( 'value' );
             }
         }
-        list( $params, $language, $isFallback, $hidden ) = self::overlayTranslations( $block, $params );
+        $settings = expLayoutsExtraFields::ofBlock( $block, $params );
+        list( $shown, $change ) = expLayoutsExtraFields::visibility( $settings['config'] );
+        $params = expLayoutsExtraFields::withoutReserved( $params );
+        list( $params, $language, $isFallback, $hidden ) = self::overlayTranslations( $block, $params, $settings );
 
         if ( $withValues && isset( $params['link'] ) )
         {
@@ -522,8 +557,11 @@ class expLayoutsRenderer
             // The language the texts are shown in, and whether main-language text stands in for a missing translation
             'language' => $language,
             'is_fallback' => $isFallback,
+            // The cache settings and the next change of the visibility, for limitPage()
+            'config' => $settings['config'],
+            'next_change' => $change,
         );
-        if ( $hidden )
+        if ( $hidden || ( !$shown && !$withHidden ) )
         {
             $blockArray['hidden'] = true;
             $blockArray['values'] = array();
@@ -533,6 +571,7 @@ class expLayoutsRenderer
         if ( $handler )
         {
             $blockArray['values'] = $handler->getValues( $blockArray );
+            $blockArray['values'] = self::withItemViews( $blockArray['id'], $blockArray['values'] );
         }
         else
         {

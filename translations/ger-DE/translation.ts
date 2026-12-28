@@ -1358,8 +1358,8 @@
         <translation>Die Datenbank der Layouts hat das Schema einer früheren Version. Führen Sie für jede Datenbank einmal „php extension/explayouts/bin/php/upgrade.php -s &lt;siteaccess&gt; --dry-run“ und danach ohne --dry-run aus. Bis dahin werden Layouts auf der Website nicht angezeigt.</translation>
     </message>
     <message>
-        <source>The database of the layouts has no place for layout versions yet, so publishing keeps no old versions. Everything else works. Run "php extension/explayouts/bin/php/upgrade.php -s &lt;siteaccess&gt; --dry-run" and then without --dry-run once for each database.</source>
-        <translation>Die Datenbank der Layouts hat noch keinen Platz für Layoutversionen, deshalb bleiben beim Veröffentlichen keine alten Versionen erhalten. Alles andere funktioniert. Führen Sie für jede Datenbank einmal „php extension/explayouts/bin/php/upgrade.php -s &lt;siteaccess&gt; --dry-run“ und danach ohne --dry-run aus.</translation>
+        <source>The database of the layouts has no place for layout versions and for the display settings of blocks yet, so publishing keeps no old versions and those settings cannot be made. Everything else works. Run "php extension/explayouts/bin/php/upgrade.php -s &lt;siteaccess&gt; --dry-run" and then without --dry-run once for each database.</source>
+        <translation>Die Datenbank der Layouts hat noch keinen Platz für Layoutversionen und für die Anzeigeeinstellungen von Blöcken. Deshalb bleiben beim Veröffentlichen keine alten Versionen erhalten, und diese Einstellungen sind nicht möglich. Alles andere funktioniert. Führen Sie für jede Datenbank einmal „php extension/explayouts/bin/php/upgrade.php -s &lt;siteaccess&gt; --dry-run“ und danach ohne --dry-run aus.</translation>
     </message>
 </context>
 <context>
