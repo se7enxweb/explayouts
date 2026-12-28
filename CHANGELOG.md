@@ -19,6 +19,9 @@
   `explayouts_block` and `explayouts_collection_item`, added by the same database update. Until it has run nothing
   changes. A cached page follows a scheduled change (Exponential 6.0.15). `explayouts.ini [ExtraFieldSettings]`,
   `expLayoutsExtraFields`, `bin/php/upgrade.php --remove-copies`, described in `doc/USAGE.md`.
+- **Settings for an Exponential Platform on the same database.** `KeepVersions` and `OlderServers` are also written to
+  the row `explayouts_shared_settings` of `ezsite_data`, so that a publish in the Platform keeps as many versions of a
+  layout as one in Exponential. Described in `doc/several-servers.md`.
 - **Change events.** Publishing, unpublishing or deleting a layout, editing a published one in place, and every change
   of an enabled rule (mapping, targets, conditions, priority, enable, disable, delete) are announced through the
   kernel's events `explayouts/layout/change` and `explayouts/rule/change` (`expLayoutsChangeEvents`, described in
