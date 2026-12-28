@@ -137,15 +137,6 @@ class expLayoutsHistory
     public static function removeContent( $layout ) {}
     public static function removeByIdentifier( $identifier ) {}
 }
-/** The history of replaced versions has its own tests (HistorySqliteTest) */
-class expLayoutsHistory
-{
-    public static function lock( $id ) {}
-    public static function keep( $layout ) {}
-    public static function prune( $layout ) {}
-    public static function removeContent( $layout ) {}
-    public static function removeByIdentifier( $identifier ) {}
-}
 
 $base = dirname( __DIR__ ) . '/classes/';
 foreach ( array( 'changeevents', 'versionrows', 'layout', 'zone', 'rule', 'ruletarget', 'rulecondition', 'ruleactivation', 'publishhooks' ) as $name )
