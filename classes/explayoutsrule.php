@@ -78,6 +78,32 @@ class expLayoutsRule extends eZPersistentObject
         return $highest + 10;
     }
 
+    /** An enabled rule was switched off on this object: storing it changes pages although it is disabled now */
+    private $wasEnabled = false;
+
+    function setAttribute( $attr, $val )
+    {
+        if ( $attr === 'enabled' && (int)$this->attribute( 'enabled' ) === 1 && (int)$this->attribute( 'id' ) > 0 )
+            $this->wasEnabled = true;
+        parent::setAttribute( $attr, $val );
+    }
+
+    function store( $fieldFilters = null )
+    {
+        parent::store( $fieldFilters );
+        $changesPages = $this->wasEnabled || (int)$this->attribute( 'enabled' ) === 1;
+        $this->wasEnabled = false;
+        if ( $changesPages )
+            expLayoutsChangeEvents::rule( (int)$this->attribute( 'id' ) );
+    }
+
+    function remove( $conditions = null, $extraConditions = null )
+    {
+        parent::remove( $conditions, $extraConditions );
+        if ( (int)$this->attribute( 'enabled' ) === 1 )
+            expLayoutsChangeEvents::rule( (int)$this->attribute( 'id' ) );
+    }
+
     /** Most rules preloadRelations() reads in one query; with more, every rule reads its own as before */
     const PRELOAD_MAX_RULES = 500;
 

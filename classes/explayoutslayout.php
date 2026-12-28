@@ -109,6 +109,26 @@ class expLayoutsLayout extends eZPersistentObject
         $db->query( $sql );
     }
 
+    /** The published row is being turned into something else: the pages lose the layout when it is stored */
+    private $leavesPublished = false;
+
+    function setAttribute( $attr, $val )
+    {
+        if ( $attr === 'status' )
+            $this->leavesPublished = (int)$val !== 2 && ( $this->leavesPublished || (int)$this->attribute( 'status' ) === 2 );
+        parent::setAttribute( $attr, $val );
+    }
+
+    function store( $fieldFilters = null )
+    {
+        parent::store( $fieldFilters );
+        if ( $this->leavesPublished )
+        {
+            $this->leavesPublished = false;
+            expLayoutsChangeEvents::layout( $this, 'unpublished' );
+        }
+    }
+
     function publish()
     {
         if ( $this->attribute( 'status' ) == 2 )
@@ -149,6 +169,8 @@ class expLayoutsLayout extends eZPersistentObject
             }
         }
 
+        if ( $publishedId === 0 )
+            expLayoutsChangeEvents::rulesOf( (int)$this->attribute( 'id' ) );
         expLayoutsPublishHooks::published( $this );
     }
 }

@@ -272,6 +272,8 @@ class BlockEdit extends \Exponential\Runnable\ModuleView
 
         $viewTypes = isset( $blockInfo['view_types'] ) ? $blockInfo['view_types'] : array( 'default' );
 
+        \expLayoutsChangeEvents::edited( $layout );
+
         $tpl = \eZTemplate::factory();
         $tpl->setVariable( 'block', $block );
         $tpl->setVariable( 'parameters', $translating ? array() : $parameters );

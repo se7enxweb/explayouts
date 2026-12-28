@@ -289,6 +289,10 @@ class LayoutEdit extends \Exponential\Runnable\ModuleView
             }
         }
 
+        // publishing announces itself; every other form edits the row that is open, which may be the published one
+        if ( !$http->hasPostVariable( 'Publish' ) )
+            \expLayoutsChangeEvents::edited( $layout );
+
         $zones = \expLayoutsZone::fetchByLayout( $layout->attribute( 'id' ), $layout->attribute( 'status' ) );
         $zonesWithBlocks = array();
         foreach ( $zones as $zone )
