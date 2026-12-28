@@ -27,7 +27,8 @@ class expLayoutsServerSync
     /** The row of ezsite_data which says that somebody reads the rows; nothing is written before. */
     const READER = 'explayouts_server_sync';
 
-    /** Seconds until the next try after a failure */
+    /** Seconds until the next try after a failure. The first one may be over at once, a lock for example. */
+    const RETRY_FIRST = 10;
     const RETRY = 300;
     /** A job another server has claimed is taken over when it is still there after so many seconds (own clock) */
     const CLAIM_TIMEOUT = 300;
@@ -168,19 +169,17 @@ class expLayoutsServerSync
             try
             {
                 $state = self::handle( $state );
-                if ( !empty( $state['failed'] ) )
-                {
-                    unset( $state['failed'] );
+                if ( isset( $state['failed'] ) && $state['failed'] > 1 )
                     self::log( 'works again.' );
-                }
+                unset( $state['failed'] );
             }
             catch ( \Throwable $e )
             {
-                if ( empty( $state['failed'] ) )
+                $state['failed'] = isset( $state['failed'] ) ? min( 3, (int)$state['failed'] + 1 ) : 1;
+                if ( $state['failed'] === 2 )
                     self::log( 'does not work: ' . $e->getMessage() . ' Pages are served as before; changes of layouts made on other servers'
                              . ' show when the caches expire. Next try every ' . self::RETRY . ' seconds, reported once.' );
-                $state['failed'] = true;
-                $wait = self::RETRY;
+                $wait = $state['failed'] === 1 ? self::RETRY_FIRST : self::RETRY;
             }
 
             if ( $state !== $before )
@@ -243,7 +242,14 @@ class expLayoutsServerSync
         {
             if ( !eZSiteData::fetchByName( self::READER ) instanceof eZSiteData )
             {
-                eZSiteData::create( self::READER, '1' )->store();
+                try
+                {
+                    eZSiteData::create( self::READER, '1' )->store();
+                }
+                catch ( \Throwable $e )
+                {
+                    // another server was faster, or the table cannot be written: looked at next
+                }
                 if ( !eZSiteData::fetchByName( self::READER ) instanceof eZSiteData )
                     throw new RuntimeException( 'the table ezsite_data cannot be written.' );
             }

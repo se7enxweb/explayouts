@@ -16,7 +16,7 @@
  *  SS-08 - old rows are removed, and a server that missed them clears its caches
  *  SS-09 - rows of others in the table are neither read nor changed
  *  SS-10 - switched off nothing is read or written
- *  SS-11 - the reader is registered again when the database was replaced by an older one
+ *  SS-11 - the reader is registered again when the database was replaced by an older one, also by two servers at once
  */
 
 $failures = 0;
@@ -99,11 +99,22 @@ class eZPendingActions extends eZPersistentObject
 }
 class eZSiteData
 {
+    /** @var bool another server stores the row between the look and the insert */
+    public static $race = false;
     public static $data = array();
     private $row;
     public static function fetchByName( $name ) { eZPersistentObject::$queries++; return isset( self::$data[$name] ) ? new self() : null; }
     public static function create( $name, $value ) { $o = new self(); $o->row = array( $name, $value ); return $o; }
-    public function store() { if ( !eZPersistentObject::$readOnly ) self::$data[$this->row[0]] = $this->row[1]; }
+    public function store()
+    {
+        if ( self::$race )
+        {
+            self::$race = false;
+            self::$data[$this->row[0]] = $this->row[1];
+            throw new RuntimeException( 'Duplicate entry' );
+        }
+        if ( !eZPersistentObject::$readOnly ) self::$data[$this->row[0]] = $this->row[1];
+    }
 }
 class eZDB
 {
@@ -167,6 +178,7 @@ $request = function( $server, $var = 'shared', $due = true ) use ( $sandbox )
             touch( $file, time() - 1 );
     $before = expLayoutsResolver::$cleared;
     expLayoutsServerSync::check();
+    clearstatcache();
     return expLayoutsResolver::$cleared - $before;
 };
 $change = function( $created = 0 )
@@ -262,6 +274,8 @@ ssCheck( count( expLayoutsPublishHooks::$published ) === 1 && !isset( eZPersiste
 eZLog::$lines = array();
 eZPersistentObject::$fail = 'no such table';
 $request( 'one' );
+ssCheck( eZLog::$lines === array() && filemtime( $state( 'one' ) ) > time() + 5, 'SS-07 the first failure is tried again soon, without a line in the log' );
+$request( 'one' );
 $queries = eZPersistentObject::$queries;
 for ( $i = 0; $i < 20; $i++ )
     $request( 'one', 'shared', false );
@@ -276,6 +290,7 @@ ssCheck( $request( 'one' ) === 1 && count( eZLog::$lines ) === 2, 'SS-07 when it
 eZLog::$lines = array();
 $job( 'eee' );
 eZPersistentObject::$readOnly = true;
+$request( 'one' );
 $request( 'one' );
 $request( 'one' );
 ssCheck( count( eZLog::$lines ) === 1 && !in_array( 'eee', expLayoutsPublishHooks::$published, true ), 'SS-07 a database that cannot be written: one line, no hooks' );
@@ -305,8 +320,10 @@ eZSiteData::$data = array();
 $data = json_decode( file_get_contents( $state( 'one' ) ), true );
 $data['registered'] -= 61;
 file_put_contents( $state( 'one' ), json_encode( $data ) );
+eZSiteData::$race = true;
+eZLog::$lines = array();
 $request( 'one' );
-ssCheck( isset( eZSiteData::$data['explayouts_server_sync'] ), 'SS-11 in an older database the reader is registered again' );
+ssCheck( isset( eZSiteData::$data['explayouts_server_sync'] ) && !eZLog::$lines, 'SS-11 in an older database the reader is registered again' );
 
 // SS-10
 eZINI::$values['CheckForChanges'] = 'disabled';

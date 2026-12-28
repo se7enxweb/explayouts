@@ -81,7 +81,7 @@ netgen_layouts:
 
 Seiten werden immer ausgeliefert. Fehlt die Tabelle, darf der Datenbankbenutzer nicht schreiben oder ist die Festplatte
 voll, steht **eine** Zeile in `error.log` („the check for layout changes of other servers …“). Der nächste Versuch folgt
-nach fünf Minuten, und eine weitere Zeile meldet, wenn es wieder funktioniert. Bis dahin ist eine Änderung von anderer
+nach zehn Sekunden, danach alle fünf Minuten, und eine weitere Zeile meldet, wenn es wieder funktioniert. Bis dahin ist eine Änderung von anderer
 Stelle erst sichtbar, wenn die Caches ablaufen.
 
 | Was Sie sehen | Was zu prüfen ist |

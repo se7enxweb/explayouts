@@ -75,8 +75,8 @@ netgen_layouts:
 ## When something is wrong
 
 Pages are always served. If the table is missing, the database user may not write or the disk is full, there is **one**
-line in `error.log` ("the check for layout changes of other servers …"), the next try is five minutes later, and another
-line says when it works again. Until then, a change made elsewhere shows when the caches expire.
+line in `error.log` ("the check for layout changes of other servers …"). The next try is ten seconds later, then every
+five minutes, and another line says when it works again. Until then, a change made elsewhere shows when the caches expire.
 
 | What you see | What to check |
 |---|---|
