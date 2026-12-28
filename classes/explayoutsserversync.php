@@ -236,9 +236,10 @@ class expLayoutsServerSync
             eZPersistentObject::removeObject( eZPendingActions::definition(), array( 'action' => self::CHANGE, 'id' => array( '<=', $last ) ) );
         }
 
-        // Last, when everything it needs has worked. Looked at again now and then: the database may be another one.
+        // Last, when everything it needs has worked. Looked at again every minute: the database may have been replaced
+        // by an older one.
         $registered = isset( $state['registered'] ) ? (int)$state['registered'] : 0;
-        if ( $registered <= time() - 3600 || $registered > time() )
+        if ( $registered <= time() - 60 || $registered > time() )
         {
             if ( !eZSiteData::fetchByName( self::READER ) instanceof eZSiteData )
             {

@@ -73,6 +73,8 @@ netgen_layouts:
   seinem Namen. Die Server dürfen sich das `var`-Verzeichnis teilen. Ihre Uhren müssen nicht übereinstimmen.
 - Viele Änderungen auf einmal leeren die Caches nur einmal. Nur die neuesten 100 bis 200 Zeilen bleiben erhalten; ein
   Server, der länger ausgeschaltet war, leert seine Caches einmal, wenn er wieder da ist.
+- Nachdem eine Datenbank aus einer Sicherung wiederhergestellt wurde, leeren Sie wie bisher die Caches jedes Servers:
+  `php bin/php/ezcache.php --clear-all`.
 - Zwischen zwei Abfragen der Datenbank liest eine Seite nur die Zeit einer Datei.
 
 ## Wenn etwas nicht stimmt

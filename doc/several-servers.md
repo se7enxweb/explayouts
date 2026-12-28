@@ -68,6 +68,8 @@ netgen_layouts:
   name. The servers may share the `var` directory. Their clocks do not have to agree.
 - Many changes at once clear the caches once. Only the newest 100 to 200 rows are kept; a server that was switched off for
   longer clears its caches once when it is back.
+- After a database was restored from a backup, clear the caches of every server as before:
+  `php bin/php/ezcache.php --clear-all`.
 - Between two looks into the database a page only reads the time of one file.
 
 ## When something is wrong

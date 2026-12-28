@@ -16,6 +16,7 @@
  *  SS-08 - old rows are removed, and a server that missed them clears its caches
  *  SS-09 - rows of others in the table are neither read nor changed
  *  SS-10 - switched off nothing is read or written
+ *  SS-11 - the reader is registered again when the database was replaced by an older one
  */
 
 $failures = 0;
@@ -297,6 +298,15 @@ for ( $i = 0; $i < 250; $i++ )
     $change();
 $request( 'one' );
 ssCheck( eZPersistentObject::$rows[9000]['param'] === '12', 'SS-09 the row of another part of the system stays as it is' );
+
+// SS-11
+$request( 'one' );
+eZSiteData::$data = array();
+$data = json_decode( file_get_contents( $state( 'one' ) ), true );
+$data['registered'] -= 61;
+file_put_contents( $state( 'one' ), json_encode( $data ) );
+$request( 'one' );
+ssCheck( isset( eZSiteData::$data['explayouts_server_sync'] ), 'SS-11 in an older database the reader is registered again' );
 
 // SS-10
 eZINI::$values['CheckForChanges'] = 'disabled';
