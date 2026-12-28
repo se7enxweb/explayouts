@@ -56,8 +56,9 @@ class expLayoutsDynamicCollection
                 if ( $result === false || $result['total'] === 0 )
                 {
                     // fall back to materialized items; those are already the
-                    // final list, so skip pinned-item merging below
-                    return self::manualItems( $collectionId, $offset, $limit );
+                    // final list, so skip pinned-item merging below. An item
+                    // pinned after a gap is not part of such a list.
+                    return self::itemsWithoutGap( $collectionId, $offset, $limit );
                 }
                 break;
             }
@@ -67,61 +68,121 @@ class expLayoutsDynamicCollection
 
         if ( $result !== false && $offset === 0 )
         {
-            $queryTotal = (int)$result['total'];
-            $result = self::applyPinnedItems( $collectionId, $result, $limit, $offset );
             // A pinned item the query does not itself return is one more item
             // in the collection. The total counted only the query's matches,
             // so a block whose pinned item lay outside them reported one page
             // too few and its last item could never be loaded (/workout: 13
             // items, 2 pages shown instead of 3).
-            $result['total'] = $queryTotal
-                + self::pinnedOutsideQuery( $collectionId, $query['query_type'], $params, $queryTotal );
+            $pinned = self::reachablePinnedItems( $collectionId, $query['query_type'], $params, (int)$result['total'] );
+            $result = self::applyPinnedItems( $pinned['items'], $result, $limit, $offset );
+            $result['total'] = $pinned['total'];
         }
         return $result;
     }
 
     /**
-     * How many existing pinned items of a collection its query does not
-     * return. Needs the query's full id list, so it is only worked out while
-     * that list is small; past that it answers 0, which is what the total
-     * counted before.
+     * The pinned items of a collection that are shown, by position, and the
+     * number of items the collection has with them.
+     *
+     * Whether the query also returns a pinned item needs the query's full id
+     * list, so it is only worked out while that list is small; past that all
+     * pinned items count as returned by the query.
+     *
+     * @return array array( 'items' => array( position => node ), 'total' => int )
      */
-    static function pinnedOutsideQuery( $collectionId, $queryType, $params, $queryTotal )
+    static function reachablePinnedItems( $collectionId, $queryType, $params, $queryTotal )
     {
-        $pinnedIdList = array();
-        foreach ( expLayoutsCollectionItem::fetchByCollection( $collectionId, true ) as $item )
-            $pinnedIdList[] = (int)$item->attribute( 'value_id' );
-        if ( !$pinnedIdList || $queryTotal > 1000 )
-            return 0;
+        $pinned = self::pinnedNodes( $collectionId );
+        if ( !$pinned )
+            return array( 'items' => array(), 'total' => $queryTotal );
 
-        $existing = array();
-        foreach ( self::fetchNodesInOrder( $pinnedIdList ) as $node )
-            $existing[(int)$node->attribute( 'node_id' )] = true;
-        if ( !$existing )
-            return 0;
+        $inQuery = array();
+        $all = array( 'items' => array() );
+        if ( $queryTotal > 1000 )
+            $all = array( 'items' => $pinned );
+        elseif ( $queryTotal > 0 && $queryType === 'exponential_content_search' )
+            $all = self::contentSearch( $params, 0, $queryTotal );
+        elseif ( $queryTotal > 0 && $queryType === 'content_by_topic' )
+            $all = self::contentByTopic( $params, 0, $queryTotal );
+        foreach ( $all === false ? $pinned : $all['items'] as $node )
+            $inQuery[(int)$node->attribute( 'node_id' )] = true;
 
-        if ( $queryTotal > 0 )
-        {
-            if ( $queryType === 'exponential_content_search' )
-                $all = self::contentSearch( $params, 0, $queryTotal );
-            elseif ( $queryType === 'content_by_topic' )
-                $all = self::contentByTopic( $params, 0, $queryTotal );
-            else
-                return 0;
-            if ( $all === false )
-                return 0;
-            foreach ( $all['items'] as $node )
-                unset( $existing[(int)$node->attribute( 'node_id' )] );
-        }
-        return count( $existing );
+        $positions = array();
+        foreach ( $pinned as $position => $node )
+            $positions[$position] = isset( $inQuery[(int)$node->attribute( 'node_id' )] );
+
+        $reachable = self::reachablePositions( $positions, $queryTotal );
+        return array( 'items' => array_intersect_key( $pinned, array_flip( $reachable['positions'] ) ),
+                      'total' => $reachable['total'] );
     }
 
     /**
-     * Manual items stored on a dynamic collection are pinned overrides: they
-     * occupy their stored position, query results fill the slots around them.
-     * Pinned positions are absolute within the full collection; only those
-     * falling inside the current [offset, offset+limit) window are rendered.
+     * Which pinned positions of a list are shown.
+     *
+     * A pinned item has a fixed position. Where the list ends before that
+     * position the item is left out: with three query results, an item pinned
+     * as the sixth is not shown as the fourth.
+     *
+     * @param array $positions position => whether the query returns the item too
+     * @param int $queryTotal
+     * @return array array( 'positions' => array of int, 'total' => length of the list )
      */
+    static function reachablePositions( array $positions, $queryTotal )
+    {
+        ksort( $positions );
+        $total = (int)$queryTotal;
+        $shown = array();
+        foreach ( $positions as $position => $isInQuery )
+        {
+            // An item the query returns too is not repeated after its pinned position
+            $before = $isInQuery ? max( 0, $total - 1 ) : $total;
+            if ( $position > $before )
+                break;
+            $shown[] = $position;
+            $total = $before + 1;
+        }
+        return array( 'positions' => $shown, 'total' => $total );
+    }
+
+    /**
+     * The manual items of a collection by position, without those that are
+     * gone or that the user may not read.
+     */
+    protected static function pinnedNodes( $collectionId )
+    {
+        $items = expLayoutsCollectionItem::fetchByCollection( $collectionId, true );
+        $nodeIds = array();
+        foreach ( $items as $item )
+            $nodeIds[] = (int)$item->attribute( 'value_id' );
+
+        $nodes = array();
+        foreach ( self::fetchNodesInOrder( $nodeIds ) as $node )
+            $nodes[(int)$node->attribute( 'node_id' )] = $node;
+
+        $pinned = array();
+        foreach ( $items as $item )
+        {
+            $nodeId = (int)$item->attribute( 'value_id' );
+            if ( isset( $nodes[$nodeId] ) )
+                $pinned[(int)$item->attribute( 'position' )] = $nodes[$nodeId];
+        }
+        ksort( $pinned );
+        return $pinned;
+    }
+
+    /**
+     * The manual items of a collection up to the first position without one.
+     */
+    static function itemsWithoutGap( $collectionId, $offset = 0, $limit = 0 )
+    {
+        $pinned = self::pinnedNodes( $collectionId );
+        $reachable = self::reachablePositions( array_fill_keys( array_keys( $pinned ), false ), 0 );
+        $nodes = array_values( array_intersect_key( $pinned, array_flip( $reachable['positions'] ) ) );
+        if ( $offset > 0 || $limit > 0 )
+            $nodes = array_slice( $nodes, $offset, $limit > 0 ? $limit : null );
+        return array( 'total' => $reachable['total'], 'items' => $nodes );
+    }
+
     /**
      * Fetch several nodes in one query, in the order asked for.
      *
@@ -168,24 +229,14 @@ class expLayoutsDynamicCollection
         return $ordered;
     }
 
-    static function applyPinnedItems( $collectionId, $result, $limit = 0, $offset = 0 )
+    /**
+     * Manual items stored on a dynamic collection are pinned overrides: they
+     * occupy their stored position, query results fill the slots around them.
+     * Pinned positions are absolute within the full collection; only those
+     * falling inside the current [offset, offset+limit) window are rendered.
+     */
+    static function applyPinnedItems( array $pinned, $result, $limit = 0, $offset = 0 )
     {
-        $pinnedItems = expLayoutsCollectionItem::fetchByCollection( $collectionId, true );
-        $pinnedIdList = array();
-        foreach ( $pinnedItems as $item )
-            $pinnedIdList[] = (int) $item->attribute( 'value_id' );
-
-        $pinnedNodes = array();
-        foreach ( self::fetchNodesInOrder( $pinnedIdList ) as $node )
-            $pinnedNodes[(int) $node->attribute( 'node_id' )] = $node;
-
-        $pinned = array();
-        foreach ( $pinnedItems as $item )
-        {
-            $valueId = (int) $item->attribute( 'value_id' );
-            if ( isset( $pinnedNodes[$valueId] ) )
-                $pinned[(int) $item->attribute( 'position' )] = $pinnedNodes[$valueId];
-        }
         if ( empty( $pinned ) )
             return $result;
 
