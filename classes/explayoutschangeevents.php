@@ -14,7 +14,9 @@
  *
  * Both are sent while the change is written, perhaps inside a database transaction: a listener collects what it has to
  * do and does it at the end of the request. Changes of drafts and of disabled rules are not announced, no page shows
- * them. Without a listener nothing is read from the database.
+ * them. Without a listener, and without a server that looks for changes, nothing is read from the database.
+ *
+ * The change is also noted in the database for the other servers (expLayoutsServerSync).
  *
  * @copyright Copyright CJW Network - Coolscreen.de, JAC Systeme GmbH, Webmanufaktur and Exponential Foundation. All rights reserved.
  * @license GNU General Public License v2.0 (or any later version)
@@ -98,21 +100,26 @@ class expLayoutsChangeEvents
     }
 
     /**
-     * Sends the event with what $arguments returns (null: nothing to announce). A failing listener or query must not
-     * undo or stop the change itself.
+     * Sends the event with what $arguments returns (null: nothing to announce), and notes the change for the other
+     * servers. A failing listener or query must not undo or stop the change itself.
      */
     private static function send( string $event, callable $arguments ): void
     {
-        if ( !class_exists( 'ezpEvent' ) )
-            return;
         try
         {
-            $events = ezpEvent::getInstance();
+            $events = class_exists( 'ezpEvent' ) ? ezpEvent::getInstance() : null;
             // hasListeners() is newer than some kernels this extension runs on
-            if ( method_exists( $events, 'hasListeners' ) && !$events->hasListeners( $event ) )
+            if ( $events && method_exists( $events, 'hasListeners' ) && !$events->hasListeners( $event ) )
+                $events = null;
+            $sync = class_exists( 'expLayoutsServerSync' ) && expLayoutsServerSync::isActive();
+            if ( !$events && !$sync )
                 return;
             $values = $arguments();
-            if ( $values !== null )
+            if ( $values === null )
+                return;
+            if ( $sync )
+                expLayoutsServerSync::noteChange();
+            if ( $events )
                 $events->notify( $event, $values );
         }
         catch ( \Throwable $e )

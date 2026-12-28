@@ -1153,6 +1153,19 @@ CacheTTL=3600
 # also the made-up paths of robots. Expired entries are removed first, then the oldest.
 CacheMaxEntries=5000
 
+# Several servers with one database, or an Exponential Platform that edits the layouts in the same database: every server
+# looks for changes made elsewhere and clears its layout caches then. Described in doc/several-servers.md (German:
+# doc/several-servers.de.md).
+[ServerSyncSettings]
+# enabled|disabled. Disabled: a change made elsewhere shows when the caches of this server expire.
+CheckForChanges=enabled
+# Seconds between two looks into the database, 1 to 60, for each server. In between a page only looks at the time of
+# one file.
+CheckInterval=2
+# The name of this server, different on each of them. Empty: the host name. Set it when the host name changes with every
+# start (containers), each new name clears the caches once.
+ServerName=
+
 # Maps a location id from the reference site onto content in this
 # installation. Values are REMOTE IDS, not node ids.
 #
