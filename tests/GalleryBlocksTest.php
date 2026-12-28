@@ -206,8 +206,8 @@ class GalleryBlocksTest extends TestCase
         $parameters = $handler->getParameters();
         $this->assertSame( 'checkbox', $parameters['enable_lightbox']['type'] );
         // limited to the gallery view types, so the editor leaves both out for a logos block
-        $this->assertSame( 'gallery,slider,thumb_gallery,grid_gallery,sushi_bar', $parameters['number_of_thumbnails']['view_type'] );
-        $this->assertSame( 'gallery,slider,thumb_gallery,grid_gallery,sushi_bar', $parameters['enable_lightbox']['view_type'] );
+        $this->assertSame( 'gallery,slider,thumb_gallery,grid_gallery,sushi_bar,grid_gallery_fixed_height,grid_gallery_fixed_width', $parameters['number_of_thumbnails']['view_type'] );
+        $this->assertSame( 'gallery,slider,thumb_gallery,grid_gallery,sushi_bar,grid_gallery_fixed_height,grid_gallery_fixed_width', $parameters['enable_lightbox']['view_type'] );
     }
 
     public function testTheDesignParametersOfTheReferenceForItsViewTypes()

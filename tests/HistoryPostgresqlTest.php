@@ -35,6 +35,8 @@ class HistoryPostgresqlTest extends ezpTestCase
         $db->query( "SET search_path TO {$this->schema}" );
         foreach ( expLayoutsInstall::ownStatements( (string)file_get_contents( dirname( __DIR__ ) . '/sql/postgresql/schema.sql' ) ) as $statement )
             $this->assertNotFalse( $db->query( $statement ), strtok( $statement, "\n" ) );
+        // A table of the kernel, read when a layout is published
+        $this->assertNotFalse( $db->query( "CREATE TABLE ezsite_data ( name character varying(60) DEFAULT '' NOT NULL PRIMARY KEY, value text NOT NULL )" ) );
         $this->startHistory();
     }
 

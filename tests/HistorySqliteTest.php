@@ -27,6 +27,8 @@ class HistorySqliteTest extends ezpTestCase
         $connection = new SQLite3( $this->file );
         $connection->enableExceptions( true );
         $connection->exec( (string)file_get_contents( dirname( __DIR__ ) . '/sql/sqlite/schema.sql' ) );
+        // A table of the kernel, read when a layout is published
+        $connection->exec( "CREATE TABLE ezsite_data ( name TEXT DEFAULT '' NOT NULL PRIMARY KEY, value TEXT NOT NULL )" );
         $connection->close();
         eZDB::setInstance( eZDB::instance( 'sqlite3', array( 'database' => $name, 'server' => '', 'user' => '', 'password' => '' ), true ) );
         $this->startHistory();
