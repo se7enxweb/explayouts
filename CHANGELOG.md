@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.6.0 (2026-12-28)
+
+Needs a database update: `php extension/explayouts/bin/php/upgrade.php -s <siteaccess>`. Until it has run, layouts are shown,
+edited and published as before. Use explayouts_core 1.0.23, explayouts_ui 1.3.41, explayouts_ui_api 1.3.49 and
+sevenx_themes_media 1.5.107 with this version.
 
 ### Added
 
@@ -17,7 +21,8 @@
   languages without a translation or show the main text everywhere; an item can have an item view type of its own, and
   a layout a description. They are stored where Exponential Platform reads them: new columns of `explayouts_layout`,
   `explayouts_block` and `explayouts_collection_item`, added by the same database update. Until it has run nothing
-  changes. A cached page follows a scheduled change (Exponential 6.0.15). `explayouts.ini [ExtraFieldSettings]`,
+  changes. Page caches in front of the site follow a scheduled change; the content view cache does with a kernel that
+  has `expCacheUntil`. `explayouts.ini [ExtraFieldSettings]`,
   `expLayoutsExtraFields`, `bin/php/upgrade.php --remove-copies`, described in `doc/USAGE.md`.
 - **Settings for an Exponential Platform on the same database.** `KeepVersions` and `OlderServers` are also written to
   the row `explayouts_shared_settings` of `ezsite_data`, so that a publish in the Platform keeps as many versions of a
