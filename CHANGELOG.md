@@ -15,6 +15,13 @@
 - Deleting a layout in the classic layout list ends the waiting of the rules that wait for it, as the layout service
   does: a later layout with the same identifier no longer activates them.
 
+### Removed
+
+- 593 rows without a parent from the seed data (`share/db_data.dba`, `sql/oracle/data.sql`): parameters and collections
+  of blocks that do not exist, and items and queries of collections that do not exist. One of these queries belonged to
+  a collection ID above the seed's highest one, so a later new collection would have picked it up. No layout, zone,
+  block or rule changes.
+
 ## 1.5.2 (2026-12-21)
 
 ### Added
