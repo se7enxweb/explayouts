@@ -36,7 +36,7 @@ jobs:
             php -l "$f" > /dev/null || { echo "::error file=$f::syntax error on PHP ${{ matrix.php }}"; status=1; }
           done < <(git ls-files -z '*.php')
           exit $status
-      - name: Tests without the kernel (safe values, slider settings, layout groups, mail blocks, resolver, rule preload, change events, views)
+      - name: Tests without the kernel (safe values, slider settings, layout groups, mail blocks, resolver, rule preload, change events, server sync, views)
         run: |
           php tests/explayoutssafevaluetest.php
           php tests/explayoutsslidersettingstest.php
@@ -45,6 +45,7 @@ jobs:
           php tests/explayoutsresolvertest.php
           php tests/explayoutsrulepreloadtest.php
           php tests/explayoutschangeeventstest.php
+          php tests/explayoutsserversynctest.php
           php tests/explayoutsviewstest.php
 
   package:

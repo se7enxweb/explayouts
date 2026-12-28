@@ -17,6 +17,12 @@
   kernel's events `explayouts/layout/change` and `explayouts/rule/change` (`expLayoutsChangeEvents`, described in
   `doc/USAGE.md`). A change of a shared layout names every published layout that shows one of its zones.
   `tests/explayoutschangeeventstest.php`.
+- **Layout changes made on another server.** A layout published on one Exponential server, or in an Exponential Platform
+  that uses the same database, shows on every other server within about two seconds; before, a server with a `var`
+  directory of its own kept its cached layouts until they expired. After a publish in the Platform one Exponential server
+  also enables the waiting rules and sends the events of a publish. On by default, `explayouts.ini [ServerSyncSettings]`;
+  the address `explayouts/check_changes` lets the Platform start the check at once. Described in
+  `doc/several-servers.md` and, in German, `doc/several-servers.de.md`. `tests/explayoutsserversynctest.php`.
 
 ### Fixed
 
