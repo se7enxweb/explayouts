@@ -409,4 +409,13 @@ operator (0.1.18) 0.42 ms; the slider part alone 0.27 ms.
 - **Fetch functions** — build page logic on the `explayouts` module fetch functions (`layout`, `resolve_layout`, `resolve_layout_for_node`, `rules_for_node`) rather than querying the `explayouts_*` tables directly.
 - **Services** — for create/update/delete flows, use the `explayouts_core` service classes instead of storing `eZPersistentObject` rows yourself.
 
+- **Change events** — a change that alters published pages is announced through the kernel's events, so a cache or a front end that reads the layouts itself can follow. Nothing has to be installed or switched on; without a listener the events cost nothing. Attach a listener with `site.ini [Event] Listeners[]=<event>@<Class>::<method>` (web requests) and `[RunnableSettings] Listeners[]` (console commands and cron parts).
+
+  | Event | Arguments | Sent when |
+  |---|---|---|
+  | `explayouts/layout/change` | `string $action` (`published`, `updated`, `unpublished`, `deleted`), `string $identifier`, `bool $shared`, `string[] $linkedIdentifiers` | a published layout changed; `$linkedIdentifiers` are the published layouts that show a zone of it, also through another shared layout |
+  | `explayouts/rule/change` | `int $ruleId` | an enabled rule was added, changed (layout, priority, targets, conditions), enabled, disabled or removed |
+
+  One edit may send an event several times, and it is sent while the change is being written: collect in the listener and act at the end of the request. Drafts and disabled rules are not announced. When a shared layout is deleted its links may be gone already, so `$linkedIdentifiers` can be empty. The extension `exp_proxy_purge` uses these events to purge the pages of an Exponential Platform that reads the same layouts.
+
 Avoid subclassing the persistent value objects (`expLayoutsLayout` etc.); their definition maps to the `explayouts_*` schema and is treated as internal.

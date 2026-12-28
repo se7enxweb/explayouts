@@ -39,6 +39,18 @@ class expLayoutsRuleTarget extends eZPersistentObject
         ) );
     }
 
+    function store( $fieldFilters = null )
+    {
+        parent::store( $fieldFilters );
+        expLayoutsChangeEvents::rulePart( (int)$this->attribute( 'rule_id' ) );
+    }
+
+    function remove( $conditions = null, $extraConditions = null )
+    {
+        parent::remove( $conditions, $extraConditions );
+        expLayoutsChangeEvents::rulePart( (int)$this->attribute( 'rule_id' ) );
+    }
+
     public function displayValue()
     {
         $type = (string)$this->attribute( 'target_type' );

@@ -1,7 +1,8 @@
 <?php
 /**
  * Listeners that are told once whenever a layout has been published, whichever way the publish took. Before them, the
- * rules waiting for the layout are activated (expLayoutsRuleActivation).
+ * rules waiting for the layout are activated (expLayoutsRuleActivation). Other extensions listen to the kernel event
+ * explayouts/layout/change instead (expLayoutsChangeEvents), which also covers a removed layout.
  *
  * @copyright Copyright CJW Network - Coolscreen.de, JAC Systeme GmbH, Webmanufaktur and Exponential Foundation. All rights reserved.
  * @license GNU General Public License v2.0 (or any later version)
@@ -29,6 +30,8 @@ class expLayoutsPublishHooks
      */
     static function deleted( expLayoutsLayout $layout ): void
     {
+        if ( (int)$layout->attribute( 'status' ) === 2 )
+            expLayoutsChangeEvents::layout( $layout, 'deleted' );
         try
         {
             $identifier = (string)$layout->attribute( 'identifier' );
@@ -63,6 +66,8 @@ class expLayoutsPublishHooks
         {
             eZDebug::writeError( get_class( $e ) . ': ' . $e->getMessage(), __METHOD__ );
         }
+
+        expLayoutsChangeEvents::layout( $layout, 'published' );
 
         foreach ( self::$listeners as $listener )
         {

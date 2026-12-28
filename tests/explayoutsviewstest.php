@@ -162,6 +162,10 @@ class expLayoutsLayout extends vwObject
     public static $byIdentifier = array();
     public static function fetchByIdentifier( $identifier, $status = 2 ) { return isset( self::$byIdentifier[$identifier . '|' . $status] ) ? self::$byIdentifier[$identifier . '|' . $status] : false; }
 }
+class expLayoutsRuleActivation
+{
+    public static function waitingRules( $identifier ) { return array(); }
+}
 class expLayoutsZone extends vwObject
 {
     public static $zones = array();
@@ -251,6 +255,8 @@ class expLayoutsCoreRuleService
     public function listByLayout( $id ) { self::$asked[] = $id; return array(); }
 }
 
+require_once $root . '/classes/explayoutspublishhooks.php';
+require_once $root . '/classes/explayoutschangeevents.php';
 require_once $root . '/classes/explayoutsresolver.php';
 require_once $root . '/classes/explayoutslanguageaccess.php';
 require_once $root . '/classes/explayoutstranslationstatus.php';

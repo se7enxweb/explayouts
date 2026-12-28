@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Change events.** Publishing, unpublishing or deleting a layout, editing a published one in place, and every change
+  of an enabled rule (mapping, targets, conditions, priority, enable, disable, delete) are announced through the
+  kernel's events `explayouts/layout/change` and `explayouts/rule/change` (`expLayoutsChangeEvents`, described in
+  `doc/USAGE.md`). A change of a shared layout names every published layout that shows one of its zones.
+  `tests/explayoutschangeeventstest.php`.
+
+### Fixed
+
+- Deleting a layout in the classic layout list ends the waiting of the rules that wait for it, as the layout service
+  does: a later layout with the same identifier no longer activates them.
+
 ## 1.5.2 (2026-12-21)
 
 ### Added
