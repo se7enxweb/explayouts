@@ -144,6 +144,13 @@ MongoDB the script creates the missing collection and index from `sql/mongodb/sc
 run, the layouts of the site are not shown (the page is drawn without a layout) and the setup and dashboard views of
 the administration say that the upgrade is pending.
 
+Version 1.6.0 adds the table `explayouts_layout_version` (the versions a publish replaced). The same script creates it,
+also from an installation that has not run the upgrade to 1.5.0 yet; `./console exp:upgrade` runs it as one of its
+steps. It creates one new table and touches no other, so it takes no lock on the layouts of a running site. The site,
+the layout editor and publishing work without it: only the history stays empty, and the setup and dashboard views say
+so. Several web servers on one database can be updated one after the other: a server with an older version does not
+see the new table, and what it publishes replaces a layout without keeping the old version.
+
 ## 4. Regenerate autoloads and clear caches
 
 ```bash

@@ -22,11 +22,15 @@ class expLayoutsZone extends eZPersistentObject
 
     static function fetch( $id, $asObject = true )
     {
+        if ( expLayoutsVersionRows::isId( $id ) )
+            return expLayoutsVersionRows::fetchOne( 'expLayoutsZone', 'id', $id, $asObject, null );
         return eZPersistentObject::fetchObject( self::definition(), null, array( 'id' => $id ), $asObject );
     }
 
     static function fetchByLayout( $layoutId, $status = 2, $asObject = true )
     {
+        if ( expLayoutsVersionRows::isId( $layoutId ) )
+            return expLayoutsVersionRows::fetch( 'expLayoutsZone', 'layout_id', $layoutId, $asObject );
         $conditions = array( 'layout_id' => $layoutId );
         if ( $status !== null )
             $conditions['status'] = $status;

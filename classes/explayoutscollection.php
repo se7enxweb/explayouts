@@ -21,11 +21,15 @@ class expLayoutsCollection extends eZPersistentObject
 
     static function fetch( $id, $asObject = true )
     {
+        if ( expLayoutsVersionRows::isId( $id ) )
+            return expLayoutsVersionRows::fetchOne( 'expLayoutsCollection', 'id', $id, $asObject, null );
         return eZPersistentObject::fetchObject( self::definition(), null, array( 'id' => (int)$id ), $asObject );
     }
 
     static function fetchByBlock( $blockId, $asObject = true )
     {
+        if ( expLayoutsVersionRows::isId( $blockId ) )
+            return expLayoutsVersionRows::fetchOne( 'expLayoutsCollection', 'block_id', $blockId, $asObject, false );
         $list = eZPersistentObject::fetchObjectList( self::definition(), null,
             array( 'block_id' => $blockId ), null, array( 'limit' => 1 ), $asObject );
         if ( is_array( $list ) && count( $list ) > 0 )

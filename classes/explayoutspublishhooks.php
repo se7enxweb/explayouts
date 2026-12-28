@@ -25,7 +25,7 @@ class expLayoutsPublishHooks
 
     /**
      * A layout row was removed. When no other row (draft or published) keeps its identifier, the rules waiting for
-     * that identifier stop waiting: the identifier is free again, and a new layout that takes it must not activate a
+     * that identifier stop waiting and its old versions are removed: the identifier is free again, and a new layout that takes it must not activate a
      * rule written for the removed one. Removing a draft while publishing it over its published layout keeps them.
      */
     static function deleted( expLayoutsLayout $layout ): void
@@ -48,6 +48,8 @@ class expLayoutsPublishHooks
                 $rule->setAttribute( 'activate_with_layout', '' );
                 $rule->store();
             }
+            // nor does it get the versions of the removed one
+            expLayoutsHistory::removeByIdentifier( $identifier );
         }
         catch ( \Throwable $e )
         {

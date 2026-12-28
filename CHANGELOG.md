@@ -4,6 +4,14 @@
 
 ### Added
 
+- **Layout history.** A publish keeps the version of the layout it replaces, with its zones, blocks, translations and
+  collections, in the new table `explayouts_layout_version`. `explayouts/layout_history/<layout id>` (History in the
+  layout lists and in the layout editor) lists the versions, shows each one and makes one the draft again; nothing is
+  published by that. The newest ten are kept (`explayouts.ini [HistorySettings] KeepVersions`, 0 keeps none). The
+  database update is `update/database/<database>/1.6/dbupdate-1.5.2-1.6.0.sql`, run by `bin/php/upgrade.php` and by
+  `./console exp:upgrade`; it adds a table and changes none. Until it has run, layouts are shown, edited and published
+  as before, and no versions are kept. `expLayoutsHistory`, described in `doc/USAGE.md`. `tests/HistorySqliteTest.php`,
+  `tests/HistoryDbTest.php` (MySQL, MariaDB), `tests/HistoryPostgresqlTest.php`.
 - **Change events.** Publishing, unpublishing or deleting a layout, editing a published one in place, and every change
   of an enabled rule (mapping, targets, conditions, priority, enable, disable, delete) are announced through the
   kernel's events `explayouts/layout/change` and `explayouts/rule/change` (`expLayoutsChangeEvents`, described in
@@ -12,6 +20,11 @@
 
 ### Fixed
 
+- Publishing in the classic layout form is one transaction, and removes the zones, blocks and collections of the layout
+  it replaces: they stayed in the database with no layout row to them.
+- `expLayoutsSchemaUpgrade::tableExists()` finds the tables on SQLite. The kernel's list for SQLite names only the
+  tables that start with `ez`, so `bin/php/upgrade.php` wanted to create the translation table again there and stopped,
+  and a pending upgrade was not noticed.
 - Deleting a layout in the classic layout list ends the waiting of the rules that wait for it, as the layout service
   does: a later layout with the same identifier no longer activates them.
 

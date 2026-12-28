@@ -79,6 +79,12 @@
                 { "keys": { "layout_id": 1 }, "options": { "name": "idx_layout" } },
                 { "keys": { "token": 1 }, "options": { "unique": true, "name": "idx_token" } }
             ]
+        },
+        {
+            "name": "explayouts_layout_version",
+            "indexes": [
+                { "keys": { "layout_identifier": 1, "version": 1 }, "options": { "unique": true, "name": "idx_identifier_version" } }
+            ]
         }
     ]
 }

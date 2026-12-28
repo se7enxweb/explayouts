@@ -1357,5 +1357,104 @@
         <source>The database of the layouts has the schema of an earlier version. Run "php extension/explayouts/bin/php/upgrade.php -s &lt;siteaccess&gt; --dry-run" and then without --dry-run once for each database. Layouts are not shown on the site until then.</source>
         <translation>Die Datenbank der Layouts hat das Schema einer früheren Version. Führen Sie für jede Datenbank einmal „php extension/explayouts/bin/php/upgrade.php -s &lt;siteaccess&gt; --dry-run“ und danach ohne --dry-run aus. Bis dahin werden Layouts auf der Website nicht angezeigt.</translation>
     </message>
+    <message>
+        <source>The database of the layouts has no place for layout versions yet, so publishing keeps no old versions. Everything else works. Run "php extension/explayouts/bin/php/upgrade.php -s &lt;siteaccess&gt; --dry-run" and then without --dry-run once for each database.</source>
+        <translation>Die Datenbank der Layouts hat noch keinen Platz für Layoutversionen, deshalb bleiben beim Veröffentlichen keine alten Versionen erhalten. Alles andere funktioniert. Führen Sie für jede Datenbank einmal „php extension/explayouts/bin/php/upgrade.php -s &lt;siteaccess&gt; --dry-run“ und danach ohne --dry-run aus.</translation>
+    </message>
+</context>
+<context>
+    <name>explayouts/history</name>
+    <message>
+        <source>History of %layout</source>
+        <translation>Verlauf von %layout</translation>
+    </message>
+    <message>
+        <source>History</source>
+        <translation>Verlauf</translation>
+    </message>
+    <message>
+        <source>The database of the layouts has no place for old versions yet: its update has not run.</source>
+        <translation>Die Datenbank der Layouts hat noch keinen Platz für alte Versionen: Ihre Aktualisierung wurde noch nicht ausgeführt.</translation>
+    </message>
+    <message>
+        <source>Publishing keeps the version it replaces. The newest %count are kept.</source>
+        <translation>Beim Veröffentlichen bleibt die ersetzte Version erhalten. Die neuesten %count werden aufbewahrt.</translation>
+    </message>
+    <message>
+        <source>No old versions are kept (explayouts.ini [HistorySettings] KeepVersions).</source>
+        <translation>Es werden keine alten Versionen aufbewahrt (explayouts.ini [HistorySettings] KeepVersions).</translation>
+    </message>
+    <message>
+        <source>Edit draft</source>
+        <translation>Entwurf bearbeiten</translation>
+    </message>
+    <message>
+        <source>Version</source>
+        <translation>Version</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>Published</source>
+        <translation>Veröffentlicht</translation>
+    </message>
+    <message>
+        <source>Replaced</source>
+        <translation>Ersetzt</translation>
+    </message>
+    <message>
+        <source>Actions</source>
+        <translation>Aktionen</translation>
+    </message>
+    <message>
+        <source>Draft</source>
+        <translation>Entwurf</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation>Ansehen</translation>
+    </message>
+    <message>
+        <source>Replace the current draft with version %version? The changes of the draft are lost.</source>
+        <translation>Den aktuellen Entwurf durch Version %version ersetzen? Die Änderungen des Entwurfs gehen verloren.</translation>
+    </message>
+    <message>
+        <source>Make version %version the draft of this layout?</source>
+        <translation>Version %version zum Entwurf dieses Layouts machen?</translation>
+    </message>
+    <message>
+        <source>Restore as draft</source>
+        <translation>Als Entwurf wiederherstellen</translation>
+    </message>
+    <message>
+        <source>There are no old versions yet.</source>
+        <translation>Es gibt noch keine alten Versionen.</translation>
+    </message>
+    <message>
+        <source>This version does not exist any more.</source>
+        <translation>Diese Version gibt es nicht mehr.</translation>
+    </message>
+    <message>
+        <source>Version %version is the draft of this layout now. The site shows it after you publish the draft.</source>
+        <translation>Version %version ist jetzt der Entwurf dieses Layouts. Die Website zeigt sie, nachdem Sie den Entwurf veröffentlicht haben.</translation>
+    </message>
+    <message>
+        <source>The shared layout these zones were linked to is gone, so they are empty: %zones</source>
+        <translation>Das geteilte Layout, mit dem diese Zonen verknüpft waren, gibt es nicht mehr. Sie sind deshalb leer: %zones</translation>
+    </message>
+    <message>
+        <source>This version cannot be read.</source>
+        <translation>Diese Version kann nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <source>This version was stored in a format this installation does not know.</source>
+        <translation>Diese Version wurde in einem Format gespeichert, das diese Installation nicht kennt.</translation>
+    </message>
+    <message>
+        <source>Only a version of a published layout can be restored.</source>
+        <translation>Nur eine Version eines veröffentlichten Layouts kann wiederhergestellt werden.</translation>
+    </message>
 </context>
 </TS>

@@ -97,9 +97,8 @@ class Setup extends \Exponential\Runnable\ModuleView
                 $message = $result['message'];
         }
 
-        $upgradePending = \expLayoutsSchemaUpgrade::isPending();
         $tpl = \eZTemplate::factory();
-        $tpl->setVariable( 'schema_upgrade_notice', $upgradePending ? \expLayoutsSchemaUpgrade::pendingNotice() : '' );
+        $tpl->setVariable( 'schema_upgrade_notice', \expLayoutsSchemaUpgrade::pendingNotice() );
         $tpl->setVariable( 'db_type', $dbType );
         $tpl->setVariable( 'schema_file', $schemaFile );
         $tpl->setVariable( 'message', $message );

@@ -1,7 +1,8 @@
 <?php
 /**
  * Brings the database of an existing explayouts installation to the current schema: the table for block parameter
- * translations, the main language column of a layout and the column of a rule that waits for a layout. The package
+ * translations, the main language column of a layout, the column of a rule that waits for a layout and the table of
+ * replaced layout versions. The package
  * keeps no schema version, so a statement of the update file is pending when the object it creates is missing, and
  * running the upgrade a second time changes nothing.
  * bin/php/upgrade.php is the command line front end.
@@ -11,8 +12,11 @@
  */
 class expLayoutsSchemaUpgrade
 {
-    /** The update file, relative to extension/explayouts/update/database/<dialect>/ */
+    /** The update file of 1.5, relative to extension/explayouts/update/database/<dialect>/ */
     const UPDATE_FILE = '1.5/dbupdate-1.4.43-1.5.0.sql';
+
+    /** The update file of 1.6. Layouts are shown, edited and published without it, so it is no part of isPending(). */
+    const FEATURE_FILE = '1.6/dbupdate-1.5.2-1.6.0.sql';
 
     const TRANSLATION_TABLE = 'explayouts_block_parameter_translation';
     const LAYOUT_TABLE = 'explayouts_layout';
@@ -67,6 +71,12 @@ class expLayoutsSchemaUpgrade
      */
     static function tableExists( $db, $table )
     {
+        if ( self::dialect( $db->databaseName() ) === 'sqlite' )
+        {
+            // the kernel's list for SQLite names the ez* tables only
+            $rows = $db->arrayQuery( "SELECT name FROM sqlite_master WHERE type = 'table' AND lower( name ) = '" . $db->escapeString( strtolower( $table ) ) . "'" );
+            return is_array( $rows ) && count( $rows ) > 0;
+        }
         $tables = $db->relationList( eZDBInterface::RELATION_TABLE );
         if ( !is_array( $tables ) )
             return false;
@@ -142,6 +152,39 @@ class expLayoutsSchemaUpgrade
     }
 
     /**
+     * The statements of the update file of 1.6 that still have to run: all of them when the table of replaced layout
+     * versions is missing.
+     *
+     * @param eZDBInterface $db
+     * @param string $sql contents of the update file
+     * @return string[]
+     */
+    static function pendingFeatureStatements( $db, $sql )
+    {
+        return self::tableExists( $db, expLayoutsHistory::TABLE ) ? array() : expLayoutsInstall::ownStatements( $sql );
+    }
+
+    /**
+     * What the features of 1.6 miss in the database, for a notice; the site, the editor and publishing work without.
+     *
+     * @return string[] names of tables and columns
+     */
+    static function missingFeatures()
+    {
+        try
+        {
+            $db = eZDB::instance();
+            if ( !$db || !$db->isConnected() || !self::tableExists( $db, self::LAYOUT_TABLE ) )
+                return array();
+            return self::tableExists( $db, expLayoutsHistory::TABLE ) ? array() : array( expLayoutsHistory::TABLE );
+        }
+        catch ( Throwable $e )
+        {
+            return array();
+        }
+    }
+
+    /**
      * Whether the database still has the schema of an earlier version: explayouts_layout exists but has no main
      * language column, or explayouts_rule has no waiting column. Looked at once per request. A database without the
      * table (nothing installed yet), a driver that has no columns (MongoDB) and a database that cannot be read are not
@@ -183,12 +226,14 @@ class expLayoutsSchemaUpgrade
     }
 
     /**
-     * The notice the setup and dashboard views show while the upgrade is pending.
+     * The notice the setup and dashboard views show while the upgrade is pending, '' when nothing is.
      *
      * @return string
      */
     static function pendingNotice()
     {
+        if ( !self::isPending() )
+            return self::missingFeatures() ? ezpI18n::tr( 'explayouts/schema', 'The database of the layouts has no place for layout versions yet, so publishing keeps no old versions. Everything else works. Run "php extension/explayouts/bin/php/upgrade.php -s <siteaccess> --dry-run" and then without --dry-run once for each database.' ) : '';
         return ezpI18n::tr( 'explayouts/schema', 'The database of the layouts has the schema of an earlier version. Run "php extension/explayouts/bin/php/upgrade.php -s <siteaccess> --dry-run" and then without --dry-run once for each database. Layouts are not shown on the site until then.' );
     }
 
@@ -269,7 +314,16 @@ class expLayoutsSchemaUpgrade
             return $result;
         }
 
-        $result['pending'] = self::pendingStatements( $db, (string)file_get_contents( $file ) );
+        $featureFile = eZSys::rootDir() . '/extension/explayouts/update/database/' . $result['dialect'] . '/' . self::FEATURE_FILE;
+        if ( !is_file( $featureFile ) )
+        {
+            $result['errors'][] = 'The update file ' . $featureFile . ' is missing.';
+            return $result;
+        }
+
+        $result['pending'] = array_merge(
+            self::pendingStatements( $db, (string)file_get_contents( $file ) ),
+            self::pendingFeatureStatements( $db, (string)file_get_contents( $featureFile ) ) );
 
         if ( !$dryRun )
         {
@@ -284,6 +338,7 @@ class expLayoutsSchemaUpgrade
                 $result['executed']++;
             }
             self::forgetPending();
+            expLayoutsHistory::forgetAvailable();
         }
 
         // On a dry run the column may still be missing, and nothing can be read through it: count the rows instead

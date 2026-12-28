@@ -26,6 +26,13 @@
 [TranslationSettings]
 MissingTranslation=fallback
 
+# KeepVersions: how many replaced versions of a layout are kept. A publish keeps the version it replaces, and an editor
+# can look at it and make it the draft again (History in the layout list and in the layout editor). The oldest go when
+# there are more. 0 keeps none, and the next publish of a layout removes the versions it has. An installation whose
+# database has no table explayouts_layout_version yet (bin/php/upgrade.php) keeps none.
+[HistorySettings]
+KeepVersions=10
+
 
 
 # The template block "image" (explayouts/tpl_block/image.tpl) draws the image of the page: the first of these fields

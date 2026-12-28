@@ -35,8 +35,19 @@ class Preview extends \Exponential\Runnable\ModuleView
         if ( $language !== '' && !in_array( $language, \eZContentLanguage::fetchLocaleList(), true ) )
             return $this->viewResult( isset( $Result ) ? $Result : null,  $module->handleError( \eZError::KERNEL_NOT_FOUND, 'kernel' ) );
 
-        // The zones of the layout's own status: a draft shows its draft blocks
-        $prepared = \expLayoutsRenderer::prepareLayout( $layout, (int)$layout->attribute( 'status' ), true, $language !== '' ? $language : null );
+        if ( isset( $Params['Version'] ) && $Params['Version'] )
+        {
+            // a replaced version of the layout (expLayoutsHistory)
+            $version = \expLayoutsHistory::version( $layout, (int)$Params['Version'] );
+            if ( !$version )
+                return $this->viewResult( isset( $Result ) ? $Result : null,  $module->handleError( \eZError::KERNEL_NOT_FOUND, 'kernel' ) );
+            $prepared = \expLayoutsHistory::prepare( $version, $language !== '' ? $language : null );
+        }
+        else
+        {
+            // The zones of the layout's own status: a draft shows its draft blocks
+            $prepared = \expLayoutsRenderer::prepareLayout( $layout, (int)$layout->attribute( 'status' ), true, $language !== '' ? $language : null );
+        }
 
         $tpl = \eZTemplate::factory();
         $tpl->setVariable( 'layout', $prepared );
