@@ -1012,15 +1012,15 @@ $schema = array (
       ),
       'language_mask' => 
       array (
-        'length' => 11,
-        'type' => 'int',
+        'length' => 20,
+        'type' => 'bigint',
         'not_null' => '1',
         'default' => 0,
       ),
       'main_language_id' => 
       array (
-        'length' => 11,
-        'type' => 'int',
+        'length' => 20,
+        'type' => 'bigint',
         'not_null' => '1',
         'default' => 0,
       ),
@@ -1212,8 +1212,8 @@ $schema = array (
       ),
       'language_id' => 
       array (
-        'length' => 11,
-        'type' => 'int',
+        'length' => 20,
+        'type' => 'bigint',
         'not_null' => '1',
         'default' => 0,
       ),

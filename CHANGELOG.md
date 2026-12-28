@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- The copies of the tag tables in `share/db_schema.dba` and `sql/` have 64 bit language columns, as eztags 2.4.39 has.
+  An installation made from them stopped at 30 content languages with tags; Exponential holds 62. Existing sites get the
+  columns from the upgrade of eztags.
+
 ## 1.6.0 (2026-12-28)
 
 Needs a database update: `php extension/explayouts/bin/php/upgrade.php -s <siteaccess>`. Until it has run, layouts are shown,
