@@ -152,8 +152,8 @@ class expLayoutsSchemaUpgrade
     }
 
     /**
-     * The statements of the update file of 1.6 that still have to run: all of them when the table of replaced layout
-     * versions is missing.
+     * The statements of the update file of 1.6 that still have to run: ALTER TABLE for a column that is missing, the
+     * others when the table of replaced layout versions is missing.
      *
      * @param eZDBInterface $db
      * @param string $sql contents of the update file
@@ -161,7 +161,17 @@ class expLayoutsSchemaUpgrade
      */
     static function pendingFeatureStatements( $db, $sql )
     {
-        return self::tableExists( $db, expLayoutsHistory::TABLE ) ? array() : expLayoutsInstall::ownStatements( $sql );
+        $tableMissing = !self::tableExists( $db, expLayoutsHistory::TABLE );
+        $pending = array();
+        foreach ( expLayoutsInstall::ownStatements( $sql ) as $statement )
+        {
+            $isPending = preg_match( '/^ALTER TABLE (explayouts_(?:layout|block|collection_item)) ADD (?:COLUMN )?\(?(\w+)/i', trim( $statement ), $match )
+                ? !self::columnExists( $db, $match[1], $match[2] )
+                : $tableMissing;
+            if ( $isPending )
+                $pending[] = $statement;
+        }
+        return $pending;
     }
 
     /**
@@ -176,7 +186,10 @@ class expLayoutsSchemaUpgrade
             $db = eZDB::instance();
             if ( !$db || !$db->isConnected() || !self::tableExists( $db, self::LAYOUT_TABLE ) )
                 return array();
-            return self::tableExists( $db, expLayoutsHistory::TABLE ) ? array() : array( expLayoutsHistory::TABLE );
+            $missing = self::tableExists( $db, expLayoutsHistory::TABLE ) ? array() : array( expLayoutsHistory::TABLE );
+            if ( !expLayoutsBlock::hasExtraColumns() )
+                $missing[] = 'explayouts_block.config';
+            return $missing;
         }
         catch ( Throwable $e )
         {
@@ -233,7 +246,7 @@ class expLayoutsSchemaUpgrade
     static function pendingNotice()
     {
         if ( !self::isPending() )
-            return self::missingFeatures() ? ezpI18n::tr( 'explayouts/schema', 'The database of the layouts has no place for layout versions yet, so publishing keeps no old versions. Everything else works. Run "php extension/explayouts/bin/php/upgrade.php -s <siteaccess> --dry-run" and then without --dry-run once for each database.' ) : '';
+            return self::missingFeatures() ? ezpI18n::tr( 'explayouts/schema', 'The database of the layouts has no place for layout versions and for the display settings of blocks yet, so publishing keeps no old versions and those settings cannot be made. Everything else works. Run "php extension/explayouts/bin/php/upgrade.php -s <siteaccess> --dry-run" and then without --dry-run once for each database.' ) : '';
         return ezpI18n::tr( 'explayouts/schema', 'The database of the layouts has the schema of an earlier version. Run "php extension/explayouts/bin/php/upgrade.php -s <siteaccess> --dry-run" and then without --dry-run once for each database. Layouts are not shown on the site until then.' );
     }
 
@@ -339,6 +352,7 @@ class expLayoutsSchemaUpgrade
             }
             self::forgetPending();
             expLayoutsHistory::forgetAvailable();
+            expLayoutsBlock::resetUuidColumn();
         }
 
         // On a dry run the column may still be missing, and nothing can be read through it: count the rows instead

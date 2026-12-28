@@ -61,7 +61,7 @@ jobs:
       - name: Install Exponential
         run: |
           for attempt in 1 2 3; do
-            composer update --with-all-dependencies --prefer-dist --no-progress --no-interaction --ignore-platform-req=php --ignore-platform-req=ext-mongodb && break
+            composer update --with-all-dependencies --prefer-dist --no-progress --no-interaction --ignore-platform-req=ext-mongodb && break
             [ "$attempt" = 3 ] && exit 1
             sleep $((attempt * 15))
           done

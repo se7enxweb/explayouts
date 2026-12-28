@@ -18,12 +18,15 @@ class Upgrade extends \Exponential\Runnable\Command
     {
         $cli = $this->cli();
         $script = $this->script( array(
-            'description' => 'Upgrades the explayouts database schema: the translation table, the main language column, the main language of existing layouts and the table of replaced layout versions.',
+            'description' => 'Upgrades the explayouts database schema: the translation table, the main language column, the main language of existing layouts, the table of replaced layout versions and the display settings of blocks and items.',
             'use-session' => false,
             'use-modules' => false,
             'use-extensions' => true,
         ) );
-        $options = $this->startup( '[dry-run]', '', array( 'dry-run' => 'Print what would be done, change nothing.' ) );
+        $options = $this->startup( '[dry-run][remove-copies]', '', array(
+            'dry-run' => 'Print what would be done, change nothing.',
+            'remove-copies' => 'Remove the copies of the display settings that servers with an explayouts before 1.6 need ([ExtraFieldSettings] OlderServers=disabled).',
+        ) );
         $dryRun = (bool)$options['dry-run'];
 
         $language = \eZContentLanguage::topPriorityLanguage();
@@ -48,6 +51,20 @@ class Upgrade extends \Exponential\Runnable\Command
             $cli->output( ( $dryRun ? 'Would run: ' : 'Ran: ' ) . strtok( $statement, "\n" ) );
         $cli->output( 'Main language for ' . $result['layouts'] . ' layouts: ' . $result['language'] );
         $cli->output( 'Other databases were not looked at: run again with -s for a siteaccess of each.' );
+
+        if ( $options['remove-copies'] && !$result['errors'] )
+        {
+            try
+            {
+                $copies = \expLayoutsExtraFields::removeCopies( $dryRun );
+                $cli->output( ( $dryRun ? 'Copies of display settings that would be removed: ' : 'Removed copies of display settings: ' ) . $copies['copies']
+                              . ' (' . $copies['adopted'] . ' of them written by an older server and taken over)' );
+            }
+            catch ( \Throwable $e )
+            {
+                $result['errors'][] = $e->getMessage();
+            }
+        }
 
         foreach ( $result['errors'] as $error )
             $cli->error( 'FAIL ' . $error );

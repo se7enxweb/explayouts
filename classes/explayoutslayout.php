@@ -3,6 +3,14 @@ class expLayoutsLayout extends eZPersistentObject
 {
     static function definition()
     {
+        $definition = self::fullDefinition();
+        if ( !expLayoutsBlock::hasExtraColumns() )
+            unset( $definition['fields']['description'] );
+        return $definition;
+    }
+
+    protected static function fullDefinition()
+    {
         return array(
             "fields" => array(
                 "id" => array( 'name' => 'ID', 'datatype' => 'integer', 'default' => 0, 'required' => true ),
@@ -14,6 +22,8 @@ class expLayoutsLayout extends eZPersistentObject
                 "status" => array( 'name' => 'Status', 'datatype' => 'integer', 'default' => 1, 'required' => true ),
                 "created" => array( 'name' => 'Created', 'datatype' => 'integer', 'default' => 0, 'required' => false ),
                 "modified" => array( 'name' => 'Modified', 'datatype' => 'integer', 'default' => 0, 'required' => false ),
+                // NULL when code without this column wrote the row, see expLayoutsExtraFields
+                "description" => array( 'name' => 'Description', 'datatype' => 'text', 'default' => null, 'required' => false ),
             ),
             "keys" => array( "id" ),
             "increment_key" => "id",
@@ -35,7 +45,9 @@ class expLayoutsLayout extends eZPersistentObject
             'created' => time(),
             'modified' => time(),
         );
-        return new self( $row );
+        $layout = new self( $row );
+        expLayoutsExtraFields::setDescription( $layout, '' );
+        return $layout;
     }
 
     /** The locale of the site's top priority content language, '' when there is none. */

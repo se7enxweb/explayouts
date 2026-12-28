@@ -200,6 +200,7 @@ class expLayoutsImporter
         $layout->setAttribute( 'name', (string)$data['name'] . ' (imported)' );
         $layout->setAttribute( 'layout_type', $data['layout_type'] );
         $layout->setAttribute( 'shared', !empty( $data['shared'] ) ? 1 : 0 );
+        expLayoutsExtraFields::setDescription( $layout, isset( $data['description'] ) && is_scalar( $data['description'] ) ? $data['description'] : '' );
         // always a draft, whatever the export says
         $layout->setAttribute( 'status', 1 );
         $layout->setAttribute( 'created', time() );
@@ -251,6 +252,7 @@ class expLayoutsImporter
 
     static function importBlock( array $blockData, $zoneId, $layoutId, array &$unknownLanguages = array() )
     {
+        $blockData = expLayoutsExtraFields::importData( $blockData );
         $name = isset( $blockData['name'] ) && is_scalar( $blockData['name'] ) ? (string)$blockData['name']
             : ( isset( $blockData['definition_identifier'] ) && is_string( $blockData['definition_identifier'] ) ? $blockData['definition_identifier'] : 'block' );
         $definition = isset( $blockData['definition_identifier'] ) ? $blockData['definition_identifier'] : 'text';
@@ -266,6 +268,7 @@ class expLayoutsImporter
         }
         if ( isset( $blockData['position'] ) )
             $block->setAttribute( 'position', (int)$blockData['position'] );
+        expLayoutsExtraFields::importBlock( $block, $blockData );
         $block->store();
 
         $blockId = (int)$block->attribute( 'id' );
@@ -307,10 +310,12 @@ class expLayoutsImporter
                     );
                     if ( isset( $itemData['position'] ) )
                         $item->setAttribute( 'position', (int)$itemData['position'] );
+                    expLayoutsExtraFields::importItem( $item, $itemData );
                     $item->store();
                 }
             }
         }
+        expLayoutsExtraFields::writeCopy( $block, true );
 
         return $block;
     }

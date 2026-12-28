@@ -33,6 +33,18 @@ MissingTranslation=fallback
 [HistorySettings]
 KeepVersions=10
 
+# The display settings of blocks and of the items in them (expLayoutsExtraFields): shown, hidden or shown between two
+# times, and how long a page with the block may be cached.
+# MinimumLifetime: seconds. A block can ask for a shorter lifetime of the page; one below this is raised to it, so that a
+# small number does not take a busy page out of the caches. "Do not cache" of a block is an explicit choice of the editor
+# and not affected: Exponential caches whole pages, so it takes every page with the block out of the page caches.
+# OlderServers: enabled (default) also writes a copy of the settings into the block parameter _exp_fields, which servers
+# with an explayouts before 1.6 on the same database pass on when they publish. Once all servers are updated, set it to
+# disabled and run  php extension/explayouts/bin/php/upgrade.php -s <siteaccess> --remove-copies
+[ExtraFieldSettings]
+MinimumLifetime=60
+OlderServers=enabled
+
 
 
 # The template block "image" (explayouts/tpl_block/image.tpl) draws the image of the page: the first of these fields

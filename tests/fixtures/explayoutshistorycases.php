@@ -23,6 +23,7 @@ trait expLayoutsHistoryCases
         expLayoutsHistory::forgetAvailable();
         expLayoutsBlock::resetUuidColumn();
         $this->keep( 10 );
+        eZINI::instance( 'explayouts.ini' )->setVariable( 'ExtraFieldSettings', 'OlderServers', 'enabled' );
     }
 
     private function rowCount( string $table, string $where = '1 = 1' ): int

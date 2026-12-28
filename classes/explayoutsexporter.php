@@ -37,7 +37,8 @@ class expLayoutsExporter
             );
         }
 
-        return array(
+        $description = expLayoutsExtraFields::description( $layout );
+        return ( $description !== '' ? array( 'description' => $description ) : array() ) + array(
             'version' => 2,
             'identifier' => $layout->attribute( 'identifier' ),
             'name' => $layout->attribute( 'name' ),
@@ -69,20 +70,21 @@ class expLayoutsExporter
         {
             $parameters[$param->attribute( 'name' )] = $param->attribute( 'value' );
         }
+        $settings = expLayoutsExtraFields::exportBlock( $block, $parameters );
 
         $collection = expLayoutsCollection::fetchByBlock( $block->attribute( 'id' ) );
         $exportedCollection = false;
         if ( $collection )
         {
             $items = array();
-            foreach ( expLayoutsCollectionItem::fetchByCollection( $collection->attribute( 'id' ) ) as $item )
+            foreach ( expLayoutsExtraFields::withCopies( $collection->attribute( 'id' ), expLayoutsCollectionItem::fetchByCollection( $collection->attribute( 'id' ) ) ) as $item )
             {
                 $items[] = array(
                     'position' => (int)$item->attribute( 'position' ),
                     'value_type' => $item->attribute( 'value_type' ),
                     'value_id' => (int)$item->attribute( 'value_id' ),
                     'item_type' => $item->attribute( 'item_type' ),
-                );
+                ) + expLayoutsExtraFields::exportItem( $item );
             }
 
             $exportedCollection = array(
@@ -102,10 +104,10 @@ class expLayoutsExporter
             'view_type' => $block->attribute( 'view_type' ),
             'name' => $block->attribute( 'name' ),
             'position' => (int)$block->attribute( 'position' ),
-            'parameters' => $parameters,
+            'parameters' => expLayoutsExtraFields::withoutReserved( $parameters ),
             'translations' => $translations ? $translations : new stdClass(),
             'collection' => $exportedCollection,
-        );
+        ) + $settings;
     }
 }
 

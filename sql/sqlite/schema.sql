@@ -1,4 +1,6 @@
 CREATE TABLE explayouts_block (
+  always_available INTEGER(11) NOT NULL DEFAULT '1',
+  config longtext,
   definition_identifier varchar(255) NOT NULL DEFAULT '',
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   item_view_type text NOT NULL,
@@ -8,6 +10,7 @@ CREATE TABLE explayouts_block (
   placeholder varchar(255) NOT NULL DEFAULT '',
   position INTEGER(11) NOT NULL DEFAULT '0',
   status INTEGER(11) NOT NULL DEFAULT '1',
+  translatable INTEGER(11) NOT NULL DEFAULT '1',
   uuid varchar(36) NOT NULL DEFAULT '',
   view_type varchar(255) NOT NULL DEFAULT '',
   zone_id INTEGER(11) NOT NULL DEFAULT '0'
@@ -82,11 +85,13 @@ CREATE TABLE explayouts_collection (
 
 CREATE TABLE explayouts_collection_item (
   collection_id INTEGER(11) NOT NULL DEFAULT '0',
+  config longtext,
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   item_type varchar(255) NOT NULL DEFAULT 'manual',
   position INTEGER(11) NOT NULL DEFAULT '0',
   value_id INTEGER(11) NOT NULL DEFAULT '0',
-  value_type varchar(255) NOT NULL DEFAULT 'ez_content'
+  value_type varchar(255) NOT NULL DEFAULT 'ez_content',
+  view_type varchar(255) NOT NULL DEFAULT ''
 );
   CREATE  INDEX idx_collection_item_collection_position ON explayouts_collection_item  ( collection_id, position );
 
@@ -108,6 +113,7 @@ CREATE TABLE explayouts_collection_query (
 
 CREATE TABLE explayouts_layout (
   created INTEGER(11) NOT NULL DEFAULT '0',
+  description longtext,
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   identifier varchar(255) NOT NULL DEFAULT '',
   layout_type varchar(255) NOT NULL DEFAULT '',

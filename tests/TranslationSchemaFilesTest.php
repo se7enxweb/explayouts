@@ -94,6 +94,28 @@ class TranslationSchemaFilesTest extends TestCase
         }
     }
 
+    /** The columns of the display settings are in every file that describes the tables. */
+    public function testEverySchemaAndUpdateFileHasTheColumnsOfTheDisplaySettings(): void
+    {
+        $schema = array();
+        include self::root() . '/share/db_schema.dba';
+        foreach ( array( 'explayouts_layout' => array( 'description' ), 'explayouts_block' => array( 'config', 'always_available', 'translatable' ),
+                         'explayouts_collection_item' => array( 'view_type', 'config' ) ) as $table => $columns )
+        {
+            foreach ( $columns as $column )
+            {
+                $this->assertArrayHasKey( $column, $schema[$table]['fields'], "share/db_schema.dba $table" );
+                foreach ( self::schemaFiles() as $dialect )
+                {
+                    $this->assertSame( 1, preg_match( '/CREATE TABLE (IF NOT EXISTS )?' . $table . '\s*\((.*?)\n\)/s', self::read( "sql/$dialect/schema.sql" ), $m ), "$dialect $table" );
+                    $this->assertMatchesRegularExpression( '/^\s*[`"]?' . $column . '[`"]? /m', $m[2], "$dialect $table" );
+                }
+                foreach ( self::updateDialects() as $dialect )
+                    $this->assertMatchesRegularExpression( "/ALTER TABLE $table ADD (COLUMN )?(IF NOT EXISTS )?[(`\"]*$column\\b/", self::read( "update/database/$dialect/" . self::UPDATE_16 ), "$dialect $table" );
+            }
+        }
+    }
+
     public function testPostgresqlCopiesAreIdentical(): void
     {
         $strip = static function ( string $sql ): string
@@ -225,11 +247,15 @@ class TranslationSchemaFilesTest extends TestCase
         $fresh->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION );
         $fresh->exec( self::read( 'sql/sqlite/schema.sql' ) );
 
-        foreach ( array( self::TABLE, 'explayouts_layout', 'explayouts_rule', 'explayouts_layout_version' ) as $table )
+        foreach ( array( self::TABLE, 'explayouts_layout', 'explayouts_rule', 'explayouts_layout_version', 'explayouts_block', 'explayouts_collection_item' ) as $table )
         {
             $this->assertNotSame( array(), self::describe( $fresh, $table ), $table );
-            $this->assertEquals( self::describe( $fresh, $table ), self::describe( $old, $table ), "columns of $table" );
-            $this->assertSame( self::indexNames( $fresh, $table ), self::indexNames( $old, $table ), "indexes of $table" );
+            // uuid of a block came between the fixture and 1.5 and has an update of its own
+            $columns = self::describe( $fresh, $table );
+            if ( $table === 'explayouts_block' )
+                unset( $columns['uuid'] );
+            $this->assertEquals( $columns, self::describe( $old, $table ), "columns of $table" );
+            $this->assertSame( array_values( array_diff( self::indexNames( $fresh, $table ), array( 'idx_block_uuid' ) ) ), self::indexNames( $old, $table ), "indexes of $table" );
         }
     }
 

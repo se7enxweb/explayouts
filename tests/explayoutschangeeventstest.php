@@ -88,6 +88,9 @@ class eZDB
 {
     public static function instance() { return new self(); }
     public function escapeString( $s ) { return $s; }
+    public function begin() {}
+    public function commit() { return true; }
+    public function rollback() {}
     /** The three statements of expLayoutsLayout::publish() */
     public function query( $sql )
     {
@@ -118,10 +121,25 @@ class eZDebug
 class expLayoutsBlock
 {
     public static function fetchByZone( $id, $status = 2 ) { return array(); }
+    public static function hasExtraColumns() { return false; }
+}
+/** The display settings have their own tests (HistorySqliteTest) */
+class expLayoutsExtraFields
+{
+    public static function publishDescription( $draft, $published ) {}
+}
+/** The history of replaced versions has its own tests (HistorySqliteTest) */
+class expLayoutsHistory
+{
+    public static function lock( $id ) {}
+    public static function keep( $layout ) {}
+    public static function prune( $layout ) {}
+    public static function removeContent( $layout ) {}
+    public static function removeByIdentifier( $identifier ) {}
 }
 
 $base = dirname( __DIR__ ) . '/classes/';
-foreach ( array( 'changeevents', 'layout', 'zone', 'rule', 'ruletarget', 'rulecondition', 'ruleactivation', 'publishhooks' ) as $name )
+foreach ( array( 'changeevents', 'versionrows', 'layout', 'zone', 'rule', 'ruletarget', 'rulecondition', 'ruleactivation', 'publishhooks' ) as $name )
     require_once $base . 'explayouts' . $name . '.php';
 
 $sent = array();

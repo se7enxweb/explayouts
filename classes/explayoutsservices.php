@@ -403,6 +403,7 @@ if ( class_exists( 'expServiceBase' ) )
             foreach ( expLayoutsBlockParameterTranslation::fetchByBlock( $blockId ) as $row )
                 $translations[$row->attribute( 'language_code' )][$row->attribute( 'name' )] = $row->attribute( 'value' );
 
+            $settings = expLayoutsExtraFields::exportBlock( $block );
             return array(
                 'id' => $blockId,
                 'definition' => $block->attribute( 'definition_identifier' ),
@@ -412,7 +413,7 @@ if ( class_exists( 'expServiceBase' ) )
                 'parameters' => $block->parameters(),
                 'translations' => $translations,
                 'collection' => self::collectionData( $blockId ),
-            );
+            ) + $settings;
         }
 
         /** @return array|null type, query and items of the collection of a block, null when it has none */
@@ -424,13 +425,13 @@ if ( class_exists( 'expServiceBase' ) )
             $collectionId = (int)$collection->attribute( 'id' );
 
             $items = array();
-            foreach ( expLayoutsCollectionItem::fetchByCollection( $collectionId ) as $item )
+            foreach ( expLayoutsExtraFields::withCopies( $collectionId, expLayoutsCollectionItem::fetchByCollection( $collectionId ) ) as $item )
             {
                 $items[] = array(
                     'value_type' => $item->attribute( 'value_type' ),
                     'value_id' => (int)$item->attribute( 'value_id' ),
                     'position' => (int)$item->attribute( 'position' ),
-                );
+                ) + expLayoutsExtraFields::exportItem( $item );
             }
             $query = null;
             $row = expLayoutsCollectionQuery::fetchByCollection( $collectionId );

@@ -5,6 +5,8 @@ CREATE SEQUENCE IF NOT EXISTS explayouts_block_id_seq
   MINVALUE 1
   CACHE 1;
 CREATE TABLE IF NOT EXISTS explayouts_block (
+  always_available integer DEFAULT 1 NOT NULL,
+  config text,
   definition_identifier character varying(255) DEFAULT ''::character varying NOT NULL,
   id integer DEFAULT nextval('explayouts_block_id_seq'::text) NOT NULL,
   item_view_type text NOT NULL,
@@ -14,6 +16,7 @@ CREATE TABLE IF NOT EXISTS explayouts_block (
   placeholder character varying(255) DEFAULT ''::character varying NOT NULL,
   "position" integer DEFAULT 0 NOT NULL,
   status integer DEFAULT 1 NOT NULL,
+  translatable integer DEFAULT 1 NOT NULL,
   uuid character varying(36) DEFAULT ''::character varying NOT NULL,
   view_type character varying(255) DEFAULT ''::character varying NOT NULL,
   zone_id integer DEFAULT 0 NOT NULL
@@ -102,11 +105,13 @@ CREATE SEQUENCE IF NOT EXISTS explayouts_collection_item_id_seq
   CACHE 1;
 CREATE TABLE IF NOT EXISTS explayouts_collection_item (
   collection_id integer DEFAULT 0 NOT NULL,
+  config text,
   id integer DEFAULT nextval('explayouts_collection_item_id_seq'::text) NOT NULL,
   item_type character varying(255) DEFAULT 'manual'::character varying NOT NULL,
   "position" integer DEFAULT 0 NOT NULL,
   value_id integer DEFAULT 0 NOT NULL,
-  value_type character varying(255) DEFAULT 'ez_content'::character varying NOT NULL
+  value_type character varying(255) DEFAULT 'ez_content'::character varying NOT NULL,
+  view_type character varying(255) DEFAULT ''::character varying NOT NULL
 );
 CREATE INDEX idx_collection_item_collection_position ON explayouts_collection_item USING btree ( collection_id, "position" );
 
@@ -140,6 +145,7 @@ CREATE SEQUENCE IF NOT EXISTS explayouts_layout_id_seq
   CACHE 1;
 CREATE TABLE IF NOT EXISTS explayouts_layout (
   created integer DEFAULT 0 NOT NULL,
+  description text,
   id integer DEFAULT nextval('explayouts_layout_id_seq'::text) NOT NULL,
   identifier character varying(255) DEFAULT ''::character varying NOT NULL,
   layout_type character varying(255) DEFAULT ''::character varying NOT NULL,

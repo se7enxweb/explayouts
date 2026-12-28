@@ -19,6 +19,13 @@ class expLayoutsAjaxLoadMoreServer
 
         self::renderAsPublicSite();
 
+        // the settings of the block and, for one written by older code, of its items
+        $settings = expLayoutsExtraFields::ofBlock( $block );
+        list( $shown, $change ) = expLayoutsExtraFields::visibility( $settings['config'] );
+        expLayoutsExtraFields::limitPage( $blockId, $shown ? $settings['config'] : array(), $change );
+        if ( !$shown )
+            return '';
+
         $collection = expLayoutsCollection::fetchByBlock( $blockId, true );
         if ( !$collection || $collection->attribute( 'collection_type' ) !== 'dynamic' )
             return '';
@@ -32,7 +39,7 @@ class expLayoutsAjaxLoadMoreServer
         // Pinned/manual items occupy slots in the rendered grid but should not
         // consume dynamic results. Compensate offset by the number of manual
         // items placed on pages before the requested one.
-        $manualItems = expLayoutsCollectionItem::fetchByCollection( $collection->attribute( 'id' ), true );
+        $manualItems = expLayoutsExtraFields::shownItems( (int)$collection->attribute( 'id' ) );
         $manualSkip = 0;
         $pageStart = ( $page - 1 ) * $limit;
         foreach ( $manualItems as $item )
@@ -54,7 +61,9 @@ class expLayoutsAjaxLoadMoreServer
             return '';
 
         $preparedBlock = expLayoutsRenderer::prepareBlock( $block );
-        $preparedBlock['values'] = $result;
+        if ( !empty( $preparedBlock['hidden'] ) )
+            return '';
+        $preparedBlock['values'] = expLayoutsRenderer::withItemViews( $blockId, $result );
 
         $tpl = eZTemplate::factory();
         $tpl->setVariable( 'block', $preparedBlock );

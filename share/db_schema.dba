@@ -6,6 +6,18 @@ $schema = array (
     'name' => 'explayouts_block',
     'fields' => 
     array (
+      'always_available' => 
+      array (
+        'length' => 11,
+        'type' => 'int',
+        'not_null' => '1',
+        'default' => 1,
+      ),
+      'config' => 
+      array (
+        'type' => 'longtext',
+        'default' => false,
+      ),
       'definition_identifier' => 
       array (
         'length' => 255,
@@ -60,6 +72,13 @@ $schema = array (
         'default' => 0,
       ),
       'status' => 
+      array (
+        'length' => 11,
+        'type' => 'int',
+        'not_null' => '1',
+        'default' => 1,
+      ),
+      'translatable' => 
       array (
         'length' => 11,
         'type' => 'int',
@@ -359,6 +378,11 @@ $schema = array (
         'not_null' => '1',
         'default' => 0,
       ),
+      'config' => 
+      array (
+        'type' => 'longtext',
+        'default' => false,
+      ),
       'id' => 
       array (
         'type' => 'auto_increment',
@@ -391,6 +415,13 @@ $schema = array (
         'type' => 'varchar',
         'not_null' => '1',
         'default' => 'ez_content',
+      ),
+      'view_type' => 
+      array (
+        'length' => 255,
+        'type' => 'varchar',
+        'not_null' => '1',
+        'default' => '',
       ),
     ),
     'indexes' => 
@@ -475,6 +506,11 @@ $schema = array (
         'type' => 'int',
         'not_null' => '1',
         'default' => 0,
+      ),
+      'description' => 
+      array (
+        'type' => 'longtext',
+        'default' => false,
       ),
       'id' => 
       array (

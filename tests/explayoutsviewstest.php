@@ -255,6 +255,11 @@ class expLayoutsCoreRuleService
     public function listByLayout( $id ) { self::$asked[] = $id; return array(); }
 }
 
+/** The history of replaced versions has its own tests (HistorySqliteTest) */
+class expLayoutsHistory
+{
+    public static function removeByIdentifier( $identifier ) {}
+}
 require_once $root . '/classes/explayoutspublishhooks.php';
 require_once $root . '/classes/explayoutschangeevents.php';
 require_once $root . '/classes/explayoutsresolver.php';

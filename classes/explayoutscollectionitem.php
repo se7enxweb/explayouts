@@ -3,6 +3,14 @@ class expLayoutsCollectionItem extends eZPersistentObject
 {
     static function definition()
     {
+        $definition = self::fullDefinition();
+        if ( !expLayoutsBlock::hasExtraColumns() )
+            unset( $definition['fields']['view_type'], $definition['fields']['config'] );
+        return $definition;
+    }
+
+    protected static function fullDefinition()
+    {
         return array(
             "fields" => array(
                 "id" => array( 'name' => 'ID', 'datatype' => 'integer', 'default' => 0, 'required' => true ),
@@ -11,6 +19,10 @@ class expLayoutsCollectionItem extends eZPersistentObject
                 "value_type" => array( 'name' => 'ValueType', 'datatype' => 'string', 'default' => 'ez_content', 'required' => false ),
                 "value_id" => array( 'name' => 'ValueID', 'datatype' => 'integer', 'default' => 0, 'required' => true ),
                 "item_type" => array( 'name' => 'ItemType', 'datatype' => 'string', 'default' => 'manual', 'required' => false ),
+                // The view type of this item instead of the block's item_view_type, and its visibility as JSON, see
+                // expLayoutsExtraFields; config is NULL when code without these columns wrote the row
+                "view_type" => array( 'name' => 'ViewType', 'datatype' => 'string', 'default' => '', 'required' => false ),
+                "config" => array( 'name' => 'Config', 'datatype' => 'text', 'default' => null, 'required' => false ),
             ),
             "keys" => array( "id" ),
             "increment_key" => "id",
@@ -52,6 +64,8 @@ class expLayoutsCollectionItem extends eZPersistentObject
             'value_id' => $valueId,
             'item_type' => $itemType,
         );
+        if ( expLayoutsBlock::hasExtraColumns() )
+            $row += array( 'view_type' => '', 'config' => '{}' );
         return new self( $row );
     }
 }
