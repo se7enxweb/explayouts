@@ -57,6 +57,29 @@ class TranslationSchemaFilesTest extends TestCase
         }
     }
 
+    /**
+     * A content language is one bit of a 64 bit number: the copies of the tag tables hold it as eztags does.
+     */
+    public function testTheLanguageColumnsOfTheTagsHoldSixtyFourBits(): void
+    {
+        $columns = array( 'eztags' => array( 'main_language_id', 'language_mask' ), 'eztags_keyword' => array( 'language_id' ) );
+        $schema = null;
+        include self::root() . '/share/db_schema.dba';
+        foreach ( $columns as $table => $names )
+        {
+            foreach ( $names as $name )
+            {
+                $this->assertSame( 'bigint', $schema[$table]['fields'][$name]['type'], "share/db_schema.dba $table.$name" );
+                foreach ( array( 'mysql', 'pgsql', 'postgresql' ) as $dialect )
+                {
+                    $found = preg_match( '/CREATE TABLE (?:IF NOT EXISTS )?' . $table . ' \((.*?)\n\)/s', self::read( "sql/$dialect/schema.sql" ), $m );
+                    $this->assertSame( 1, $found, "$dialect $table" );
+                    $this->assertMatchesRegularExpression( '/^\s*' . $name . ' bigint\b/m', $m[1], "$dialect $table.$name" );
+                }
+            }
+        }
+    }
+
     private function tableBlock( string $sql ): string
     {
         $this->assertSame( 1, preg_match( '/CREATE TABLE (IF NOT EXISTS )?' . self::TABLE . '\s*\((.*?)\n\)/s', $sql, $m ) );

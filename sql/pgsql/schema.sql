@@ -251,8 +251,8 @@ CREATE TABLE IF NOT EXISTS eztags (
   depth integer DEFAULT 1 NOT NULL,
   id integer DEFAULT nextval('eztags_id_seq'::text) NOT NULL,
   keyword character varying(255) DEFAULT ''::character varying NOT NULL,
-  language_mask integer DEFAULT 0 NOT NULL,
-  main_language_id integer DEFAULT 0 NOT NULL,
+  language_mask bigint DEFAULT 0 NOT NULL,
+  main_language_id bigint DEFAULT 0 NOT NULL,
   main_tag_id integer DEFAULT 0 NOT NULL,
   modified integer DEFAULT 0 NOT NULL,
   parent_id integer DEFAULT 0 NOT NULL,
@@ -299,7 +299,7 @@ ALTER TABLE ONLY eztags_attribute_link ADD CONSTRAINT eztags_attribute_link_pkey
 CREATE TABLE IF NOT EXISTS eztags_keyword (
   keyword character varying(255) DEFAULT ''::character varying NOT NULL,
   keyword_id integer DEFAULT 0 NOT NULL,
-  language_id integer DEFAULT 0 NOT NULL,
+  language_id bigint DEFAULT 0 NOT NULL,
   locale character varying(255) DEFAULT ''::character varying NOT NULL,
   status integer DEFAULT 0 NOT NULL
 );

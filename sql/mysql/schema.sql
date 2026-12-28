@@ -150,8 +150,8 @@ CREATE TABLE eztags (
   depth int(11) NOT NULL DEFAULT '1',
   id int(11) NOT NULL AUTO_INCREMENT,
   keyword varchar(255) NOT NULL DEFAULT '',
-  language_mask int(11) NOT NULL DEFAULT '0',
-  main_language_id int(11) NOT NULL DEFAULT '0',
+  language_mask bigint(20) NOT NULL DEFAULT '0',
+  main_language_id bigint(20) NOT NULL DEFAULT '0',
   main_tag_id int(11) NOT NULL DEFAULT '0',
   modified int(11) NOT NULL DEFAULT '0',
   parent_id int(11) NOT NULL DEFAULT '0',
@@ -182,7 +182,7 @@ CREATE TABLE eztags_attribute_link (
 CREATE TABLE eztags_keyword (
   keyword varchar(255) NOT NULL DEFAULT '',
   keyword_id int(11) NOT NULL DEFAULT '0',
-  language_id int(11) NOT NULL DEFAULT '0',
+  language_id bigint(20) NOT NULL DEFAULT '0',
   locale varchar(255) NOT NULL DEFAULT '',
   status int(11) NOT NULL DEFAULT '0',
   PRIMARY KEY ( keyword_id, locale )
