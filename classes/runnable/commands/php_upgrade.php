@@ -18,7 +18,7 @@ class Upgrade extends \Exponential\Runnable\Command
     {
         $cli = $this->cli();
         $script = $this->script( array(
-            'description' => 'Upgrades the explayouts database schema: the translation table, the main language column and the main language of existing layouts.',
+            'description' => 'Upgrades the explayouts database schema: the translation table, the main language column, the main language of existing layouts and the table of replaced layout versions.',
             'use-session' => false,
             'use-modules' => false,
             'use-extensions' => true,

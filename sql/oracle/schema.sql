@@ -237,3 +237,22 @@ CREATE UNIQUE INDEX explayouts_share_idx_token ON explayouts_share(token);
 CREATE SEQUENCE se_explayouts_share START WITH 1 INCREMENT BY 1 NOCACHE;
 
 CREATE OR REPLACE TRIGGER explayouts_share_id_tr BEFORE INSERT ON explayouts_share FOR EACH ROW WHEN (new.id IS NULL) BEGIN SELECT se_explayouts_share.nextval INTO :new.id FROM dual; END;;
+
+CREATE TABLE explayouts_layout_version (
+    id NUMBER(11,0) NOT NULL,
+    layout_identifier VARCHAR2(255),
+    layout_created NUMBER(11,0) DEFAULT 0 NOT NULL,
+    version NUMBER(11,0) DEFAULT 0 NOT NULL,
+    layout_id NUMBER(11,0) DEFAULT 0 NOT NULL,
+    name VARCHAR2(255),
+    published NUMBER(11,0) DEFAULT 0 NOT NULL,
+    archived NUMBER(11,0) DEFAULT 0 NOT NULL,
+    data CLOB,
+    CONSTRAINT explayouts_layout_version_pk PRIMARY KEY (id)
+);
+
+CREATE UNIQUE INDEX explayouts_layout_version_uk ON explayouts_layout_version(layout_identifier, version);
+
+CREATE SEQUENCE se_explayouts_layout_version START WITH 1 INCREMENT BY 1 NOCACHE;
+
+CREATE OR REPLACE TRIGGER explayouts_layout_versio_id_tr BEFORE INSERT ON explayouts_layout_version FOR EACH ROW WHEN (new.id IS NULL) BEGIN SELECT se_explayouts_layout_version.nextval INTO :new.id FROM dual; END;;

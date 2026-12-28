@@ -295,3 +295,16 @@ CREATE TABLE explayouts_share (
 );
 CREATE  INDEX idx_share_layout ON explayouts_share  ( layout_id );
 CREATE UNIQUE INDEX idx_share_token ON explayouts_share  ( token );
+
+CREATE TABLE explayouts_layout_version (
+  archived INTEGER(11) NOT NULL DEFAULT '0',
+  data LONGTEXT,
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  layout_created INTEGER(11) NOT NULL DEFAULT '0',
+  layout_id INTEGER(11) NOT NULL DEFAULT '0',
+  layout_identifier VARCHAR(255) NOT NULL DEFAULT '',
+  name VARCHAR(255) NOT NULL DEFAULT '',
+  published INTEGER(11) NOT NULL DEFAULT '0',
+  version INTEGER(11) NOT NULL DEFAULT '0'
+);
+CREATE UNIQUE INDEX idx_layout_version_identifier_version ON explayouts_layout_version  ( layout_identifier, version );

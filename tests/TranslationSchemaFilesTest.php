@@ -15,6 +15,7 @@ class TranslationSchemaFilesTest extends TestCase
 {
     const TABLE = 'explayouts_block_parameter_translation';
     const UPDATE = '1.5/dbupdate-1.4.43-1.5.0.sql';
+    const UPDATE_16 = '1.6/dbupdate-1.5.2-1.6.0.sql';
 
     private static function root(): string
     {
@@ -78,6 +79,19 @@ class TranslationSchemaFilesTest extends TestCase
         }
         foreach ( self::updateDialects() as $dialect )
             $this->assertMatchesRegularExpression( '/ALTER TABLE explayouts_rule ADD .*activate_with_layout/', self::read( "update/database/$dialect/" . self::UPDATE ), $dialect );
+    }
+
+    /** The update of 1.6 creates in an older database what a new installation gets from the schema file. */
+    public function testTheUpdateOf16IsPartOfEverySchemaFile(): void
+    {
+        require_once self::root() . '/classes/explayoutsinstall.php';
+        foreach ( self::updateDialects() as $dialect )
+        {
+            $schema = expLayoutsInstall::ownStatements( self::read( "sql/$dialect/schema.sql" ) );
+            foreach ( expLayoutsInstall::ownStatements( self::read( "update/database/$dialect/" . self::UPDATE_16 ) ) as $statement )
+                if ( strpos( $statement, 'explayouts_layout_version' ) !== false )
+                    $this->assertContains( $statement, $schema, "$dialect: " . strtok( $statement, "\n" ) );
+        }
     }
 
     public function testPostgresqlCopiesAreIdentical(): void
@@ -205,12 +219,13 @@ class TranslationSchemaFilesTest extends TestCase
         $old->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION );
         $old->exec( self::read( 'tests/fixtures/schema-1.4.43-sqlite.sql' ) );
         $old->exec( self::read( 'update/database/sqlite/' . self::UPDATE ) );
+        $old->exec( self::read( 'update/database/sqlite/' . self::UPDATE_16 ) );
 
         $fresh = new PDO( 'sqlite::memory:' );
         $fresh->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION );
         $fresh->exec( self::read( 'sql/sqlite/schema.sql' ) );
 
-        foreach ( array( self::TABLE, 'explayouts_layout', 'explayouts_rule' ) as $table )
+        foreach ( array( self::TABLE, 'explayouts_layout', 'explayouts_rule', 'explayouts_layout_version' ) as $table )
         {
             $this->assertNotSame( array(), self::describe( $fresh, $table ), $table );
             $this->assertEquals( self::describe( $fresh, $table ), self::describe( $old, $table ), "columns of $table" );
@@ -222,8 +237,9 @@ class TranslationSchemaFilesTest extends TestCase
     {
         require_once self::root() . '/classes/explayoutsinstall.php';
         foreach ( self::updateDialects() as $dialect )
+        foreach ( array( self::UPDATE, self::UPDATE_16 ) as $update )
         {
-            $sql = self::read( "update/database/$dialect/" . self::UPDATE );
+            $sql = self::read( "update/database/$dialect/$update" );
             $own = expLayoutsInstall::ownStatements( $sql );
             $this->assertGreaterThan( 0, count( $own ), $dialect );
 

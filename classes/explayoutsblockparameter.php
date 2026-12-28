@@ -19,6 +19,8 @@ class expLayoutsBlockParameter extends eZPersistentObject
 
     static function fetchByBlock( $blockId, $asObject = true )
     {
+        if ( expLayoutsVersionRows::isId( $blockId ) )
+            return expLayoutsVersionRows::fetch( 'expLayoutsBlockParameter', 'block_id', $blockId, $asObject );
         return eZPersistentObject::fetchObjectList( self::definition(), null,
             array( 'block_id' => $blockId ), null, null, $asObject );
     }
@@ -37,6 +39,13 @@ class expLayoutsBlockParameter extends eZPersistentObject
             $values[(int)$blockId] = array();
         if ( !$values )
             return $values;
+        if ( expLayoutsVersionRows::isId( min( array_keys( $values ) ) ) )
+        {
+            foreach ( array_keys( $values ) as $blockId )
+                foreach ( self::fetchByBlock( $blockId, false ) as $row )
+                    $values[$blockId][$row['name']] = $row['value'];
+            return $values;
+        }
         $rows = eZPersistentObject::fetchObjectList( self::definition(), null,
             array( 'block_id' => array( array_keys( $values ) ) ), array( 'id' => 'asc' ), null, false );
         foreach ( (array)$rows as $row )

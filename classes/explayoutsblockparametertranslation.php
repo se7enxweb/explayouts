@@ -62,6 +62,8 @@ class expLayoutsBlockParameterTranslation extends eZPersistentObject
     /** @return self[] all languages, ordered by language code and name */
     static function fetchByBlock( int $blockId ): array
     {
+        if ( expLayoutsVersionRows::isId( $blockId ) )
+            return expLayoutsVersionRows::fetch( 'expLayoutsBlockParameterTranslation', 'block_id', $blockId );
         $rows = eZPersistentObject::fetchObjectList( self::definition(), null,
             array( 'block_id' => $blockId ), null, null, true );
         return is_array( $rows ) ? $rows : array();
@@ -86,6 +88,15 @@ class expLayoutsBlockParameterTranslation extends eZPersistentObject
      */
     static function fetchByLayout( int $layoutId, int $status, string $languageCode ): array
     {
+        if ( expLayoutsVersionRows::isId( $layoutId ) )
+        {
+            $result = array();
+            foreach ( expLayoutsVersionRows::fetch( 'expLayoutsBlock', 'layout_id', $layoutId ) as $block )
+                foreach ( self::fetchByBlock( (int)$block->attribute( 'id' ) ) as $row )
+                    if ( (string)$row->attribute( 'language_code' ) === $languageCode )
+                        $result[(int)$row->attribute( 'block_id' )][$row->attribute( 'name' )] = $row;
+            return $result;
+        }
         $db = eZDB::instance();
         $lang = $db->escapeString( $languageCode );
         $rows = $db->arrayQuery(

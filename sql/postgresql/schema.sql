@@ -370,3 +370,24 @@ CREATE INDEX idx_share_layout ON explayouts_share USING btree ( layout_id );
 CREATE UNIQUE INDEX idx_share_token ON explayouts_share USING btree ( token );
 
 ALTER TABLE ONLY explayouts_share ADD CONSTRAINT explayouts_share_pkey PRIMARY KEY ( id );
+
+CREATE SEQUENCE IF NOT EXISTS explayouts_layout_version_id_seq
+  START 1
+  INCREMENT 1
+  MAXVALUE 9223372036854775807
+  MINVALUE 1
+  CACHE 1;
+CREATE TABLE IF NOT EXISTS explayouts_layout_version (
+  archived integer DEFAULT 0 NOT NULL,
+  data text,
+  id integer DEFAULT nextval('explayouts_layout_version_id_seq'::text) NOT NULL,
+  layout_created integer DEFAULT 0 NOT NULL,
+  layout_id integer DEFAULT 0 NOT NULL,
+  layout_identifier character varying(255) DEFAULT ''::character varying NOT NULL,
+  name character varying(255) DEFAULT ''::character varying NOT NULL,
+  published integer DEFAULT 0 NOT NULL,
+  version integer DEFAULT 0 NOT NULL
+);
+CREATE UNIQUE INDEX idx_layout_version_identifier_version ON explayouts_layout_version USING btree ( layout_identifier, version );
+
+ALTER TABLE ONLY explayouts_layout_version ADD CONSTRAINT explayouts_layout_version_pkey PRIMARY KEY ( id );

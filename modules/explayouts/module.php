@@ -44,7 +44,14 @@ $ViewList['layout_preview'] = array(
     'functions' => array( 'read' ),
     'default_navigation_part' => 'ezexplayoutsuinavigationpart',
     'params' => array( 'LayoutID', 'Status' ),
-    'unordered_params' => array( 'language' => 'Language' )
+    'unordered_params' => array( 'language' => 'Language', 'version' => 'Version' )
+);
+
+$ViewList['layout_history'] = array(
+    'script' => 'layout_history.php',
+    'functions' => array( 'read' ),
+    'default_navigation_part' => 'ezexplayoutsuinavigationpart',
+    'params' => array( 'LayoutID' )
 );
 
 $ViewList['block_edit'] = array(

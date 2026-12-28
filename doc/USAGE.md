@@ -227,10 +227,47 @@ Used by the transfer endpoints of `explayouts_ui_api` and the Import screen in `
 
 ## Admin screens
 
-- Admin module views: `/explayouts/dashboard`, `/explayouts/layout_list`, `/explayouts/layout_edit`, `/explayouts/block_edit`, `/explayouts/rule_list`, `/explayouts/rule_edit`, `/explayouts/preview`, `/explayouts/setup`, `/explayouts/template_editor`.
+- Admin module views: `/explayouts/dashboard`, `/explayouts/layout_list`, `/explayouts/layout_edit`, `/explayouts/layout_history`, `/explayouts/block_edit`, `/explayouts/rule_list`, `/explayouts/rule_edit`, `/explayouts/preview`, `/explayouts/setup`, `/explayouts/template_editor`.
 - The "Layouts" tab on the admin content node view shows layouts and rules for the node (template `design/admin/templates/tabs/explayouts.tpl`).
 - The template editor (`/explayouts/template_editor`, and `/explayouts_ui/template_editor` of `explayouts_ui`) lists, reads and writes only the `.tpl` files inside `explayouts.ini` `[TemplateEditorSettings] AllowedTemplateRoots[]`. Shipped are the folders of the layout type and block templates (`extension/explayouts/design/standard/templates/explayouts/{layouts,block,tpl_block}`); an empty list allows nothing. Do not add `design` or `extension` as a whole: whoever may open the editor could then change the administration's page layout. A site design that overrides layout templates adds its own folder in `settings/override/explayouts.ini.append.php`.
 - The editor creates a template that does not exist yet only with `AllowNewTemplates=enabled` (its New button is shown only then). Before a template is overwritten, its previous version is copied to `<var directory>/explayouts/template_backup/<path>`. That is one generation: the next save replaces it. No `.tpl.bak` is written next to the template. The var directory must not be served by the web server; the `.htaccess_root` shipped with Exponential serves only listed storage and cache paths below `var/` and sends everything else to `index.php`. A symbolic link inside a root is never listed as editable, read or written. Existing `*.tpl.bak` files from earlier versions can be deleted.
+
+## Layout history
+
+A publish that replaces the published layout keeps the replaced version. **History** in the layout lists and in the
+layout editor shows the versions of a layout, newest first, with the time each was published and replaced. **View**
+draws one as the page preview does; **Restore as draft** makes it the draft of the layout, in place of the draft there
+is, after a question. The site shows a restored version when that draft is published, which in turn keeps the version
+it replaces.
+
+`explayouts.ini [HistorySettings] KeepVersions` is how many versions of each layout are kept, 10 by default. The oldest
+are removed after a publish; when that fails, the publish stands and the next one removes them. 0 keeps none.
+
+What a version holds: the layout row, its zones with their links, blocks, parameters, translations, collections, items
+and queries. What it does not hold: the contents the blocks show, the shared layouts its zones link to and the rules.
+**View** and a restored draft use those as they are today. Restoring keeps the name of the published layout and whether
+it is shared, and a zone whose shared layout is gone comes back empty, which the message says. A version belongs to the
+layout by its identifier and creation time: a layout whose identifier is changed starts a history of its own, and the
+versions of a layout go when its last row is deleted.
+
+A version made before `updatecomponentblockidentifiers.php` or `updatelinklocationreferences.php` ran holds the old
+names; run the script again after restoring one.
+
+The versions are rows of `explayouts_layout_version`, not of `explayouts_layout`, so nothing that reads the layout
+tables finds them: lists, rules, the resolver, exports, and other programs on the same database.
+
+| column | |
+| --- | --- |
+| `layout_identifier`, `layout_created` | the layout: `identifier` and `created` of its row, which its draft and every publish keep |
+| `version` | 1, 2, 3 ... for each identifier (unique together) |
+| `layout_id`, `name` | id and name of the replaced published row |
+| `published`, `archived` | when the version went live (`modified` of the row) and when it was replaced |
+| `data` | the content as JSON: `format` (1), `layout` (row), `zones`, `blocks`, `block_parameters`, `block_translations`, `collections`, `items`, `queries` (rows). Rows have every column of their table and the original ids; a value is a string or null |
+
+A reader refuses a `format` it does not know. In PHP: `expLayoutsHistory::versions( $layout )`, `version( $layout, $n )`,
+`restore( $version )`, `prepare( $version )` (for `design:explayouts/layout.tpl`). A program that publishes on its own
+calls `expLayoutsHistory::lock( $publishedId )` and `keep( $published )` in the transaction of its publish, before it
+changes the published layout, and `prune( $published )` after the commit.
 
 ## The Exp Layouts panel of the debug bar
 

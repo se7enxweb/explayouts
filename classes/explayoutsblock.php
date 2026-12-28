@@ -91,11 +91,15 @@ class expLayoutsBlock extends eZPersistentObject
 
     static function fetch( $id, $asObject = true )
     {
+        if ( expLayoutsVersionRows::isId( $id ) )
+            return expLayoutsVersionRows::fetchOne( 'expLayoutsBlock', 'id', $id, $asObject, null );
         return eZPersistentObject::fetchObject( self::definition(), null, array( 'id' => $id ), $asObject );
     }
 
     static function fetchByZone( $zoneId, $status = 2, $asObject = true )
     {
+        if ( expLayoutsVersionRows::isId( $zoneId ) )
+            return expLayoutsVersionRows::fetch( 'expLayoutsBlock', 'zone_id', $zoneId, $asObject );
         $conditions = array( 'zone_id' => $zoneId );
         if ( $status !== null )
             $conditions['status'] = $status;
@@ -107,6 +111,8 @@ class expLayoutsBlock extends eZPersistentObject
 
     static function fetchChildren( $blockId, $status = 2, $asObject = true )
     {
+        if ( expLayoutsVersionRows::isId( $blockId ) )
+            return expLayoutsVersionRows::fetch( 'expLayoutsBlock', 'parent_id', $blockId, $asObject );
         $conditions = array( 'parent_id' => $blockId );
         if ( $status !== null )
             $conditions['status'] = $status;

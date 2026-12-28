@@ -1260,4 +1260,106 @@
         <translation>Loading it sends data to %host.</translation>
     </message>
 </context>
+<context>
+    <name>explayouts/history</name>
+    <message>
+        <source>History of %layout</source>
+        <translation>History of %layout</translation>
+    </message>
+    <message>
+        <source>History</source>
+        <translation>History</translation>
+    </message>
+    <message>
+        <source>The database of the layouts has no place for old versions yet: its update has not run.</source>
+        <translation>The database of the layouts has no place for old versions yet: its update has not run.</translation>
+    </message>
+    <message>
+        <source>Publishing keeps the version it replaces. The newest %count are kept.</source>
+        <translation>Publishing keeps the version it replaces. The newest %count are kept.</translation>
+    </message>
+    <message>
+        <source>No old versions are kept (explayouts.ini [HistorySettings] KeepVersions).</source>
+        <translation>No old versions are kept (explayouts.ini [HistorySettings] KeepVersions).</translation>
+    </message>
+    <message>
+        <source>Edit draft</source>
+        <translation>Edit draft</translation>
+    </message>
+    <message>
+        <source>Version</source>
+        <translation>Version</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>Published</source>
+        <translation>Published</translation>
+    </message>
+    <message>
+        <source>Replaced</source>
+        <translation>Replaced</translation>
+    </message>
+    <message>
+        <source>Actions</source>
+        <translation>Actions</translation>
+    </message>
+    <message>
+        <source>Draft</source>
+        <translation>Draft</translation>
+    </message>
+    <message>
+        <source>View</source>
+        <translation>View</translation>
+    </message>
+    <message>
+        <source>Replace the current draft with version %version? The changes of the draft are lost.</source>
+        <translation>Replace the current draft with version %version? The changes of the draft are lost.</translation>
+    </message>
+    <message>
+        <source>Make version %version the draft of this layout?</source>
+        <translation>Make version %version the draft of this layout?</translation>
+    </message>
+    <message>
+        <source>Restore as draft</source>
+        <translation>Restore as draft</translation>
+    </message>
+    <message>
+        <source>There are no old versions yet.</source>
+        <translation>There are no old versions yet.</translation>
+    </message>
+    <message>
+        <source>This version does not exist any more.</source>
+        <translation>This version does not exist any more.</translation>
+    </message>
+    <message>
+        <source>Version %version is the draft of this layout now. The site shows it after you publish the draft.</source>
+        <translation>Version %version is the draft of this layout now. The site shows it after you publish the draft.</translation>
+    </message>
+    <message>
+        <source>The shared layout these zones were linked to is gone, so they are empty: %zones</source>
+        <translation>The shared layout these zones were linked to is gone, so they are empty: %zones</translation>
+    </message>
+    <message>
+        <source>This version cannot be read.</source>
+        <translation>This version cannot be read.</translation>
+    </message>
+    <message>
+        <source>This version was stored in a format this installation does not know.</source>
+        <translation>This version was stored in a format this installation does not know.</translation>
+    </message>
+    <message>
+        <source>Only a version of a published layout can be restored.</source>
+        <translation>Only a version of a published layout can be restored.</translation>
+    </message>
+</context>
+<context>
+    <name>explayouts/schema</name>
+    <message>
+        <source>The database of the layouts has no place for layout versions yet, so publishing keeps no old versions. Everything else works. Run "php extension/explayouts/bin/php/upgrade.php -s &lt;siteaccess&gt; --dry-run" and then without --dry-run once for each database.</source>
+        <translation>The database of the layouts has no place for layout versions yet, so publishing keeps no old versions. Everything else works. Run "php extension/explayouts/bin/php/upgrade.php -s &lt;siteaccess&gt; --dry-run" and then without --dry-run once for each database.</translation>
+    </message>
+</context>
 </TS>

@@ -19,6 +19,8 @@ class expLayoutsCollectionQuery extends eZPersistentObject
 
     static function fetchByCollection( $collectionId, $asObject = true )
     {
+        if ( expLayoutsVersionRows::isId( $collectionId ) )
+            return expLayoutsVersionRows::fetchOne( 'expLayoutsCollectionQuery', 'collection_id', $collectionId, $asObject, false );
         $list = eZPersistentObject::fetchObjectList( self::definition(), null,
             array( 'collection_id' => (int)$collectionId ), null, array( 'limit' => 1 ), $asObject );
         if ( is_array( $list ) && count( $list ) > 0 )

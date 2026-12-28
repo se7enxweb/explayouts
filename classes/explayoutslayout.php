@@ -58,6 +58,8 @@ class expLayoutsLayout extends eZPersistentObject
 
     static function fetch( $id, $asObject = true )
     {
+        if ( expLayoutsVersionRows::isId( $id ) )
+            return expLayoutsVersionRows::fetchOne( 'expLayoutsLayout', 'id', $id, $asObject, null );
         return eZPersistentObject::fetchObject( self::definition(), null, array( 'id' => (int)$id ), $asObject );
     }
 
@@ -129,18 +131,48 @@ class expLayoutsLayout extends eZPersistentObject
         }
     }
 
+    /**
+     * Publishes this draft row in place of the published one, which becomes an old version (expLayoutsHistory). One
+     * transaction: when the old version cannot be kept, nothing is published.
+     */
     function publish()
     {
         if ( $this->attribute( 'status' ) == 2 )
             return;
 
-        $identifier = $this->attribute( 'identifier' );
-        self::removeDraft( $identifier, (int)$this->attribute( 'id' ) );
+        $published = self::fetchByIdentifier( $this->attribute( 'identifier' ), 2 );
+        $db = eZDB::instance();
+        $db->begin();
+        try
+        {
+            if ( $published )
+                expLayoutsHistory::lock( (int)$published->attribute( 'id' ) );
+            $this->publishInTransaction();
+        }
+        catch ( Throwable $e )
+        {
+            $db->rollback();
+            throw $e;
+        }
+        $db->commit();
+        expLayoutsHistory::prune( $this );
+    }
 
+    private function publishInTransaction()
+    {
+        $identifier = $this->attribute( 'identifier' );
         $published = self::fetchByIdentifier( $identifier, 2 );
         $publishedId = $published ? (int)$published->attribute( 'id' ) : 0;
-        if ( $published && $publishedId !== (int)$this->attribute( 'id' ) )
+        if ( $published )
+        {
+            expLayoutsHistory::keep( $published );
+            // the versions belong to the layout by identifier and creation time
+            $this->setAttribute( 'created', (int)$published->attribute( 'created' ) );
+            // its content went with no layout row to it until 1.6
+            expLayoutsHistory::removeContent( $published );
             $published->remove();
+        }
+        self::removeDraft( $identifier, (int)$this->attribute( 'id' ) );
 
         $this->setAttribute( 'status', 2 );
         $this->setAttribute( 'modified', time() );
