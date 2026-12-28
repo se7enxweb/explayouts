@@ -572,6 +572,24 @@ class expLayoutsDynamicCollection
     }
 
     /**
+     * The order the topic query asks for with sort_type and sort_direction.
+     * Newest first when it says nothing, or nothing this query knows.
+     *
+     * @return array column of ezcontentobject, true for ascending
+     */
+    static function contentByTopicSort( array $params )
+    {
+        $columns = array( 'date_published' => 'published',
+                          'date_modified' => 'modified',
+                          'content_name' => 'name' );
+        $type = isset( $params['sort_type'] ) ? (string)$params['sort_type'] : '';
+        $direction = isset( $params['sort_direction'] ) ? strtolower( (string)$params['sort_direction'] ) : '';
+
+        return array( isset( $columns[$type] ) ? $columns[$type] : 'published',
+                      $direction === 'ascending' || $direction === 'asc' );
+    }
+
+    /**
      * content_by_topic: content sharing the topic tag(s) of the current page,
      * resolved through the imported eztags link table.
      */
@@ -630,6 +648,8 @@ class expLayoutsDynamicCollection
                . ( $currentObjectId ? ' AND co.id != ' . $currentObjectId : '' )
                . ' AND co.contentclass_id != (SELECT id FROM ezcontentclass WHERE identifier=\'ng_topic\')'
                . $typeFilter;
+
+        list( $sortColumn, $sortAscending ) = self::contentByTopicSort( $params );
 
         // MongoDB has no three-table JOIN, and the driver refuses SQL it cannot
         // translate rather than returning unfiltered rows. Left to fail, every
@@ -699,10 +719,10 @@ class expLayoutsDynamicCollection
             if ( $objectConditions )
                 $pipeline[] = array( '$match' => array( '$and' => $objectConditions ) );
 
-            // SELECT DISTINCT t.node_id ... ORDER BY co.published DESC
+            // SELECT DISTINCT t.node_id ... ORDER BY the chosen column
             $pipeline[] = array( '$group' => array(
-                '_id' => '$node_id', 'published' => array( '$max' => '$_obj.published' ) ) );
-            $pipeline[] = array( '$sort' => array( 'published' => -1, '_id' => 1 ) );
+                '_id' => '$node_id', 'sort_value' => array( '$max' => '$_obj.' . $sortColumn ) ) );
+            $pipeline[] = array( '$sort' => array( 'sort_value' => $sortAscending ? 1 : -1, '_id' => 1 ) );
 
             $rows = $db->aggregate( 'ezcontentobject_tree', $pipeline );
             if ( !is_array( $rows ) )
@@ -726,11 +746,11 @@ class expLayoutsDynamicCollection
         $countRows = $db->arrayQuery( $countSql );
         $total = isset( $countRows[0]['count'] ) ? (int)$countRows[0]['count'] : 0;
 
-        $sql = 'SELECT DISTINCT t.node_id, co.published FROM ezcontentobject_tree t'
+        $sql = 'SELECT DISTINCT t.node_id, co.' . $sortColumn . ' FROM ezcontentobject_tree t'
              . ' JOIN ezcontentobject co ON co.id = t.contentobject_id'
              . ' JOIN eztags_attribute_link tal ON tal.object_id = co.id'
              . ' WHERE ' . $where
-             . ' ORDER BY co.published DESC';
+             . ' ORDER BY co.' . $sortColumn . ( $sortAscending ? ' ASC' : ' DESC' );
 
         $queryParams = array();
         if ( $limit > 0 )
