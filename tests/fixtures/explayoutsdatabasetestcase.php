@@ -10,7 +10,12 @@ abstract class expLayoutsDatabaseTestCase extends ezpDatabaseTestCase
 {
     protected function setUp(): void
     {
+        // tests/runtests.php reads tests/settings instead of settings/override: the block definitions and the layout
+        // types come from the settings of the extension, which has to be active before the database is chosen
+        ezpExtensionHelper::load( 'explayouts' );
         parent::setUp();
+        // the languages of the database of the test before: one of them would not be added to this database
+        eZContentLanguage::expireCache();
         $db = eZDB::instance();
         if ( !expLayoutsSchemaUpgrade::tableExists( $db, 'explayouts_layout' ) )
         {

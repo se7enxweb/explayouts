@@ -376,6 +376,6 @@ class TranslationTransferDbTest extends expLayoutsDatabaseTestCase
         $documents['layouts.json']['layouts'][0]['main_language'] = 'a b';
         $this->assertNotEmpty( expLayoutsCoreTransferFormat::validateDocuments( $documents ) );
 
-        $this->assertNotEmpty( expLayoutsCoreTransferFormat::validateManifest( array( 'format' => expLayoutsCoreTransferFormat::FORMAT, 'format_version' => 3, 'files' => array() ) ) );
+        $this->assertNotEmpty( expLayoutsCoreTransferFormat::validateManifest( array( 'format' => expLayoutsCoreTransferFormat::FORMAT, 'format_version' => expLayoutsCoreTransferFormat::VERSION + 1, 'files' => array() ) ) );
     }
 }
