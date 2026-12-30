@@ -4,6 +4,11 @@
 
 ### Fixed
 
+- On MongoDB the collections and indexes of `sql/mongodb/schema.json` are made in the site's database. They went to a
+  database called `explayouts`, so the site worked without the unique indexes. The next upgrade makes them, or
+  `bin/php/upgrade.php`. Where rows of an existing site have the same values, the index is left out and the rows are
+  named (with `--dry-run` too); nothing is removed. The database `explayouts` is not used any more and stays as it is.
+  `tests/MongoInstallerTest.php`.
 - The copies of the tag tables in `share/db_schema.dba` and `sql/` have 64 bit language columns, as eztags 2.4.39 has.
   An installation made from them stopped at 30 content languages with tags; Exponential holds 62. Existing sites get the
   columns from the upgrade of eztags.

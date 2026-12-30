@@ -1,7 +1,7 @@
 name: Database tests
 
-# The tests that need a server: the layout tables on MariaDB, MySQL and PostgreSQL, inside an Exponential of its main
-# branch, and the same cases on SQLite.
+# The tests that need a server: the layout tables on MariaDB, MySQL, PostgreSQL and MongoDB, inside an Exponential of its
+# main branch, and the same cases on SQLite.
 on:
   push:
     branches: [main, master]
@@ -27,8 +27,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { php: '8.2', mysql: 'mariadb:10.11', postgres: '14' }
-          - { php: '8.5', mysql: 'mysql:8.0', postgres: '18' }
+          - { php: '8.2', mysql: 'mariadb:10.11', postgres: '14', mongodb: '5.0' }
+          - { php: '8.5', mysql: 'mysql:8.0', postgres: '18', mongodb: '8.0' }
     services:
       mysql:
         image: ${{ matrix.mysql }}
@@ -55,13 +55,14 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: dom, mbstring, gd, mysqli, pgsql, sqlite3, zip
+          extensions: dom, mbstring, gd, mongodb, mysqli, pgsql, sqlite3, zip
           coverage: none
           tools: composer:v2
       - name: Install Exponential
         run: |
+          composer require --no-update --no-interaction "mongodb/mongodb:^1.21 || ^2.0"
           for attempt in 1 2 3; do
-            composer update --with-all-dependencies --prefer-dist --no-progress --no-interaction --ignore-platform-req=ext-mongodb && break
+            composer update --with-all-dependencies --prefer-dist --no-progress --no-interaction && break
             [ "$attempt" = 3 ] && exit 1
             sleep $((attempt * 15))
           done
@@ -101,3 +102,11 @@ jobs:
           EXP_TEST_PGSQL_HOST: 127.0.0.1
           EXP_TEST_PGSQL_DATABASE: explayouts_test
         run: php vendor/bin/phpunit --no-coverage --fail-on-skipped extension/explayouts/tests/HistoryPostgresqlTest.php
+      - name: MongoDB ${{ matrix.mongodb }}
+        if: always()
+        env:
+          EXP_TEST_MONGO_URI: mongodb://127.0.0.1:27017
+        run: |
+          docker run -d --name mongodb -p 27017:27017 mongo:${{ matrix.mongodb }}
+          for i in $(seq 1 60); do docker exec mongodb sh -c '$(command -v mongosh || command -v mongo) --quiet --eval "db.version()"' && break; sleep 2; done
+          php vendor/bin/phpunit --no-coverage --fail-on-skipped extension/explayouts/tests/MongoInstallerTest.php

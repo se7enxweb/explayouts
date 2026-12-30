@@ -1,5 +1,4 @@
 {
-    "database": "explayouts",
     "collections": [
         {
             "name": "explayouts_layout",

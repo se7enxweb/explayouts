@@ -285,7 +285,8 @@ class expLayoutsSchemaUpgrade
      * @param eZDBInterface $db
      * @param string $languageCode main language for layouts that have none
      * @param bool $dryRun report only, change nothing
-     * @return array database, dialect, pending (string[]), executed (int), language, layouts (int), errors (string[])
+     * @return array database, dialect, pending (string[]), executed (int), language, layouts (int), errors (string[]),
+     *               notices (string[]: what needs a person and stopped nothing)
      */
     static function run( $db, $languageCode, $dryRun )
     {
@@ -297,6 +298,7 @@ class expLayoutsSchemaUpgrade
             'language' => $languageCode,
             'layouts' => 0,
             'errors' => array(),
+            'notices' => array(),
         );
 
         if ( $result['dialect'] === false )
@@ -307,12 +309,18 @@ class expLayoutsSchemaUpgrade
 
         if ( $result['dialect'] === 'mongo' )
         {
-            if ( !$dryRun )
+            $schemaFile = dirname( __DIR__ ) . '/sql/mongodb/schema.json';
+            if ( $dryRun )
             {
-                $install = expLayoutsMongoInstaller::install( eZSys::rootDir() . '/extension/explayouts/sql/mongodb/schema.json' );
-                if ( empty( $install['success'] ) )
+                $result['notices'] = expLayoutsMongoInstaller::duplicates( $schemaFile );
+            }
+            else
+            {
+                $install = expLayoutsMongoInstaller::install( $schemaFile );
+                $result['notices'] = $install['duplicates'];
+                if ( $install['errors'] )
                 {
-                    $result['errors'][] = isset( $install['error'] ) ? $install['error'] : 'The MongoDB collections could not be created.';
+                    $result['errors'] = $install['errors'];
                     return $result;
                 }
             }
