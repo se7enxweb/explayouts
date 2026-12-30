@@ -133,6 +133,17 @@ class MongoInstallerTest extends ezpTestCase
         $this->assertSame( array( array( 'identifier', 'status' ) ), $this->uniqueIndexes( 'explayouts_layout' ) );
     }
 
+    public function testOfManyRowsTheFirstAreNamed(): void
+    {
+        for ( $id = 25; $id > 0; $id-- )
+            $this->row( 'explayouts_collection', array( 'id' => $id, 'block_id' => 7 ) );
+
+        $named = expLayoutsMongoInstaller::duplicates( $this->schemaFile() );
+
+        $this->assertCount( 1, $named );
+        $this->assertStringStartsWith( 'explayouts_collection: 25 rows have the same block_id (id ' . implode( ', ', range( 1, 20 ) ) . ' and 5 more). ', $named[0] );
+    }
+
     public function testTheUpgradeGoesOnAndNamesThem(): void
     {
         $this->layout( 3, 'front' );

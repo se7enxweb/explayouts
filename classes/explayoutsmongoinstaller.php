@@ -13,6 +13,9 @@ class expLayoutsMongoInstaller
     /** How many groups of rows with the same values are named for one index */
     const NAMED_GROUPS = 20;
 
+    /** How many rows of one group are named by their id */
+    const NAMED_ROWS = 20;
+
     /**
      * @param string $schemaFile
      * @return array success (bool), created (int), indexes (int), error (string: errors and duplicates, for a page),
@@ -188,8 +191,10 @@ class expLayoutsMongoInstaller
         foreach ( $columns as $column )
             $values[$column] = array( '$ifNull' => array( '$' . $column, null ) );
         $groups = $collection->aggregate( array(
+            array( '$sort' => array( 'id' => 1 ) ),
             array( '$group' => array( '_id' => $values, 'ids' => array( '$push' => '$id' ), 'number' => array( '$sum' => 1 ) ) ),
             array( '$match' => array( 'number' => array( '$gt' => 1 ) ) ),
+            array( '$project' => array( 'number' => 1, 'ids' => array( '$slice' => array( '$ids', self::NAMED_ROWS ) ) ) ),
             array( '$sort' => array( 'ids' => 1 ) ),
         ), array( 'allowDiskUse' => true ) );
 
@@ -205,8 +210,9 @@ class expLayoutsMongoInstaller
             $ids = array();
             foreach ( $group['ids'] as $id )
                 $ids[] = (string)$id;
+            $unnamed = $group['number'] - count( $ids );
             $texts[] = "$name: {$group['number']} rows have the same " . implode( ', ', $columns ) . ' (id ' . implode( ', ', $ids )
-                     . '). Nothing was removed; correct them and run this again, the unique index is missing until then';
+                     . ( $unnamed > 0 ? " and $unnamed more" : '' ) . '). Nothing was removed; correct them and run this again, the unique index is missing until then';
         }
         if ( $more )
             $texts[] = "$name: $more more groups of rows have the same " . implode( ', ', $columns );
