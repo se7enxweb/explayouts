@@ -66,6 +66,8 @@ class Upgrade extends \Exponential\Runnable\Command
             }
         }
 
+        foreach ( $result['notices'] as $notice )
+            $cli->warning( 'NOTICE ' . $notice );
         foreach ( $result['errors'] as $error )
             $cli->error( 'FAIL ' . $error );
         if ( $result['errors'] )

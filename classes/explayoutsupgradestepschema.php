@@ -61,6 +61,6 @@ class expLayoutsUpgradeStepSchema extends expUpgradeBaseStep
         $result = expLayoutsSchemaUpgrade::run( $context->db(), (string)$language->attribute( 'locale' ), false );
         if ( $result['errors'] )
             throw new RuntimeException( implode( '; ', $result['errors'] ) );
-        return array_map( static function ( $statement ) { return strtok( $statement, "\n" ); }, $result['pending'] );
+        return array_merge( array_map( static function ( $statement ) { return strtok( $statement, "\n" ); }, $result['pending'] ), $result['notices'] );
     }
 }
