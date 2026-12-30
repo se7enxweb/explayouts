@@ -23,7 +23,8 @@ class HistorySqliteTest extends ezpTestCase
             $this->markTestSkipped( 'PHP has no sqlite3.' );
         $this->previous = $GLOBALS['eZDBGlobalInstance'] ?? null;
         $name = 'explayouts_test_' . getmypid() . '_' . bin2hex( random_bytes( 4 ) ) . '.db';
-        $this->file = eZSys::rootDir() . '/var/storage/sqlite3/' . $name;
+        // A test run opens files of the installation in var/tmp only
+        $this->file = eZSys::rootDir() . '/var/tmp/' . $name;
         eZDir::mkdir( dirname( $this->file ), false, true );
         $connection = new SQLite3( $this->file );
         $connection->enableExceptions( true );
@@ -31,7 +32,7 @@ class HistorySqliteTest extends ezpTestCase
         // A table of the kernel, read when a layout is published
         $connection->exec( "CREATE TABLE ezsite_data ( name TEXT DEFAULT '' NOT NULL PRIMARY KEY, value TEXT NOT NULL )" );
         $connection->close();
-        eZDB::setInstance( eZDB::instance( 'sqlite3', array( 'database' => $name, 'server' => '', 'user' => '', 'password' => '' ), true ) );
+        eZDB::setInstance( eZDB::instance( 'sqlite3', array( 'database' => $this->file, 'server' => '', 'user' => '', 'password' => '' ), true ) );
         $this->startHistory();
     }
 

@@ -109,4 +109,4 @@ jobs:
         run: |
           docker run -d --name mongodb -p 27017:27017 mongo:${{ matrix.mongodb }}
           for i in $(seq 1 60); do docker exec mongodb sh -c '$(command -v mongosh || command -v mongo) --quiet --eval "db.version()"' && break; sleep 2; done
-          php vendor/bin/phpunit --no-coverage --fail-on-skipped extension/explayouts/tests/MongoInstallerTest.php
+          php vendor/bin/phpunit --no-coverage --group database --fail-on-skipped --fail-on-empty-test-suite extension/explayouts/tests/MongoInstallerTest.php
