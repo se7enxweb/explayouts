@@ -94,14 +94,15 @@ jobs:
           mysql -h 127.0.0.1 -uroot -e 'CREATE DATABASE testdb'
           status=0
           for test in extension/explayouts/tests/*DbTest.php; do
-            php tests/runtests.php --dsn mysqli://root@127.0.0.1/testdb --db-per-test "$test" || { echo "::error::$test"; status=1; }
+            php tests/runtests.php --dsn mysqli://root@127.0.0.1/testdb --db-per-test --group database --fail-on-empty-test-suite "$test" || { echo "::error::$test"; status=1; }
           done
           exit $status
       - name: PostgreSQL ${{ matrix.postgres }}
+        if: always()
         env:
           EXP_TEST_PGSQL_HOST: 127.0.0.1
           EXP_TEST_PGSQL_DATABASE: explayouts_test
-        run: php vendor/bin/phpunit --no-coverage --fail-on-skipped extension/explayouts/tests/HistoryPostgresqlTest.php
+        run: php vendor/bin/phpunit --no-coverage --group database --fail-on-skipped --fail-on-empty-test-suite extension/explayouts/tests/HistoryPostgresqlTest.php
       - name: MongoDB ${{ matrix.mongodb }}
         if: always()
         env:
